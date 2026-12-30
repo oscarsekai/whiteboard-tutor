@@ -1,7 +1,6 @@
 {
  "太長的行": {
   "bin/check-teachers.ts": 5,
-  "bin/whiteboard.mjs": 1,
   "player/bars.js": 12,
   "player/core.js": 2,
   "player/dock.js": 7,
@@ -80,7 +79,7 @@
   "test/home-recover.test.mjs": 6,
   "test/home-resume.test.mjs": 2,
   "test/home-sources-lock.test.mjs": 9,
-  "test/home-start.test.mjs": 13,
+  "test/home-start.test.mjs": 12,
   "test/home-teachers-page.test.mjs": 8,
   "test/home-teachers.test.mjs": 32,
   "test/home-terminal.test.mjs": 10,

@@ -1,13 +1,13 @@
 // 啟動與進門：T1–T6。
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
 import { processStart } from '../server/teacher/processes.ts';
-import { makeHome, skillDir, tempDir } from './helpers.mjs';
+import { freshCopy, makeHome, skillDir, tempDir } from './helpers.mjs';
 import { closeBrowser, enter, entry, freePort, launch, raw, startHome, until } from './home-helpers.mjs';
 import { DEFAULT_PORT, occupy, withDefaultPort } from './server-helpers.mjs';
 
@@ -19,18 +19,6 @@ function assertBoth(output, zh, en) {
   const at = lines.findIndex((l) => zh.test(l));
   assert.ok(at >= 0, `有中文 ${zh}：${output}`);
   assert.match(lines[at + 1] ?? '', en);
-}
-
-/** 像剛下載的專案：只有版本控制裡的檔案，沒有建置過的前端；套件用這裡裝好的，installed 是 false 時像還沒跑過 npm install。 */
-function freshCopy({ installed = true } = {}) {
-  const dir = tempDir('wb-fresh-');
-  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: skillDir, encoding: 'utf8' }).split('\n').filter((f) => f && fs.existsSync(path.join(skillDir, f)));
-  for (const f of files) {
-    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
-    fs.copyFileSync(path.join(skillDir, f), path.join(dir, f));
-  }
-  if (installed) fs.symlinkSync(path.join(skillDir, 'node_modules'), path.join(dir, 'node_modules'));
-  return dir;
 }
 
 test('T1、T3 第一次啟動自動打開首頁，印出的網址在另一個瀏覽器也打得開；再執行一次打開同一個，舊版會提醒', async () => {

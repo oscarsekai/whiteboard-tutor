@@ -1,5 +1,5 @@
 // 測試共用：暫存根目錄、跑子命令、讀白板課資料夾。
-import { spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -61,6 +61,22 @@ export function makeHome() {
   };
   const start = (args) => spawn(process.execPath, [bin, ...args], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   return { home, env, run, start };
+}
+
+/**
+ * 像剛下載的專案：只有版本控制裡的檔案，沒有建置過的前端；套件用這裡裝好的。
+ * installed 是 false 時像還沒跑過 npm install。
+ */
+export function freshCopy({ installed = true } = {}) {
+  const dir = tempDir('wb-fresh-');
+  const listed = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: skillDir, encoding: 'utf8' }).split('\n');
+  const files = listed.filter((f) => f && fs.existsSync(path.join(skillDir, f)));
+  for (const f of files) {
+    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    fs.copyFileSync(path.join(skillDir, f), path.join(dir, f));
+  }
+  if (installed) fs.symlinkSync(path.join(skillDir, 'node_modules'), path.join(dir, 'node_modules'));
+  return dir;
 }
 
 export function today() {
