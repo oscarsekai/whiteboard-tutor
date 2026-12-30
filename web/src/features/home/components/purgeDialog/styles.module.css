@@ -1,0 +1,2 @@
+.text { overflow-wrap: anywhere; }
+.purge, .purge:hover { background: var(--red); }

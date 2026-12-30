@@ -1,0 +1,9 @@
+.list { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 6px 0; }
+.item { display: flex; align-items: center; gap: 8px; max-width: 100%; border: 0; border-radius: 10px; padding: 6px 12px; font-size: 14px; background: var(--side); }
+.item:hover { background: var(--side-hover); }
+.item small { flex: none; font-size: 13px; color: var(--muted); }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.problem { display: flex; align-items: flex-start; gap: 8px; margin: 6px 6px 0; font-size: 14px; color: var(--red); }
+.problem span { min-width: 0; overflow-wrap: anywhere; }
+.problem button { flex: none; min-width: 28px; border: 0; border-radius: 8px; padding: 0; background: none; }
+.problem button:hover { background: var(--side); }

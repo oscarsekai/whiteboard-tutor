@@ -1,0 +1,14 @@
+.header { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.cancel { margin-left: auto; }
+.header a, .note a { text-decoration: none; color: inherit; }
+.note { min-height: 80vh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; }
+/* 模型名稱可能很長 */
+.teacher { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title { line-height: 40px; max-width: min(520px, 34vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 20px var(--hand); }
+/* 左上角放不下時先收起課名 */
+.onBoard { flex: none; }
+@media (max-width: 1400px) { .title { display: none; } }
+/* 側欄「這堂課」那一組：直的排 */
+.tools { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.tools > * { justify-content: center; text-align: center; }
+.tools .teacher { max-width: 100%; }

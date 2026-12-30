@@ -1,0 +1,4 @@
+.icon { --size: 22px; flex: none; display: block; width: var(--size); height: var(--size); }
+.icon[data-size='18'] { --size: 18px; }
+.icon[data-size='16'] { --size: 16px; }
+.letter { font-size: calc(var(--size) * .75); line-height: var(--size); text-align: center; }

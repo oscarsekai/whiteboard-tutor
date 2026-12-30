@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>互動圖</title></head>
+<body>
+<script nonce="{{NONCE}}">
+(() => {
+  // 留在函式裡，寫上去的內容才看不到
+  const { nonce } = document.currentScript;
+  // 寫上去之後，這份網頁的監聽全部消失，限制照舊
+  addEventListener('message', (e) => {
+    if (e.source !== parent || !Array.isArray(e.data?.wbOpen)) return;
+    document.open();
+    document.write(e.data.wbOpen.join(nonce));
+    document.close();
+  });
+})();
+</script>
+</body>
+</html>

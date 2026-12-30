@@ -1,0 +1,23 @@
+.item { position: relative; border-radius: 12px; padding: 8px 12px; }
+.item:hover { background: var(--side-hover); }
+.item a { display: block; color: inherit; text-decoration: none; }
+.item a:not(.whole):hover { text-decoration: underline; text-underline-offset: 3px; }
+/* 整格都點得到 */
+.whole::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.whole:focus-visible { outline: 0; }
+.whole:focus-visible::after { outline: 2px solid var(--blue); outline-offset: -2px; }
+.item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.item small { display: block; font-size: 13px; color: var(--muted); }
+.item .unfinished { font-weight: 600; color: var(--unfinished); }
+.item .problem { color: var(--red); }
+
+/* 滑到或用鍵盤走到這一列才出現；沒有滑鼠的裝置一直都在 */
+.actions { position: absolute; top: 6px; right: 6px; z-index: 1; display: flex; opacity: 0; }
+.item:hover .actions, .item:focus-within .actions { opacity: 1; }
+.changeable:hover b, .changeable:focus-within b { padding-right: 72px; }
+.actions button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; padding: 0; color: var(--muted); background: none; }
+.actions button:hover { color: var(--ink); background: var(--card); }
+@media (hover: none) {
+  .actions { opacity: 1; }
+  .changeable b { padding-right: 72px; }
+}

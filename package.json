@@ -1,0 +1,46 @@
+{
+  "name": "whiteboard-tutor",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "AI whiteboard tutor that runs on your own computer. 在自己電腦上跑的 AI 白板家教。",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node bin/home.cjs",
+    "build": "node bin/build.ts",
+    "typecheck": "tsc -p . && tsc -p web",
+    "test": "node bin/build.ts && node --test --test-concurrency=4 test/*.test.mjs",
+    "check-teachers": "node bin/check-teachers.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "1.65.1",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.127",
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/openai": "^4.0.143",
+    "@ai-sdk/openai-compatible": "^3.0.111",
+    "@fontsource/iansui": "^5.3.2",
+    "@hono/node-server": "^2.1.13",
+    "@napi-rs/canvas": "^1.2.1",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-router": "^1.171.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "ai": "^7.1.18",
+    "hono": "^5.0.5",
+    "katex": "^0.19.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svg2roughjs": "^3.2.3",
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,224 @@
+[
+  {
+    "label": "沒有子命令",
+    "status": 1,
+    "stdout": "",
+    "stderr": "用法：whiteboard.mjs <new|plan|turn|wait|say|tutor|end|export|serve|stop> <白板課資料夾> [選項]\n"
+  },
+  {
+    "label": "new 缺標題",
+    "status": 1,
+    "stdout": "",
+    "stderr": "缺少 --title\n"
+  },
+  {
+    "label": "new 模式不對",
+    "status": 1,
+    "stdout": "",
+    "stderr": "--mode 只能是 topic、exam、homework\n"
+  },
+  {
+    "label": "new 口吻不對",
+    "status": 1,
+    "stdout": "",
+    "stderr": "老師只能是 steady、gossip、detective、chef、fixer，收到 \"nobody\"\n"
+  },
+  {
+    "label": "new 教材不存在",
+    "status": 1,
+    "stdout": "",
+    "stderr": "教材路徑不存在：nope.pdf\n"
+  },
+  {
+    "label": "new",
+    "status": 0,
+    "stdout": "{\"dir\":\"<home>/lessons/<date>-Redis-為什麼快\",\"cursor\":1}\n",
+    "stderr": ""
+  },
+  {
+    "label": "new 同名",
+    "status": 0,
+    "stdout": "{\"dir\":\"<home>/lessons/<date>-Redis-為什麼快-2\",\"cursor\":1}\n",
+    "stderr": ""
+  },
+  {
+    "label": "lesson.json",
+    "text": "{\n  \"id\": \"<date>-Redis-為什麼快\",\n  \"title\": \"Redis 為什麼快？\",\n  \"mode\": \"exam\",\n  \"input\": null,\n  \"sources\": [\n    \"https://redis.io/\"\n  ],\n  \"tone\": null,\n  \"tutor\": \"detective\",\n  \"createdAt\": \"<time>\",\n  \"format\": 2\n}\n"
+  },
+  {
+    "label": "不是白板課資料夾",
+    "status": 1,
+    "stdout": "",
+    "stderr": "不是白板課資料夾（找不到 lesson.json）：<home>\n"
+  },
+  {
+    "label": "turn 沒有教案",
+    "status": 1,
+    "stdout": "",
+    "stderr": "整回合拒收：\n- 還沒寫教案：先用 plan 寫好教案再送回合\n"
+  },
+  {
+    "label": "plan 不合格",
+    "status": 1,
+    "stdout": "",
+    "stderr": "教案不合格：\n- 第一個標題「## 學完能做到什麼」之前不能有文字\n- 缺少段落「## 學完能做到什麼」\n- 缺少段落「## 從哪個問題開始」\n- 缺少段落「## 一路用的例子」\n- 缺少段落「## 講解順序和配圖」\n- 缺少段落「## 容易想錯的地方」\n- 缺少段落「## 換個情境考你」\n- 缺少段落「## 查證來源」\n- 缺少段落「## 完整解答」\n"
+  },
+  {
+    "label": "plan",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "turn 不合格",
+    "status": 1,
+    "stdout": "",
+    "stderr": "整回合拒收：\n- 第 1 條（say）：say 要有 words（要講的話）\n- 一般回合要以剛好一個 ask 結尾（第 1 條不是）\n"
+  },
+  {
+    "label": "turn",
+    "status": 0,
+    "stdout": "{\"turn\":1,\"count\":3}\n",
+    "stderr": ""
+  },
+  {
+    "label": "wait 逾時",
+    "status": 2,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "wait 參數不對",
+    "status": 1,
+    "stdout": "",
+    "stderr": "--after 要是 0 以上的整數\n"
+  },
+  {
+    "label": "say",
+    "status": 0,
+    "stdout": "{\"seq\":2}\n",
+    "stderr": ""
+  },
+  {
+    "label": "say 空白",
+    "status": 1,
+    "stdout": "",
+    "stderr": "文字是空的\n"
+  },
+  {
+    "label": "tutor",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "wait",
+    "status": 0,
+    "stdout": "{\"seq\":2,\"timestamp\":\"<time>\",\"turn\":1,\"name\":\"learner_said\",\"type\":\"terminal\",\"text\":\"為什麼？\"}\n{\"seq\":3,\"timestamp\":\"<time>\",\"turn\":1,\"name\":\"tutor_changed\",\"tutor\":\"fixer\"}\n{\"cursor\":3}\n",
+    "stderr": ""
+  },
+  {
+    "label": "turn 前段",
+    "status": 0,
+    "stdout": "{\"turn\":2,\"count\":1,\"part\":true}\n",
+    "stderr": ""
+  },
+  {
+    "label": "turn 後段少了題目",
+    "status": 1,
+    "stdout": "",
+    "stderr": "整回合拒收：\n- about 是 quiz 的回合要有題目：在 ask 之前加一條 place 是 question 的 note\n"
+  },
+  {
+    "label": "turn 後段",
+    "status": 0,
+    "stdout": "{\"turn\":2,\"count\":2}\n",
+    "stderr": ""
+  },
+  {
+    "label": "turn 還沒下課就收尾",
+    "status": 1,
+    "stdout": "",
+    "stderr": "整回合拒收：\n- 還沒有下課（lesson_ended），不能送收尾回合；先執行 end\n"
+  },
+  {
+    "label": "serve 重複",
+    "status": 1,
+    "stdout": "",
+    "stderr": "這堂課已經有 server 在跑（pid <pid>，port <port>）\n"
+  },
+  {
+    "label": "POST /event",
+    "status": 200,
+    "body": "{\"seq\":4}"
+  },
+  {
+    "label": "serve",
+    "stdout": "ready http://localhost:<port>/\nillustration svg\n"
+  },
+  {
+    "label": "end",
+    "status": 0,
+    "stdout": "{\"seq\":5}\n",
+    "stderr": ""
+  },
+  {
+    "label": "end 再一次",
+    "status": 0,
+    "stdout": "{\"seq\":5}\n",
+    "stderr": ""
+  },
+  {
+    "label": "turn 下課後",
+    "status": 1,
+    "stdout": "",
+    "stderr": "整回合拒收：\n- 已經下課，只能送收尾回合（turn --final）\n"
+  },
+  {
+    "label": "turn 收尾",
+    "status": 0,
+    "stdout": "{\"turn\":3,\"count\":1}\n",
+    "stderr": ""
+  },
+  {
+    "label": "export",
+    "status": 0,
+    "stdout": "<home>/lessons/<date>-Redis-為什麼快/review.html\n",
+    "stderr": ""
+  },
+  {
+    "label": "stop",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "serve 結束",
+    "code": 0,
+    "signal": null
+  },
+  {
+    "label": "stop 沒有 server",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "events.jsonl",
+    "text": "{\"seq\":1,\"timestamp\":\"<time>\",\"turn\":0,\"name\":\"session_started\"}\n{\"seq\":2,\"timestamp\":\"<time>\",\"turn\":1,\"name\":\"learner_said\",\"type\":\"terminal\",\"text\":\"為什麼？\"}\n{\"seq\":3,\"timestamp\":\"<time>\",\"turn\":1,\"name\":\"tutor_changed\",\"tutor\":\"fixer\"}\n{\"seq\":4,\"timestamp\":\"<time>\",\"turn\":2,\"name\":\"learner_said\",\"type\":\"choice\",\"text\":\"對\",\"about\":\"quiz\",\"forTurn\":2,\"optionIndex\":0}\n{\"seq\":5,\"timestamp\":\"<time>\",\"turn\":2,\"name\":\"lesson_ended\"}\n"
+  },
+  {
+    "label": "commands.jsonl",
+    "text": "{\"do\":\"say\",\"words\":\"開始\",\"turn\":1,\"n\":0,\"closing\":false}\n{\"do\":\"note\",\"id\":\"a\",\"board\":\"s\",\"title\":\"快取\",\"place\":\"body\",\"html\":\"<p>快取在記憶體</p>\",\"turn\":1,\"n\":1,\"closing\":false}\n{\"do\":\"ask\",\"about\":\"next\",\"options\":[\"繼續\",\"換個例子\"],\"turn\":1,\"n\":2,\"closing\":false}\n{\"do\":\"say\",\"words\":\"因為\",\"turn\":2,\"n\":0,\"closing\":false}\n{\"do\":\"note\",\"id\":\"q\",\"board\":\"s\",\"place\":\"question\",\"html\":\"<p>快取比較快？</p>\",\"turn\":2,\"n\":1,\"closing\":false}\n{\"do\":\"ask\",\"about\":\"quiz\",\"options\":[\"對\",\"不對\"],\"turn\":2,\"n\":2,\"closing\":false}\n{\"do\":\"say\",\"words\":\"重點整理\",\"turn\":3,\"n\":0,\"closing\":true}\n"
+  },
+  {
+    "label": "檔案",
+    "files": [
+      "blueprint.md",
+      "commands.jsonl",
+      "events.jsonl",
+      "lesson.json",
+      "review.html"
+    ]
+  }
+]

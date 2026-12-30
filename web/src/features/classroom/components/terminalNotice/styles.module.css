@@ -1,0 +1,5 @@
+.page { min-height: 80vh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; overflow-wrap: anywhere; }
+.page h1 { font: 700 34px var(--hand); }
+.title { border: 1px solid var(--line); border-radius: 18px; padding: 6px 14px; background: #fff; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.bar a { text-decoration: none; }

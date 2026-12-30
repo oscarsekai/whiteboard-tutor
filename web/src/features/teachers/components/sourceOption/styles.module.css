@@ -1,0 +1,9 @@
+.row { display: flex; align-items: center; gap: 12px; }
+.row a { flex: none; font-size: 14px; color: inherit; text-underline-offset: 4px; }
+.option { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; text-align: left; background: #fff; }
+.option:hover:enabled { border-color: var(--graphite); }
+.option[aria-pressed='true'] { border-color: var(--green); background: #ecfdf5; }
+.option:disabled { opacity: .6; cursor: not-allowed; }
+.option small { display: block; color: var(--graphite); }
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mark { flex: none; font-size: 13px; }

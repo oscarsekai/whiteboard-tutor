@@ -1,0 +1,7 @@
+.item { padding: 8px 12px; }
+.item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.item small { display: block; font-size: 13px; color: var(--muted); }
+.item .problem { color: var(--red); }
+.item button { min-height: 36px; margin: 4px 6px 0 0; border: 1px solid var(--rule); border-radius: 10px; padding: 0 12px; font-size: 14px; background: var(--card); }
+.item button:hover { border-color: var(--ink); }
+.none { padding: 14px 12px; font-size: 15px; color: var(--muted); }

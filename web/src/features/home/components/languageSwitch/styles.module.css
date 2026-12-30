@@ -1,0 +1,6 @@
+.place { position: relative; margin-left: auto; }
+.switch { display: flex; gap: 2px; border-radius: 12px; padding: 3px; background: var(--side); }
+.switch button { min-height: 36px; border: 0; border-radius: 9px; padding: 0 11px; font-size: 14px; white-space: nowrap; color: var(--muted); background: none; }
+.switch button:hover { color: var(--ink); }
+.switch [aria-pressed='true'] { font-weight: 600; color: var(--ink); background: var(--card); }
+.problem { position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(300px, calc(100vw - 28px)); border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; font-size: 14px; color: var(--red); background: var(--card); }

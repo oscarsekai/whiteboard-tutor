@@ -1,0 +1,6 @@
+.tabs { display: flex; gap: 6px; border-radius: 14px; padding: 4px; background: var(--paper-deep); }
+.tabs button { flex: 1; border: 0; border-radius: 10px; padding: 7px; background: none; }
+.tabs [aria-pressed='true'] { font-weight: 700; background: #fff; }
+.add { justify-self: start; }
+.add[aria-pressed='true'] { border-color: var(--green); background: #ecfdf5; }
+.problem { color: var(--red); }

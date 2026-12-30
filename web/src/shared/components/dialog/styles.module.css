@@ -1,0 +1,5 @@
+.dialog { visibility: visible; width: min(640px, calc(100vw - 32px)); max-height: 86vh; padding: 0; border: 0; border-radius: 22px; color: var(--ink); background: #fff; overflow: auto; }
+.dialog::backdrop { background: #2a314066; }
+.body { display: grid; gap: 14px; padding: 24px; }
+.body h2 { font: 700 30px var(--hand); }
+.body > button { justify-self: start; }
