@@ -4,19 +4,19 @@
 export type { Language } from './rules.ts';
 import type { Language } from './rules.ts';
 
-/** 存檔裡的一條白板指令：turn 是第幾回合，n 是回合內第幾條（從 0 開始），closing 是不是收尾回合。 */
-export interface BoardCommand { do: string; turn: number; n: number; closing?: boolean; [field: string]: unknown }
+export type { BoardCommand } from './schemas/records.ts';
+export type { LessonTeacher } from './schemas/home-record.ts';
+export type { Material } from './schemas/materials.ts';
+export type { TutorInput } from './schemas/tutors.ts';
+import type { LessonTeacher } from './schemas/home-record.ts';
+import type { Material } from './schemas/materials.ts';
+import type { BoardCommand } from './schemas/records.ts';
 
 export type LessonPhase = 'preparing' | 'not_ready' | 'writing' | 'ready' | 'interrupted' | 'closing' | 'done';
 export type LessonStatus = LessonPhase | 'terminal' | 'terminal_preparing';
 
-/** 這堂課用哪個來源、哪個模型；只記是哪一個，不記 key。 */
-export interface LessonTeacher { sourceId: string; model: string; effort: string }
 /** 換老師時選的；沒給的照那個來源在老師設定裡的值。 */
 export interface TeacherChoice { sourceId: string; model?: string; effort?: string }
-
-/** 一份教材的資訊；內容另外存在教材資料夾。kind 是 images 的也可能同時有文字（部分頁面掃描的 PDF）。 */
-export interface Material { id: string; kind: 'text' | 'images' | 'url'; name: string; url?: string; chars: number; images: number; at: string }
 
 /** 附上一份教材：檔案的內容（base64）或網址，沒有電腦上的路徑。給 lessonId 是上課中匯入，text 是一起說的話，forTurn 同發問。 */
 export type NewMaterial = ({ kind: 'file'; name: string; data: string } | { kind: 'url'; url: string }) & { lessonId?: string; text?: string; forTurn?: number };
@@ -110,7 +110,5 @@ export interface ModelList { models: ModelOption[] | null }
 
 /** 一位老師。自訂的多 how、color、mine；line 是示範句。 */
 export interface TutorView { id: string; name: string; style: string; line: string; how?: string; color?: string; mine?: true }
-/** 自訂老師表單的內容。 */
-export interface TutorInput { name: string; how: string; color: string; sample?: string }
 /** 全部老師與上次選的。language 是 null：還沒選過語言。內建老師的 name、style、line 一律是中文，英文照編號查 TUTORS_EN。customBroken：自訂老師的清單檔讀不出來，現在只有內建的。 */
 export interface Preferences { tutor: string; language: Language | null; tutors: TutorView[]; customBroken: boolean }

@@ -1,30 +1,11 @@
 // 學習者自己做的老師：存在資料根目錄的一個檔，不進課程資料夾；課程只記老師的編號。
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { z } from 'zod';
-import { BrokenFile, openDataRoot, readSaved } from '../files/index.ts';
 import type { Preferences, TutorInput, TutorView } from '../../shared/lesson.ts';
-import { DEFAULT_TUTOR, isBuiltInTutor, isOwnTutorId, textLength, textWidth, TUTOR_COLORS, TUTOR_LIMITS, TUTORS, TUTORS_EN } from '../../shared/rules.ts';
-import { preferredLanguage, preferredTutor, savePreferences, writeFileAtomic } from './store.mjs';
-
-const text = (max: number) => z.string().trim().refine((s) => textLength(s) >= 1 && textLength(s) <= max);
-/** 名字，去掉頭尾空白後寬度 1 到 24：全形算 2、半形算 1。 */
-export const tutorName = z.string().trim().refine((s) => textWidth(s) >= 1 && textWidth(s) <= TUTOR_LIMITS.name);
-/** 怎麼講話，去掉頭尾空白後 1 到 300 字。 */
-export const tutorHow = text(TUTOR_LIMITS.how);
-/** 示範句；太長就截短，空白當成沒有。 */
-export const tutorSample = z.string().transform((s) => Array.from(s.trim()).slice(0, TUTOR_LIMITS.sample).join(''));
-const tutorFields = { name: tutorName, how: tutorHow, color: z.string().refine((c) => TUTOR_COLORS.some((x) => x.color === c)) };
-export const tutorInput = z.strictObject({ ...tutorFields, sample: tutorSample.optional() });
-
-const savedTutor = z.object({ id: z.string().refine(isOwnTutorId), formId: z.string(), ...tutorFields, sample: z.string() });
-const savedFile = z.object({
-  tutors: z.array(savedTutor),
-  /** 刪掉的那幾位當時的表單編號：重送舊表單不會讓他們復活。 */
-  deleted: z.array(z.string()),
-});
-type SavedTutor = z.infer<typeof savedTutor>;
-type SavedFile = z.infer<typeof savedFile>;
+import { DEFAULT_TUTOR, isBuiltInTutor, isOwnTutorId, TUTOR_LIMITS, TUTORS, TUTORS_EN } from '../../shared/rules.ts';
+import { savedTutors, type SavedTutor, type SavedTutors } from '../../shared/schemas/tutors.ts';
+import { BrokenFile, openDataRoot, readSaved, writeFileAtomic } from '../files/index.ts';
+import { preferredLanguage, preferredTutor, savePreferences } from './preferences.ts';
 
 export type TutorTrouble = 'name_taken' | 'tutor_limit' | 'tutor_deleted' | 'not_found' | 'tutors_broken' | 'not_saved' | 'invalid';
 export class TutorProblem extends Error {
@@ -37,16 +18,17 @@ export class TutorProblem extends Error {
   }
 }
 
-const viewOf = ({ id, name, how, color, sample }: SavedTutor): TutorView => ({ id, name, style: '自訂', line: sample || how, how, color, mine: true });
+const viewOf = ({ id, name, how, color, sample }: SavedTutor): TutorView =>
+  ({ id, name, style: '自訂', line: sample || how, how, color, mine: true });
 const sameName = (a: string, b: string): boolean => a.normalize('NFKC').toLowerCase() === b.normalize('NFKC').toLowerCase();
 
 export function openTutors(root: string) {
   const file = path.join(root, 'tutors.json');
   let reported = '';
   /** 清單；檔案壞掉時 null。每次都重讀，救回檔案之後不用重開。 */
-  const read = (): SavedFile | null => {
+  const read = (): SavedTutors | null => {
     try {
-      const saved = readSaved(file, (s) => savedFile.parse(JSON.parse(s))) ?? { tutors: [], deleted: [] };
+      const saved = readSaved(file, (s) => savedTutors.parse(JSON.parse(s))) ?? { tutors: [], deleted: [] };
       reported = '';
       return saved;
     } catch (e) {
@@ -56,12 +38,12 @@ export function openTutors(root: string) {
       return null;
     }
   };
-  const mustRead = (): SavedFile => {
+  const mustRead = (): SavedTutors => {
     const saved = read();
     if (!saved) throw new TutorProblem(500, 'tutors_broken', '自訂老師的清單檔讀不出來，現在不能新增、修改或刪除');
     return saved;
   };
-  const write = (saved: SavedFile): void => {
+  const write = (saved: SavedTutors): void => {
     try {
       openDataRoot(root);
       writeFileAtomic(file, `${JSON.stringify(saved, null, 2)}\n`, { mode: 0o600 });
@@ -70,12 +52,13 @@ export function openTutors(root: string) {
       throw new TutorProblem(500, 'not_saved', '沒存成，原本的老師都還在');
     }
   };
-  const mustBeFree = (saved: SavedFile, name: string, self: string | null): void => {
-    if ([...TUTORS, ...Object.values(TUTORS_EN), ...saved.tutors.filter((t) => t.id !== self)].some((t) => sameName(t.name, name))) throw new TutorProblem(409, 'name_taken', `已經有一位叫「${name}」了，換個名字`);
+  const mustBeFree = (saved: SavedTutors, name: string, self: string | null): void => {
+    const others = [...TUTORS, ...Object.values(TUTORS_EN), ...saved.tutors.filter((t) => t.id !== self)];
+    if (others.some((t) => sameName(t.name, name))) throw new TutorProblem(409, 'name_taken', `已經有一位叫「${name}」了，換個名字`);
   };
   const own = (id: string): SavedTutor | null => read()?.tutors.find((t) => t.id === id) ?? null;
   /** 改「怎麼講話」又沒重新試講時，舊的示範句不算數了。 */
-  const change = (saved: SavedFile, old: SavedTutor, input: TutorInput): TutorView => {
+  const change = (saved: SavedTutors, old: SavedTutor, input: TutorInput): TutorView => {
     mustBeFree(saved, input.name, old.id);
     const { sample = old.how === input.how ? old.sample : '', ...rest } = input;
     const next = { ...old, ...rest, sample };
@@ -117,7 +100,9 @@ export function openTutors(root: string) {
       if (saved.deleted.includes(formId)) throw new TutorProblem(409, 'tutor_deleted', '這位老師已經刪掉了，再按一次就會新增一位');
       const sent = saved.tutors.find((t) => t.formId === formId);
       if (sent) return { tutor: change(saved, sent, input), fresh: false };
-      if (saved.tutors.length >= TUTOR_LIMITS.count) throw new TutorProblem(409, 'tutor_limit', `自訂老師最多 ${TUTOR_LIMITS.count} 位，刪掉一位再新增`);
+      if (saved.tutors.length >= TUTOR_LIMITS.count) {
+        throw new TutorProblem(409, 'tutor_limit', `自訂老師最多 ${TUTOR_LIMITS.count} 位，刪掉一位再新增`);
+      }
       mustBeFree(saved, input.name, null);
       const tutor: SavedTutor = { sample: '', ...input, id: `my-${crypto.randomUUID()}`, formId };
       write({ ...saved, tutors: [...saved.tutors, tutor] });

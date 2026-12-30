@@ -13,11 +13,13 @@ const LESSON_FILES = [
   'review.html', 'assets.json', 'home.json', 'deleted.json', '.lock', 'meta.json', 'text.txt',
 ];
 const LESSON_FILE = new RegExp(`^(\\S*/)?(${LESSON_FILES.join('|').replaceAll('.', '\\.')})$`);
-/** 拿寫入鎖的函式、課程庫的檔名表。 */
-const WRITE_LOCKS = ['withLock', 'withLockSync', 'withTerminalLock'];
+/** 拿寫入鎖、不經過鎖就能寫的函式，和課程庫的檔名表。 */
+const WRITE_LOCKS = ['withLock', 'withLockSync', 'writerFor'];
 const FILE_NAMES = 'FILES';
 /** 首頁啟動時的登記不是課程資料夾，用同一種鎖。 */
 const LOCK_EXCEPTION = 'server/home/claim.ts';
+/** 寫入鎖自己的檔名，只有這一個檔能寫。 */
+const LOCK_FILE = { file: 'server/files/lock.ts', name: '.lock' };
 const SOURCES = 'server/teacher/sources/';
 const LOCK = 'server/teacher/lock';
 
@@ -83,7 +85,8 @@ function lessonProblems(file, program) {
   walk(program, (n) => {
     // 樣板字串裡算出來的那幾段當成一個字
     const text = n.type === 'TemplateLiteral' ? n.quasis.map((q) => q.value.cooked).join('x') : n.type === 'Literal' && n.value;
-    if (typeof text === 'string' && LESSON_FILE.test(text)) add(`寫出檔名 ${text}`);
+    const ownLock = file === LOCK_FILE.file && text === LOCK_FILE.name;
+    if (typeof text === 'string' && LESSON_FILE.test(text) && !ownLock) add(`寫出檔名 ${text}`);
     if (n.type !== 'Identifier') return;
     if (n.name === FILE_NAMES) add(`用了檔名表 ${n.name}`);
     if (WRITE_LOCKS.includes(n.name) && file !== LOCK_EXCEPTION && !file.startsWith('server/files/')) add(`拿寫入鎖 ${n.name}`);

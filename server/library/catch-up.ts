@@ -1,6 +1,5 @@
 // 終端機那邊寫課時不會動 home.json：從課堂紀錄看它上到哪裡，把網頁這邊的狀態對齊。
-import type { BoardCommand } from '../../shared/lesson.ts';
-import type { LessonEvent } from '../teacher/index.ts';
+import type { BoardCommand, LessonEvent } from '../../shared/schemas/records.ts';
 import type { HomeRecord } from './home-record.ts';
 import { hasEnded, latestTurn, openTurn } from '../../shared/board/history.ts';
 
@@ -13,7 +12,8 @@ export function answeredUpTo(events: LessonEvent[], commands: BoardCommand[]): n
 }
 
 /** 老師欠學習者一回合：問了還沒回答，或回合只寫了前段。只有終端機的課停在半路時才會這樣。 */
-export const owesTurn = (handledSeq: number, events: LessonEvent[], commands: BoardCommand[]): boolean => commands.length > 0 && (openTurn(commands) > 0 || events.some((e) => isQuestion(e) && e.seq > handledSeq));
+export const owesTurn = (handledSeq: number, events: LessonEvent[], commands: BoardCommand[]): boolean =>
+  commands.length > 0 && (openTurn(commands) > 0 || events.some((e) => isQuestion(e) && e.seq > handledSeq));
 
 /** 補上終端機那邊的進度。網頁的老師正在寫時終端機寫不進去，不用對。 */
 export function caughtUp(home: HomeRecord, events: LessonEvent[], commands: BoardCommand[]): HomeRecord {

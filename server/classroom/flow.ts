@@ -1,19 +1,23 @@
 // 上課流程：備課、收事件、叫老師、下課收尾；同時最多兩堂在寫，其他排隊。
 // 課程資料夾是唯一正本：每一步先存檔再通知，server 隨時被關掉都接得回來。
-import path from 'node:path';
-import { createIllustrator, readApiKey } from './illustrate.mjs';
-import { answerTo, learnerMessage, saveTutor } from './events.mjs';
+import { readApiKey } from './image-key.ts';
+import { createIllustrator, type Illustrator } from './illustrate.ts';
+import { answerTo, learnerMessage } from './messages.ts';
 import { FlowProblem } from './problem.ts';
 import type { Times } from './settings.ts';
+import { saveTutor } from './tutor.ts';
 import { createTurnWriter } from './writer.ts';
 import { answeredUpTo, isQuestion } from '../library/catch-up.ts';
+import { adoptMaterials } from '../library/adopt.ts';
+import { learnerBlueprint } from '../library/blueprint.ts';
+import { InTerminal, LessonError } from '../library/errors.ts';
 import type { HomeRecord, Library, LessonFiles } from '../library/index.ts';
-import { learnerBlueprint, writeBlueprint } from '../library/blueprint.ts';
-import { appendEventLocked, FILES, LessonError, readEvents, withLock } from '../library/store.mjs';
-import { adoptMaterials, loadMaterials, type Uploads } from '../library/uploads.ts';
-import { chosenOptions, exportReview, writtenAnswers } from '../review/review.mjs';
-import { stopServer } from '../terminal/server.mjs';
-import type { AssetEntry, Language, LearnerEvent, LessonStatus, LessonTeacher, LessonView, Material, NewMaterial, SourceTrouble, Step, TeacherChoice, Update } from '../../shared/lesson.ts';
+import { reviewFile } from '../library/review-file.ts';
+import { readEvents, type LessonWriter } from '../library/store.ts';
+import { stopServer } from '../library/terminal.ts';
+import { loadMaterials, type Uploads } from '../library/uploads.ts';
+import { chosenOptions, exportReview, writtenAnswers } from '../review/review.ts';
+import type { Language, LearnerEvent, LessonStatus, LessonTeacher, LessonView, Material, NewMaterial, SourceTrouble, Step, TeacherChoice, Update } from '../../shared/lesson.ts';
 import { answersHidden, checkBlueprint, hiddenDetail, isPlanTitle, sourceLines, withoutExtraTitles, withoutPreface } from '../../shared/board/blueprint.ts';
 import { latestTurn, openTurn } from '../../shared/board/history.ts';
 import { daysBetween } from '../../shared/days.ts';
@@ -61,7 +65,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
   const runs = new Map<string, Run>();
   const running = new Map<string, Promise<void>>();
   const listeners = new Map<string, Set<(u: Update) => void>>();
-  const illustrators = new Map<string, ReturnType<typeof createIllustrator>>();
+  const illustrators = new Map<string, Illustrator>();
   const queuedAt = new Map<string, number>();
   /** 老師停下來了，但狀態存不進檔案的課；重新開始寫就拿掉。 */
   const unsaved = new Set<string>();
@@ -97,7 +101,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
       found.reload();
       return found;
     }
-    const made = createIllustrator(library.dirOf(id), (key: string, entry: AssetEntry) => tell(id, { type: 'asset', key, entry }));
+    const made = createIllustrator(library.dirOf(id), (key, entry) => tell(id, { type: 'asset', key, entry }));
     illustrators.set(id, made);
     return made;
   };
@@ -296,9 +300,9 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
           const plan = await writePlan({ step: 'plan' }, lesson, work, () => step('plan'), []);
           if (signal.aborted) return;
           if (!plan.ok) return giveUp('bad_plan', plan.problems.join('\n'));
-          await withLock(dir, () => {
+          await library.writeAnyway(id, (w) => {
             if (signal.aborted) return;
-            writeBlueprint(dir, plan.text);
+            w.blueprint(plan.text);
             home = save(id, { verified: plan.sources.length ? 'verified' : 'none', webSources: plan.sources });
           });
         }
@@ -315,7 +319,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
         if (signal.aborted) return;
         // 補教案失敗不擋回合：網址還在教材裡，老師在這一回合一樣打得開
         if (plan.ok) {
-          await withLock(dir, () => { if (!signal.aborted) writeBlueprint(dir, plan.text); });
+          await library.writeAnyway(id, (w) => { if (!signal.aborted) w.blueprint(plan.text); });
           if (signal.aborted) return;
           if (home.verified === 'verified' || home.verified === 'partial') home = save(id, { webSources: plan.sources.length ? plan.sources : home.webSources });
         }
@@ -333,7 +337,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
       home = save(id, { turn });
       const cannotSearch = !ability.canSearch;
       const writer = createTurnWriter({
-        dir, title: lesson.title, language: lesson.language, commands: lesson.commands, turn: turn.index, closing: final, hasImageKey: Boolean(readApiKey()), signal,
+        write: (act) => library.writeAnyway(id, act), title: lesson.title, language: lesson.language, commands: lesson.commands, turn: turn.index, closing: final, hasImageKey: Boolean(readApiKey()), signal,
         onCommand(command, index) {
           const now = library.read(id).home;
           if (now?.phase === 'preparing') {
@@ -439,7 +443,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
   function lessonFor(f: LessonFiles, home: HomeRecord): LessonForTeacher {
     const ability = home.teacher ? teachers.abilities(home.teacher) : { images: false };
     const materials: MaterialForTeacher[] = loadMaterials(f.dir, home.materials).map((m) => (m.images && !ability.images ? { ...m, images: undefined, text: m.text || '（圖片，這位老師看不到）' } : m));
-    return { title: f.head.title, language: f.head.language, input: f.head.input, mode: f.head.mode, detail: f.head.detail ?? null, daysSinceOpened: Math.max(0, daysBetween(new Date(f.head.createdAt), new Date())), tutor: f.head.tutor, ownTutor: library.tutors.voice(f.head.tutor), tone: f.head.tone ?? null, blueprint: f.blueprint, commands: f.commands, events: f.events, materials };
+    return { title: f.head.title, language: f.head.language, input: f.head.input ?? null, mode: f.head.mode, detail: f.head.detail ?? null, daysSinceOpened: Math.max(0, daysBetween(new Date(f.head.createdAt), new Date())), tutor: f.head.tutor, ownTutor: library.tutors.voice(f.head.tutor), tone: f.head.tone ?? null, blueprint: f.blueprint, commands: f.commands, events: f.events, materials };
   }
 
   /** known：之前查過的網址，還列在新教案裡的照樣算數。 */
@@ -473,11 +477,16 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
   }
 
   // ---- 檢查 ----
-  const blockTerminal = (f: LessonFiles) => {
-    if (inTerminal(f.status)) changed(f.head.id); // 網頁上可能還是能上課時的樣子
-    if (f.status === 'terminal') throw new FlowProblem(409, 'terminal', '這堂課正在終端機上課');
-    if (f.status === 'terminal_preparing') throw new FlowProblem(409, 'terminal', '終端機那邊正在準備這堂課，請稍候');
+  const terminalProblem = (id: string, e: InTerminal): FlowProblem => {
+    changed(id); // 網頁上可能還是能上課時的樣子
+    return new FlowProblem(409, 'terminal', e.message);
   };
+  const blockTerminal = (f: LessonFiles) => {
+    if (inTerminal(f.status)) throw terminalProblem(f.head.id, new InTerminal(f.status));
+  };
+  /** 網頁寫入：拿到鎖之後才發現終端機在上課的，說法跟 blockTerminal 一樣。 */
+  const write = <T>(id: string, act: (w: LessonWriter, now: LessonFiles) => T): Promise<T> =>
+    library.write(id, act).catch((e) => { throw e instanceof InTerminal ? terminalProblem(id, e) : e; });
   /** 從網頁動一堂在終端機上過的課：收下在那邊匯入的教材；沒有老師的用預設的。要在 inOrder 裡呼叫，同一份教材才不會收兩次。 */
   async function adopt(id: string): Promise<LessonFiles> {
     const f = library.read(id);
@@ -490,8 +499,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
     uploads.attach(f.dir, materials.map((m) => m.id));
     // 終端機的老師還沒回應過的網址，重點要補進教案
     const handled = f.home?.handledSeq ?? answeredUpTo(f.events, f.commands);
-    const urlOf = (e: LessonEvent): unknown => (typeof e.material === 'object' && e.material !== null && 'url' in e.material ? e.material.url : null);
-    const covered = imported.filter((e) => e.seq <= handled).map(urlOf);
+    const covered = imported.filter((e) => e.seq <= handled).map((e) => e.material?.url);
     const newUrls = materials.flatMap((m) => (m.url && !covered.includes(m.url) ? [m.url] : []));
     library.update(id, (h) => ({
       teacher: h.teacher ?? teacher, materials: [...h.materials, ...materials], materialSeq: imported.at(-1)?.seq ?? since,
@@ -564,14 +572,14 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
     if (['ready', 'writing'].includes(status) || (status === 'done' && home?.reopened)) return;
     throw new FlowProblem(409, 'bad_status', status === 'done' ? `這堂課上完了，按「再繼續上」就能${doing}` : `現在不能${doing}`);
   }
-  /** 記下學習者說的並讓老師開始寫，兩件事同一步存好：中間終端機插不進來。要在鎖裡呼叫，now 是在鎖裡讀的。 */
-  function record(now: LessonFiles, fields: object, change: (h: HomeRecord) => Partial<HomeRecord> = () => ({})): number {
+  /** 記下學習者說的並讓老師開始寫，兩件事同一步存好：中間終端機插不進來。在網頁寫入裡呼叫。 */
+  function record(w: LessonWriter, now: LessonFiles, fields: { name: string } & Record<string, unknown>, change: (h: HomeRecord) => Partial<HomeRecord> = () => ({})): number {
     const { id } = now.head;
     if (now.status === 'done') { // 再繼續上
       if (tryReview(id)) save(id, { hasReview: true }); // 收尾之後才畫好的插圖也留在上一次的複習包裡
-      appendEventLocked(now.dir, { name: 'lesson_reopened' });
+      w.event({ name: 'lesson_reopened' });
     }
-    const event = appendEventLocked(now.dir, fields);
+    const event = w.event(fields);
     save(id, (h) => ({ ...(h.phase === 'writing' ? {} : newTurn()), ...change(h) }));
     return event.seq;
   }
@@ -619,7 +627,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
       f.commands.slice(sent.total).forEach((command, i) => tell(id, { type: 'command', index: sent.total + i + 1, command }));
       sent.total = f.commands.length;
       resumePictures(f);
-      for (const [key, entry] of Object.entries<AssetEntry>(illustrator(id).assets)) tell(id, { type: 'asset', key, entry });
+      for (const [key, entry] of Object.entries(illustrator(id).assets)) tell(id, { type: 'asset', key, entry });
       changed(id);
     }
   }
@@ -692,9 +700,8 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
           if (!['ready', 'writing', 'interrupted'].includes(f.status)) throw new FlowProblem(409, 'bad_status', '現在不能結束這堂課');
           const problem = await troubleWith(f.home?.teacher);
           await halt(id);
-          const seq = await withLock(f.dir, () => {
-            blockTerminal(library.read(id));
-            const event = appendEventLocked(f.dir, { name: 'lesson_ended' });
+          const seq = await write(id, (w) => {
+            const event = w.event({ name: 'lesson_ended' });
             save(id, { phase: 'closing', queued: !problem, turn: null, error: null, writerPid: process.pid });
             return event.seq;
           }).catch((e) => {
@@ -717,9 +724,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
             return lastSeq;
           }
           await halt(id);
-          const restarted = await withLock(f.dir, () => {
-            const now = library.read(id);
-            blockTerminal(now);
+          const restarted = await write(id, (_, now) => {
             if (nothingToRetry(now)) return false; // 停的時候剛好寫完了
             const open = now.owesTurn ? openTurn(now.commands) : 0; // 終端機只寫了前段的回合，從後面接著寫
             const phase = status === 'preparing' || status === 'not_ready' ? (now.commands.length ? 'writing' : 'preparing') : status === 'closing' || status === 'done' ? 'closing' : 'writing';
@@ -730,9 +735,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
           return lastSeq;
         }
         // 檢查和寫入在同一個鎖裡一次做完：兩個分頁同時送，只有一個會成功
-        const seq: number = await withLock(f.dir, () => {
-          const now = library.read(id);
-          blockTerminal(now); // 剛剛才在終端機打開
+        const seq = await write(id, (w, now) => {
           const { commands } = now;
           const latest = latestTurn(commands);
           const clientId = 'clientId' in body && body.clientId ? { clientId: body.clientId } : {};
@@ -744,12 +747,12 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
             const options = Array.isArray(offer.options) ? offer.options.map(String) : [];
             const fields = body.dontKnow ? { type: 'quick', text: DONT_KNOW[now.head.language] }
               : { type: 'choice', text: options[body.optionIndex ?? -1] ?? '', about: offer.about, forTurn: body.turn, optionIndex: body.optionIndex };
-            return record(now, { ...learnerMessage(fields, commands, now.events, now.head.language), ...clientId });
+            return record(w, now, { ...learnerMessage(fields, commands, now.events, now.head.language), ...clientId });
           }
           mustBeOpen(now, '發問');
           const said = learnerMessage(body, commands, now.events, now.head.language);
           mustHold(now, now.home?.materials ?? [], said); // 記下來才發現放不下的話，這堂課會卡在這一回合
-          return record(now, { ...said, ...clientId });
+          return record(w, now, { ...said, ...clientId });
         });
         wake(id);
         return seq;
@@ -805,14 +808,12 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
           mustConfirm(id, latest, confirmed);
           const now = latest.home?.teacher;
           if (now && !sameTeacher(now, teacher ?? null)) await mustRead(now, material); // 測的時候換過老師
-          await withLock(library.dirOf(id), () => {
-            const f = library.read(id);
-            blockTerminal(f);
+          await write(id, (w, f) => {
             mustBeOpen(f, '匯入教材');
             mustFit(f, material);
             uploads.attach(f.dir, [material.id]);
             const said = nonEmpty(text) ? answerTo(input.forTurn, f.commands, f.events) : {};
-            record(f, { name: 'learner_said', type: 'material', text, ...said, material: { kind: material.url ? 'url' : 'file', name: material.name, ...(material.url ? { url: material.url } : {}) } },
+            record(w, f, { name: 'learner_said', type: 'material', text, ...said, material: { kind: material.url ? 'url' : 'file', name: material.name, ...(material.url ? { url: material.url } : {}) } },
               (h) => ({ materials: [...h.materials, material], newUrls: material.url ? [...h.newUrls, material.url] : h.newUrls }));
           });
           wake(id);
@@ -845,7 +846,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
     async rename(id: string, title: string): Promise<void> {
       blockTerminal(library.read(id));
       if (!title.trim()) throw new FlowProblem(400, 'empty_title', '課名不能是空白');
-      await library.rename(id, lessonTitle(title));
+      await library.writeAnyway(id, (w) => w.head({ title: lessonTitle(title) }));
       changed(id);
     },
     /** 試講一句：上課頁用那堂課的 AI 與語言，首頁用預設的 AI 與指定的語言。不寫進課程，也不占同時在寫的名額。 */
@@ -859,7 +860,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
       library.tutors.mustExist(tutor);
       const f = library.read(id);
       blockTerminal(f);
-      await withLock(f.dir, () => saveTutor(f.dir, tutor));
+      await library.writeAnyway(id, (w) => saveTutor(f.dir, w, tutor));
       changed(id);
     },
     /** 老師設定改過了：開著的課重新說一次老師能不能用、看不看得懂圖。 */
@@ -907,7 +908,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
         const f = library.read(id);
         if (f.status !== 'terminal') throw new FlowProblem(409, 'not_terminal', '這堂課沒有在終端機上課');
         // 先擋住終端機的寫入再停：等它收尾的時候不會又多寫一回合
-        await withLock(f.dir, () => save(id, { takenOver: true }));
+        await library.writeAnyway(id, () => save(id, { takenOver: true }));
         try {
           await stopServer(f.dir);
         } catch (e) {
@@ -948,7 +949,7 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
       // 終端機那邊在上課時插圖由它的 server 生，這裡只讀狀態
       resumePictures(f);
       const pictures = illustrator(id);
-      for (const [key, entry] of Object.entries<AssetEntry>(pictures.assets)) send({ type: 'asset', key, entry });
+      for (const [key, entry] of Object.entries(pictures.assets)) send({ type: 'asset', key, entry });
       send({ type: 'state', lesson });
       const set = listeners.get(id) ?? new Set();
       if (!set.size) pushed.set(id, { mark: markOf(f), total: f.commands.length });
@@ -976,13 +977,10 @@ export function openClassroom({ library, uploads, teachers, times }: { library: 
       const f = library.read(id); // 等插圖的時候可能又繼續上了
       if (f.status === 'done') return exportReview(f.dir);
       if (!library.summary(id).hasReview) throw new FlowProblem(409, 'no_review', '這堂課還沒上完，沒有複習包');
-      return path.join(f.dir, FILES.review);
+      return reviewFile(f.dir);
     },
     /** 這堂課的插圖檔；不在清單裡時 null。 */
-    asset(id: string, name: string): { file: string; mimeType: string } | null {
-      const entry = Object.values<{ status?: string; file?: string; mimeType?: string }>(illustrator(id).assets).find((a) => a.status === 'ready' && a.file === name);
-      return entry?.file ? { file: path.join(library.dirOf(id), FILES.assetsDir, path.basename(entry.file)), mimeType: entry.mimeType ?? 'application/octet-stream' } : null;
-    },
+    asset: (id: string, name: string) => illustrator(id).find(name),
 
     /** server 啟動時：排隊中的繼續排，寫到一半的照停掉之後的狀態處理。 */
     recover(): void {

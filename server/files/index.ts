@@ -1,9 +1,11 @@
-// 讀存檔與系統錯誤碼的判斷。只給 server 與終端機用，網頁不能引用。
+// 自己存的檔怎麼讀、怎麼寫，不分哪一種檔。只給 server 與終端機用，網頁不能引用。
 import fs from 'node:fs';
 import path from 'node:path';
+import { z } from 'zod';
 
 /** 是不是系統回報的這種錯誤，例如 ENOENT、EADDRINUSE。錯誤：不丟錯。副作用：無。 */
-export const isErrno = (e: unknown, ...codes: string[]): boolean => e instanceof Error && 'code' in e && typeof e.code === 'string' && codes.includes(e.code);
+export const isErrno = (e: unknown, ...codes: string[]): boolean =>
+  e instanceof Error && 'code' in e && typeof e.code === 'string' && codes.includes(e.code);
 
 /**
  * 建好課程資料的根目錄，只有本人打得開；本來就有而別的帳號也打得開的，收成只有本人。只管這一層，擋住它就擋住裡面全部。
@@ -35,4 +37,20 @@ export function readSaved<T>(file: string, parse: (text: string) => T): T | null
     if (isErrno(e, 'ENOENT')) return null;
     throw new BrokenFile(file, e);
   }
+}
+
+/** 內容合不合格式。合格就用原本那份資料：不補、不丟欄位，順序也不變。副作用：無。 */
+export const fits = <T>(schema: z.ZodType<T>, data: unknown): data is T => schema.safeParse(data).success;
+
+/** 同上，不合就丟錯並說哪裡不對。 */
+export function assertFits<T>(schema: z.ZodType<T>, data: unknown): asserts data is T {
+  const { error } = schema.safeParse(data);
+  if (error) throw new Error(z.prettifyError(error));
+}
+
+/** 先寫暫存檔再改名：寫到一半失敗時原檔不變。錯誤：寫不進去就丟出。副作用：寫檔。 */
+export function writeFileAtomic(file: string, content: string | Uint8Array, { mode }: { mode?: number } = {}): void {
+  const tmp = `${file}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, content, { mode });
+  fs.renameSync(tmp, file);
 }

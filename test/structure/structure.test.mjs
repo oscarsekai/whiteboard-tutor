@@ -165,13 +165,15 @@ test('課程庫以外寫出課程資料夾的檔名、拿檔名表或寫入鎖�
     ['server/review/a.ts', 'use(library.FILES);', /檔名表/], ['server/files/a.ts', "read('.lock');", /寫出檔名/],
     ['server/home/b.ts', "read(dir + '/meta.json');", /寫出檔名/],
     ['server/classroom/a.ts', "import { withLock as w } from '../library/store.ts';", /寫入鎖 withLock/],
+    ['server/files/lock.ts', "read('events.jsonl');", /寫出檔名/], ['server/files/lock.ts', "read(dir + '/.lock');", /寫出檔名/],
+    ['server/classroom/b.ts', "import { writerFor as w } from '../library/store.ts';", /寫入鎖 writerFor/],
     ['bin/b.ts', 'store.withLockSync(dir, run);', /寫入鎖 withLockSync/], ['server/home/claim.ts', "read('home.json');", /寫出檔名/],
   ]);
   assertFine([
     ['server/library/a.ts', "withLock(dir, () => read('lesson.json'));"],
     ['server/home/claim.ts', "withLock(dir, () => read('home-server.json'));"],
     ['server/home/a.ts', "// lesson.json\nsay('課程的 lesson.json 讀不出來');"],
-    ['server/files/lock.ts', 'export function withLock() {}'],
+    ['server/files/lock.ts', "export function withLock() { open('.lock'); }"],
     ['test/a.mjs', "read('lesson.json');"], ['web/src/a.ts', "show('review.html');"],
   ]);
 });

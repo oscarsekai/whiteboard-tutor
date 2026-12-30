@@ -6,6 +6,7 @@ import { followUp } from '../../shared/goals.ts';
 import { asksToWrite, charCount, isWrittenAnswer, QUICK_REPLIES, DONT_KNOW, tutorIn, TUTORS } from '../../shared/rules.ts';
 import { plainText } from '../../shared/board/board.ts';
 import type { BoardCommand, Language } from '../../shared/lesson.ts';
+import type { LessonEvent } from '../../shared/schemas/records.ts';
 import { notSearched, planTitles } from '../../shared/board/blueprint.ts';
 import { WORD_LIMITS } from '../../shared/board/commands.ts';
 import type { TeacherImage } from './types.ts';
@@ -16,7 +17,7 @@ const read = (...p: string[]): string => fs.readFileSync(path.join(skillDir, ...
 /** 課堂紀錄超過這個長度時，較舊的回合只留重點。 */
 const TRANSCRIPT_MAX = 60_000;
 
-export interface LessonEvent { seq: number; name: string; turn: number; timestamp: string; type?: string; text?: string; [field: string]: unknown }
+export type { LessonEvent };
 
 export type MaterialForTeacher = { name: string; text?: string; url?: string; images?: TeacherImage[] };
 

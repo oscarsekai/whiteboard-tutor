@@ -12,25 +12,15 @@
   "player/player.css": 36,
   "player/texts.js": 8,
   "player/view.js": 7,
-  "server/classroom/events.mjs": 3,
-  "server/classroom/flow.ts": 44,
-  "server/classroom/illustrate.mjs": 3,
+  "server/classroom/flow.ts": 42,
   "server/classroom/settings.ts": 2,
   "server/classroom/writer.ts": 7,
-  "server/files/index.ts": 1,
   "server/home/app.ts": 24,
-  "server/home/claim.ts": 2,
+  "server/home/claim.ts": 1,
   "server/home/input.ts": 6,
   "server/home/key.ts": 1,
   "server/home/start.ts": 5,
-  "server/library/catch-up.ts": 1,
-  "server/library/extract-worker.ts": 1,
-  "server/library/home-record.ts": 3,
-  "server/library/index.ts": 18,
-  "server/library/store.mjs": 6,
-  "server/library/terminal.ts": 1,
-  "server/library/tutors.ts": 4,
-  "server/library/uploads.ts": 4,
+  "server/library/tutors.ts": 1,
   "server/page/fonts.ts": 1,
   "server/page/limits.ts": 4,
   "server/page/source.ts": 1,
@@ -48,13 +38,11 @@
   "server/teacher/lock/system-paths.ts": 1,
   "server/teacher/place.ts": 1,
   "server/teacher/processes.ts": 1,
-  "server/teacher/prompt.ts": 8,
+  "server/teacher/prompt.ts": 7,
   "server/teacher/sources.ts": 17,
-  "server/terminal/materials.mjs": 1,
-  "server/terminal/server.mjs": 3,
   "shared/days.ts": 1,
   "shared/goals.ts": 1,
-  "shared/lesson.ts": 7,
+  "shared/lesson.ts": 6,
   "shared/status.ts": 1,
   "shared/teacher-options.ts": 5,
   "test/acceptance-fixes.test.mjs": 6,
@@ -234,52 +222,14 @@
   "web/src/shared/utils/findTutor/index.ts": 1,
   "web/src/whiteboard-player.d.ts": 1
  },
- "課程資料夾": {
-  "bin/whiteboard.mjs": {
-   "拿寫入鎖 withLockSync": 4
-  },
-  "server/classroom/events.mjs": {
-   "用了檔名表 FILES": 3,
-   "拿寫入鎖 withLockSync": 5,
-   "拿寫入鎖 withTerminalLock": 4
-  },
-  "server/classroom/flow.ts": {
-   "用了檔名表 FILES": 4,
-   "拿寫入鎖 withLock": 10
-  },
-  "server/classroom/illustrate.mjs": {
-   "用了檔名表 FILES": 6
-  },
-  "server/classroom/turn.ts": {
-   "用了檔名表 FILES": 3,
-   "拿寫入鎖 withLockSync": 3
-  },
-  "server/classroom/writer.ts": {
-   "用了檔名表 FILES": 3,
-   "拿寫入鎖 withLock": 3
-  },
-  "server/review/review.mjs": {
-   "用了檔名表 FILES": 4
-  },
-  "server/terminal/materials.mjs": {
-   "用了檔名表 FILES": 3,
-   "拿寫入鎖 withTerminalLock": 3
-  },
-  "server/terminal/server.mjs": {
-   "用了檔名表 FILES": 10,
-   "拿寫入鎖 withTerminalLock": 4
-  }
- },
  "太長的檔": {
   "player/dock.js": 318,
   "player/ink.js": 573,
   "player/interactive.js": 335,
   "player/player.css": 420,
   "player/view.js": 649,
-  "server/classroom/flow.ts": 1020,
+  "server/classroom/flow.ts": 1018,
   "server/home/app.ts": 335,
-  "server/library/store.mjs": 317,
-  "server/terminal/server.mjs": 348,
   "test/board-side.test.mjs": 578,
   "test/home-contract.test.mjs": 417,
   "test/home-english-page.test.mjs": 342,
@@ -300,24 +250,6 @@
   "test/turn.test.mjs": 310
  },
  "引用": {
-  "server/classroom/flow.ts": {
-   "../terminal/server.mjs：server/classroom 不能引用 server/terminal": 1
-  },
-  "server/library/catch-up.ts": {
-   "../teacher/index.ts：server/library 不能引用 server/teacher": 1
-  },
-  "server/library/index.ts": {
-   "../teacher/index.ts：server/library 不能引用 server/teacher": 1
-  },
-  "server/library/uploads.ts": {
-   "../teacher/index.ts：server/library 不能引用 server/teacher": 1
-  },
-  "server/page/source.ts": {
-   "../library/store.mjs：server/page 不能引用 server/library": 1
-  },
-  "server/review/review.mjs": {
-   "../classroom/illustrate.mjs：server/review 不能引用 server/classroom": 1
-  },
   "server/teacher/adapters/models.ts": {
    "@ai-sdk/anthropic：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
    "@ai-sdk/google：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,

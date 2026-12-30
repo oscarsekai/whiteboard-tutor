@@ -1,6 +1,5 @@
 // 寫一回合：老師寫好一條就檢查並存一條；不合格的先擱著，等這次輸出結束再請老師只重寫那一條。
-import path from 'node:path';
-import { appendJsonl, FILES, withLock } from '../library/store.mjs';
+import type { LessonWriter } from '../library/store.ts';
 import type { BoardCommand, Language } from '../../shared/lesson.ts';
 import { asksToWrite, escapeHtml, isQuestionNote, nonEmpty } from '../../shared/rules.ts';
 import { nextInTurn } from '../../shared/board/history.ts';
@@ -17,7 +16,8 @@ const TEXTS: Record<Language, { next: string[]; write: string; quiz: string }> =
 };
 
 export interface TurnWriterOptions {
-  dir: string;
+  /** 拿到這堂課的寫入鎖再做 act。 */
+  write(act: (w: LessonWriter) => void): Promise<void>;
   /** 課名；整堂課還沒有白板、又要由程式補題目時，拿來當白板的標題。 */
   title: string;
   language: Language;
@@ -71,10 +71,10 @@ export function createTurnWriter(o: TurnWriterOptions) {
   const hasQuestion = (): boolean => mine().some(isQuestionNote);
 
   async function append(fields: Fields): Promise<void> {
-    await withLock(o.dir, () => {
+    await o.write((w) => {
       if (o.signal.aborted) return;
       const command: BoardCommand = { do: '', ...fields, turn: o.turn, n: nextInTurn(o.commands, o.turn), closing: o.closing };
-      appendJsonl(path.join(o.dir, FILES.commands), [command]);
+      w.commands([command]);
       o.commands.push(command);
       wrote = true;
       o.onCommand(command, o.commands.length);

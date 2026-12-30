@@ -1,19 +1,19 @@
-// 教材：附上時就讀好存起來，開課後搬進課程資料夾。沒開課的 24 小時後刪除。
+// 首頁附上的教材：附上時就讀好存起來，開課後搬進課程資料夾。沒開課的 24 小時後刪除。
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
-import { z } from 'zod';
-import { BrokenFile, isErrno, readSaved } from '../files/index.ts';
 import { MATERIAL_LIMIT, MATERIAL_PROBLEMS, type MaterialProblemCode } from '../../shared/materials.ts';
 import { baseName, charCount, fileExt, MATERIAL_TYPES, materialFileCode, materialUrlProblem } from '../../shared/rules.ts';
-import type { MaterialForTeacher } from '../teacher/index.ts';
+import { savedMaterial, type Material, type SavedMaterial } from '../../shared/schemas/materials.ts';
+import { BrokenFile, readSaved } from '../files/index.ts';
 import type { Extracted } from './extract-worker.ts';
-import type { Material } from '../../shared/lesson.ts';
+import { FILES } from './names.ts';
 
 const EXTRACT_TIMEOUT_MS = 60_000;
-/** 課程資料夾裡放教材的地方；`materials/` 是終端機上課匯入的原檔。 */
-const LESSON_DIR = 'attachments';
+/** 一份教材的資料夾裡：說明與抽出來的文字。 */
+const META = 'meta.json';
+const TEXT = 'text.txt';
 
 /** 這份教材收不下。 */
 export class MaterialProblem extends Error {
@@ -26,7 +26,9 @@ export class MaterialProblem extends Error {
 
 function extract(bytes: Uint8Array, mimeType: string): Promise<Extracted> {
   return new Promise((resolve) => {
-    const worker = new Worker(new URL('./extract-worker.ts', import.meta.url), { workerData: { bytes, mimeType, maxImages: MATERIAL_LIMIT.images }, resourceLimits: { maxOldGenerationSizeMb: 1024 } });
+    const worker = new Worker(new URL('./extract-worker.ts', import.meta.url), {
+      workerData: { bytes, mimeType, maxImages: MATERIAL_LIMIT.images }, resourceLimits: { maxOldGenerationSizeMb: 1024 },
+    });
     const done = (r: Extracted) => {
       clearTimeout(timer);
       void worker.terminate();
@@ -38,35 +40,33 @@ function extract(bytes: Uint8Array, mimeType: string): Promise<Extracted> {
   });
 }
 
-const metaSchema = z.object({ id: z.string(), kind: z.enum(['text', 'images', 'url']), name: z.string(), url: z.string().optional(), chars: z.number(), images: z.number(), at: z.string(), files: z.array(z.object({ file: z.string(), mimeType: z.string() })) });
-type Meta = z.infer<typeof metaSchema>;
-const publicPart = ({ files: _files, ...m }: Meta): Material => m;
+const publicPart = ({ files: _files, ...m }: SavedMaterial): Material => m;
 
 export function openUploads(root: string, keepMs: number) {
   const base = path.join(root, 'materials');
   const folder = (id: string): string | null => (/^[a-f0-9-]{36}$/.test(id) ? path.join(base, id) : null);
-  const readMeta = (dir: string): Meta | null => {
+  const readMeta = (dir: string): SavedMaterial | null => {
     try {
-      return metaSchema.parse(JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8')));
+      return savedMaterial.parse(JSON.parse(fs.readFileSync(path.join(dir, META), 'utf8')));
     } catch {
       return null; // 已經刪除，或還沒寫完
     }
   };
-  const store = (m: Omit<Meta, 'id' | 'at' | 'files'>, text: string, images: { mimeType: string; data: Uint8Array }[]): Material => {
+  const store = (m: Omit<Material, 'id' | 'at'>, text: string, images: { mimeType: string; data: Uint8Array }[]): Material => {
     const id = crypto.randomUUID();
     const dir = path.join(base, id);
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-    if (text) fs.writeFileSync(path.join(dir, 'text.txt'), text);
+    if (text) fs.writeFileSync(path.join(dir, TEXT), text);
     const files = images.map((img, i) => {
       const file = `${i + 1}.${img.mimeType.split('/').pop()}`;
       fs.writeFileSync(path.join(dir, file), img.data);
       return { file, mimeType: img.mimeType };
     });
-    const meta: Meta = { ...m, id, at: new Date().toISOString(), files };
-    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta));
+    const meta: SavedMaterial = { ...m, id, at: new Date().toISOString(), files };
+    fs.writeFileSync(path.join(dir, META), JSON.stringify(meta));
     return publicPart(meta);
   };
-  const expired = (m: Meta): boolean => Date.now() - Date.parse(m.at) >= keepMs;
+  const expired = (m: SavedMaterial): boolean => Date.now() - Date.parse(m.at) >= keepMs;
   const sweep = (): void => {
     if (!fs.existsSync(base)) return;
     for (const id of fs.readdirSync(base)) {
@@ -111,13 +111,13 @@ export function openUploads(root: string, keepMs: number) {
     },
     /** 搬進課程資料夾，跟著這堂課走。有一份搬不動就全部留在原位並丟錯。 */
     attach(lessonDir: string, ids: string[]): void {
-      fs.mkdirSync(path.join(lessonDir, LESSON_DIR), { recursive: true });
+      fs.mkdirSync(path.join(lessonDir, FILES.attachmentsDir), { recursive: true });
       const moved: { from: string; to: string }[] = [];
       try {
         for (const id of ids) {
           const from = folder(id);
           if (!from) continue;
-          const to = path.join(lessonDir, LESSON_DIR, id);
+          const to = path.join(lessonDir, FILES.attachmentsDir, id);
           fs.renameSync(from, to);
           moved.push({ from, to });
         }
@@ -127,46 +127,27 @@ export function openUploads(root: string, keepMs: number) {
       }
     },
     detach(lessonDir: string, id: string): void {
-      if (folder(id)) fs.rmSync(path.join(lessonDir, LESSON_DIR, id), { recursive: true, force: true });
+      if (folder(id)) fs.rmSync(path.join(lessonDir, FILES.attachmentsDir, id), { recursive: true, force: true });
     },
   };
 }
 export type Uploads = ReturnType<typeof openUploads>;
 
+/** 一份教材的內容：檔案有文字或圖片，網址只有網址。 */
+export interface LoadedMaterial { name: string; text?: string; url?: string; images?: { mimeType: string; data: Buffer }[] }
+
 /** 這堂課的教材內容，準備交給老師。 */
-export function loadMaterials(lessonDir: string, materials: Material[]): MaterialForTeacher[] {
+export function loadMaterials(lessonDir: string, materials: Material[]): LoadedMaterial[] {
   return materials.map((m) => {
     if (m.kind === 'url') return { name: m.name, url: m.url };
-    const dir = path.join(lessonDir, LESSON_DIR, m.id);
-    const file = path.join(dir, 'meta.json');
-    const meta = readSaved(file, (text) => metaSchema.parse(JSON.parse(text)));
+    const dir = path.join(lessonDir, FILES.attachmentsDir, m.id);
+    const file = path.join(dir, META);
+    const meta = readSaved(file, (text) => savedMaterial.parse(JSON.parse(text)));
     if (!meta) throw new BrokenFile(file, '檔案不見了');
     return {
       name: m.name,
-      text: m.chars ? fs.readFileSync(path.join(dir, 'text.txt'), 'utf8') : '',
+      text: m.chars ? fs.readFileSync(path.join(dir, TEXT), 'utf8') : '',
       images: meta.files.map((f) => ({ mimeType: f.mimeType, data: fs.readFileSync(path.join(dir, path.basename(f.file))) })),
     };
   });
-}
-
-/** 從網頁接續終端機的課：把在那邊匯入、存在課程資料夾裡的原檔讀好。讀不出來的略過，教案裡已經有重點。events 給還沒收過的，held 是這堂課已經有的教材。 */
-export async function adoptMaterials(uploads: Uploads, lessonDir: string, events: { name: string; type?: string; material?: unknown }[], held: Material[]): Promise<Material[]> {
-  const out: Material[] = [];
-  const own = path.join(lessonDir, 'materials');
-  for (const e of events) {
-    if (e.name !== 'learner_said' || e.type !== 'material' || typeof e.material !== 'object' || e.material === null) continue;
-    const m: { url?: unknown; path?: unknown; name?: unknown } = e.material;
-    try {
-      if (typeof m.url === 'string') {
-        if (![...held, ...out].some((x) => x.url === m.url)) out.push(uploads.addUrl(m.url));
-      } else if (typeof m.path === 'string') {
-        // 只讀課程資料夾裡的那一份，紀錄裡寫別的路徑也不跟過去
-        const file = path.join(own, path.basename(m.path));
-        if (fs.lstatSync(file).isFile()) out.push(await uploads.addFile(typeof m.name === 'string' ? m.name : path.basename(file), fs.readFileSync(file)));
-      }
-    } catch (err) {
-      if (!(err instanceof MaterialProblem) && !isErrno(err, 'ENOENT')) throw err;
-    }
-  }
-  return out;
 }

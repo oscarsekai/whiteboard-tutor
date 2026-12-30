@@ -9,7 +9,8 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { z } from 'zod';
 import { FlowProblem, type Classroom } from '../classroom/flow.ts';
 import type { Library } from '../library/index.ts';
-import { LessonError, preferredLanguage, savePreferences, UnsupportedLesson } from '../library/store.mjs';
+import { LessonError, UnsupportedLesson } from '../library/errors.ts';
+import { preferredLanguage, savePreferences } from '../library/preferences.ts';
 import { TutorProblem } from '../library/tutors.ts';
 import { MaterialProblem } from '../library/uploads.ts';
 import { enterCsp, frameCsp, newNonce, pageCsp } from '../page/limits.ts';
@@ -44,7 +45,6 @@ const TYPES: Record<string, string> = {
 const LESSON_ERRORS = new Map<number, { status: ContentfulStatusCode; code: string }>([
   [400, { status: 400, code: 'invalid' }], [404, { status: 404, code: 'not_found' }], [409, { status: 409, code: 'bad_status' }], [503, { status: 503, code: 'busy' }],
 ]);
-
 const SOURCE_ERRORS: Record<string, ContentfulStatusCode> = { not_found: 404, teacher_unavailable: 409, check_failed: 409, no_teacher: 409, timeout: 409, failed: 409, replaced: 409 };
 
 /** 進不來、做不到時的原因。 */

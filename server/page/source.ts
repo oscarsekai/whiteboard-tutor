@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pidAlive } from '../library/store.mjs';
+import { pidAlive } from '../files/process.ts';
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SOURCES = ['bin', 'server', 'shared', 'player', 'references', 'web', 'SKILL.md', 'package.json', 'package-lock.json'];

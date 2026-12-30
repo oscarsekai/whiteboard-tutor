@@ -6,7 +6,9 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { charCount } from '../../shared/rules.ts';
 
-export type Extracted = { ok: true; text: string; images: { mimeType: string; data: Uint8Array }[] } | { ok: false; code: 'broken' | 'encrypted' | 'too_many_images' };
+export type Extracted =
+  | { ok: true; text: string; images: { mimeType: string; data: Uint8Array }[] }
+  | { ok: false; code: 'broken' | 'encrypted' | 'too_many_images' };
 
 /** 圖片長邊上限：再大老師也看不出更多，只會變慢。 */
 const IMAGE_MAX = 2000;

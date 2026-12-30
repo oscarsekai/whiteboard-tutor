@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { followUp, LESSON_MODES } from '../../shared/goals.ts';
 import { DEFAULT_LANGUAGE, LANGUAGES, MESSAGE_MAX, nonEmpty } from '../../shared/rules.ts';
-import { tutorHow, tutorInput, tutorName } from '../library/tutors.ts';
+import { tutorHow, tutorInput, tutorName } from '../../shared/schemas/tutors.ts';
 import { sourceInput } from '../teacher/index.ts';
 
 /** 點到的那一塊：三個都要有內容，也不收別的欄位。 */

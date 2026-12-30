@@ -1,22 +1,21 @@
 // 同一個資料根目錄只能有一個首頁 server：用一個檔案登記是誰、在哪個 port。
 import fs from 'node:fs';
 import path from 'node:path';
-import { z } from 'zod';
-import { withLock, writeFileAtomic } from '../library/store.mjs';
+import { homeRegistration, type HomeRegistration } from '../../shared/schemas/registrations.ts';
+import { isErrno, writeFileAtomic } from '../files/index.ts';
+import { withLock } from '../files/lock.ts';
 import { processStart } from '../teacher/processes.ts';
-import { isErrno } from '../files/index.ts';
 import { StartProblem } from './startProblem.ts';
 
 /** 另一個 server 正在啟動（可能在建置前端）時最多等多久。 */
 const STARTING_MS = 120_000;
 
-const infoSchema = z.object({ pid: z.number().int(), start: z.string(), port: z.number().int().nullable(), version: z.string() });
-export type RunningHome = z.infer<typeof infoSchema> & { port: number };
+export type RunningHome = HomeRegistration & { port: number };
 
 export interface Claim { listening(port: number): void; release(): void }
 
 /** missing：沒有登記；broken：寫到一半被強制結束。 */
-function readInfo(file: string): z.infer<typeof infoSchema> | 'missing' | 'broken' {
+function readInfo(file: string): HomeRegistration | 'missing' | 'broken' {
   let text: string;
   try {
     text = fs.readFileSync(file, 'utf8');
@@ -25,14 +24,15 @@ function readInfo(file: string): z.infer<typeof infoSchema> | 'missing' | 'broke
     throw e;
   }
   try {
-    return infoSchema.parse(JSON.parse(text));
+    return homeRegistration.parse(JSON.parse(text));
   } catch {
     return 'broken';
   }
 }
 
 /** 登記的那個程序還在不在。程序編號會被系統重複使用，所以連開始時間一起核對。 */
-const isRunning = (info: ReturnType<typeof readInfo>): info is z.infer<typeof infoSchema> => typeof info === 'object' && processStart(info.pid) === info.start;
+const isRunning = (info: ReturnType<typeof readInfo>): info is HomeRegistration =>
+  typeof info === 'object' && processStart(info.pid) === info.start;
 
 /** 登記成這個資料根目錄的 server；已經有一個在跑時回傳它的位置。 */
 export async function claimHome(root: string, version: string): Promise<{ claim: Claim } | { running: RunningHome }> {
