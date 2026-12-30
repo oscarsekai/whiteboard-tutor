@@ -66,7 +66,7 @@ Lessons use your own quota or API credit. You can also plug in [your own command
 ## Your files and your data
 
 - Lessons and API keys stay in `~/.whiteboard-tutor/` on your computer. What you type and attach is sent only to the AI you chose. If you turn on [AI pictures](docs/guide.md#ai-pictures-optional), picture descriptions also go to Google.
-- The teacher reads web pages, and a web page may try to trick it. So an AI that runs on your computer is locked in by the operating system: it can’t open your files, your other lessons or your keys. If the lock doesn’t work, that AI can’t be used.
+- The teacher reads web pages, and a web page may try to trick it. So in lessons started from the home page, an AI that runs on your computer is locked in by the operating system: it can’t open your own files, your other lessons or your model API keys. If the lock doesn’t work, that AI can’t be used.
 - The board shows whether the facts were checked online, and which pages were used.
 
 [How the file lock works, and its limits](docs/guide.md#which-files-the-teacher-can-reach)
@@ -77,7 +77,7 @@ Lessons use your own quota or API credit. You can also plug in [your own command
 - AI makes mistakes. Check anything important.
 - Windows has not been tested. On Linux, automated tests pass, but lessons with the real agents have been tried only on macOS.
 - It is made for a computer. The home page can’t be opened from a phone.
-- You can also [start a lesson from inside your AI agent](docs/guide.md#starting-from-an-ai-agent), but those lessons are in Traditional Chinese only for now.
+- You can also [start a lesson from inside your AI agent](docs/guide.md#starting-from-an-ai-agent), but those lessons are in Traditional Chinese only for now, and the file lock doesn’t apply: your agent keeps whatever permissions you gave it.
 
 ## Development
 
