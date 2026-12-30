@@ -8,7 +8,10 @@ English · [繁體中文](README.zh-TW.md)
 
 [Watch the video (47 s)](docs/media/demo-en.mp4) · [Quick start](#quick-start) · [Guide](docs/guide.md)
 
-<a href="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml"><img src="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml"><img src="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+<a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-24%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 24+"></a>
+<a href="docs/guide.md#macos-and-linux"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey" alt="macOS | Linux"></a>
 
 <img src="docs/media/demo-en.gif" width="840" alt="The teacher draws how light reflects off a soap film and asks a multiple-choice question. The learner answers, then types a question of their own, and the teacher draws the answer.">
 

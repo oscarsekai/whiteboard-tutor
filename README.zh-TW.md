@@ -8,7 +8,10 @@
 
 [看影片（47 秒）](docs/media/demo-zh.mp4) · [開始使用](#開始使用) · [使用說明](docs/guide.zh-TW.md)
 
-<a href="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml"><img src="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml"><img src="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+<a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-24%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 24+"></a>
+<a href="docs/guide.zh-TW.md#macos-與-linux"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey" alt="macOS | Linux"></a>
 
 <img src="docs/media/demo-zh.gif" width="840" alt="老師畫出光在肥皂膜上怎麼反射，接著出一題選擇題。學習者回答後，自己打字問了另一個問題，老師再畫圖回答。">
 

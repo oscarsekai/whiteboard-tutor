@@ -12,7 +12,7 @@ permissions:
 # 同一條分支又推了新的，舊的那次就不用跑完
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   check:
