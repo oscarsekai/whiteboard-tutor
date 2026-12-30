@@ -70,7 +70,7 @@ jobs:
       - run: npm run build
       - name: 測試
         shell: bash
-        run: node --test --test-shard=${{ matrix.part }}/3 --test-concurrency=2 test/*.test.mjs 2>&1 | tee test.log
+        run: node --test --test-shard=${{ matrix.part }}/3 --test-concurrency=2 'test/**/*.test.mjs' 2>&1 | tee test.log
       # 沒有檔案鎖的電腦會略過這些測試；在這裡略過代表環境沒裝好
       - name: 檔案鎖的測試有跑
         shell: bash

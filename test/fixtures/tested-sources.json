@@ -1,0 +1,104 @@
+{
+  "sources": [
+    {
+      "id": "command-00000001",
+      "kind": "command",
+      "name": "我的指令",
+      "model": "",
+      "effort": "",
+      "maxChars": null,
+      "command": {
+        "file": "/nowhere/teacher",
+        "args": [
+          "--key=abc",
+          "--file=/nowhere/a.txt"
+        ],
+        "folders": [],
+        "place": null
+      }
+    },
+    {
+      "id": "api-00000001",
+      "kind": "api",
+      "name": "Anthropic",
+      "model": "model-1",
+      "effort": "high",
+      "maxChars": null,
+      "api": {
+        "provider": "anthropic",
+        "baseUrl": "",
+        "key": "k1"
+      }
+    },
+    {
+      "id": "api-00000002",
+      "kind": "api",
+      "name": "OpenAI",
+      "model": "model-1",
+      "effort": "low",
+      "maxChars": null,
+      "api": {
+        "provider": "openai",
+        "baseUrl": "",
+        "key": "k2"
+      }
+    },
+    {
+      "id": "api-00000003",
+      "kind": "api",
+      "name": "Google",
+      "model": "model-1",
+      "effort": "",
+      "maxChars": null,
+      "api": {
+        "provider": "google",
+        "baseUrl": "",
+        "key": "k3"
+      }
+    },
+    {
+      "id": "api-00000004",
+      "kind": "api",
+      "name": "OpenRouter",
+      "model": "model-1",
+      "effort": "",
+      "maxChars": null,
+      "api": {
+        "provider": "openrouter",
+        "baseUrl": "",
+        "key": "k4"
+      }
+    },
+    {
+      "id": "api-00000005",
+      "kind": "api",
+      "name": "本機模型",
+      "model": "model-1",
+      "effort": "",
+      "maxChars": null,
+      "api": {
+        "provider": "compatible",
+        "baseUrl": "http://127.0.0.1:9/v1",
+        "key": ""
+      }
+    }
+  ],
+  "fingerprints": {
+    "darwin": {
+      "command-00000001": "3b31c83f5678a52843a9639e51bfc1b96b3031db685e1cef71e53646046453dd",
+      "api-00000001": "8cdae2b890f1719a78e37fb589bc32ead0fb80e082da5a1455085de98aa8936d",
+      "api-00000002": "6010f40278220ddddd80e1f637b04ed4614e19914efc350b2bd9df9be5be1481",
+      "api-00000003": "9c4c93c8a2c8ac2830bfdca9979ac883a173b965d0c5dcd9e0ea0a2a07236399",
+      "api-00000004": "d759c9c01a48adf91bfd7ab3cf46f0e7467e80d64254b9d2139b795d38297d98",
+      "api-00000005": "228124d94fb1e7c375057905c2ab71006aef782c2cbbf35f1d8b8310b7a16ea9"
+    },
+    "linux": {
+      "command-00000001": "60ae53cf1defbbf3cf41341074ea9629274f1ea84bad94394e489a9d69ee741e",
+      "api-00000001": "759761e53e83b3387fe995d17086fa75deea321f8fa8c5a6e5952f93fd73c05e",
+      "api-00000002": "03c4c9d9d8e23510449565b3ca8186950abf10bb0e02988357f0198b2a609b32",
+      "api-00000003": "cb302100f7a49eba42b3b9866a3dbe7910b1989b62e2678bf2e95044d113f9d4",
+      "api-00000004": "be773822f9c83c1b4b81ffcbfd3fd75b8bbf77d49165b5ba6ae1ec566d23e0d5",
+      "api-00000005": "f98aed91c0325d88544a03f79d5398517610259d8fc68b16510ff1502a09e2e6"
+    }
+  }
+}
