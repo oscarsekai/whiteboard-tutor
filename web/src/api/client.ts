@@ -1,5 +1,5 @@
-import type { ApiProblem } from '@lib/shared/lesson.ts';
-import { PAGE_TOKEN_HEADER } from '@lib/shared/page-token.ts';
+import type { ApiProblem } from '@shared/lesson.ts';
+import { PAGE_TOKEN_HEADER } from '@shared/page-token.ts';
 import { pageToken } from './pageToken.ts';
 
 /** 請求失敗。code 對應固定的在地化文字；reason 是 server 寫給學習者看的這一次的原因，只有固定文字說不清楚時才接在後面。 */

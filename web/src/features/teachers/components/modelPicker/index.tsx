@@ -1,4 +1,4 @@
-import type { CheckItemId, ModelOption, SourceView } from '@lib/shared/lesson.ts';
+import type { CheckItemId, ModelOption, SourceView } from '@shared/lesson.ts';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { SourceIcon } from '@/features/teachers/components/sourceIcon/index.tsx';
 import { isNotInstalled } from '@/features/teachers/domain/isNotInstalled/index.ts';

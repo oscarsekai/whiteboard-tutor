@@ -1,4 +1,4 @@
-import type { ApiProblem } from '@lib/shared/lesson.ts';
+import type { ApiProblem } from '@shared/lesson.ts';
 import { lookup, type Text } from '@/shared/text/index.ts';
 
 /** 老師讀不到的教材，一份一行。 */

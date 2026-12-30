@@ -1,4 +1,4 @@
-import type { Step } from '@lib/shared/lesson.ts';
+import type { Step } from '@shared/lesson.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import { TeacherNotice, type TeacherNoticeProps } from '@/features/classroom/components/teacherNotice/index.tsx';
 import { TutorFace } from '@/shared/components/tutorFace/index.tsx';

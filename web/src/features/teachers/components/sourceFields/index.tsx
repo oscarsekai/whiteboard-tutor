@@ -1,5 +1,5 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
-import { API_EFFORTS } from '@lib/shared/teacher-options.ts';
+import type { SourceView } from '@shared/lesson.ts';
+import { API_EFFORTS } from '@shared/teacher-options.ts';
 import { Field, ModelFields, type Labelled } from '@/features/teachers/components/field/index.tsx';
 import { PROVIDERS } from '@/features/teachers/constants/providers/index.ts';
 import type { SourceForm } from '@/features/teachers/hooks/useSourceForm.ts';

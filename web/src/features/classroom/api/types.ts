@@ -1,3 +1,3 @@
-import type { LessonView } from '@lib/shared/lesson.ts';
+import type { LessonView } from '@shared/lesson.ts';
 
 export interface LessonDetail { lesson: LessonView; blueprint: string | null }

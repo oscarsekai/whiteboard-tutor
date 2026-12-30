@@ -1,5 +1,5 @@
-import type { Language, TutorView } from '@lib/shared/lesson.ts';
-import { tutorIn, TUTORS } from '@lib/shared/rules.mjs';
+import type { Language, TutorView } from '@shared/lesson.ts';
+import { tutorIn, TUTORS } from '@shared/rules.mjs';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getPreferences } from '@/shared/api/preferences/index.ts';

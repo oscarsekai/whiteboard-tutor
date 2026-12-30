@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
-import { openTeachers, TeacherFailure, type LessonForTeacher } from '../lib/teacher/index.ts';
-import { lockedCommand } from '../lib/teacher/local.ts';
-import { spawnLocked } from '../lib/teacher/lock/index.ts';
-import { createRun } from '../lib/teacher/processes.ts';
-import { readTimes } from '../lib/classroom/settings.ts';
-import { checkNextCommand } from '../lib/classroom/turn.mjs';
+import { openTeachers, TeacherFailure, type LessonForTeacher } from '../server/teacher/index.ts';
+import { lockedCommand } from '../server/teacher/local.ts';
+import { spawnLocked } from '../server/teacher/lock/index.ts';
+import { createRun } from '../server/teacher/processes.ts';
+import { readTimes } from '../server/classroom/settings.ts';
+import { checkNextCommand } from '../server/classroom/turn.mjs';
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wb-check-')));
 const times = readTimes();

@@ -1,4 +1,4 @@
-import type { LearnerEvent, LessonView, Material, NewMaterial, TeacherChoice, Update } from '@lib/shared/lesson.ts';
+import type { LearnerEvent, LessonView, Material, NewMaterial, TeacherChoice, Update } from '@shared/lesson.ts';
 import { openStream, request, type StreamHandlers } from '@/api/client.ts';
 import type { LessonDetail } from './types.ts';
 

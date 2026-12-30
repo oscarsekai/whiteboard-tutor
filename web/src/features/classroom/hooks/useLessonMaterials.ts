@@ -1,4 +1,4 @@
-import type { NewMaterial } from '@lib/shared/lesson.ts';
+import type { NewMaterial } from '@shared/lesson.ts';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { ApiError, errorCode, readFileData } from '@/api/client.ts';

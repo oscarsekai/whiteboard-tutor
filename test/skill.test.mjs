@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PLAN_PARTS, skillDir } from './helpers.mjs';
-import { checkBlueprint } from '../lib/classroom/blueprint.mjs';
-import { checkNextCommand, checkTurn } from '../lib/classroom/turn.mjs';
+import { checkBlueprint } from '../server/classroom/blueprint.mjs';
+import { checkNextCommand, checkTurn } from '../server/classroom/turn.mjs';
 
 const skillMd = () => fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
 

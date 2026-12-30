@@ -1,5 +1,5 @@
-import type { SourceView, TeacherList } from '@lib/shared/lesson.ts';
-import { isPlaceProblem } from '@lib/shared/teacher-options.ts';
+import type { SourceView, TeacherList } from '@shared/lesson.ts';
+import { isPlaceProblem } from '@shared/teacher-options.ts';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, errorCode } from '@/api/client.ts';
 import { createTeacher, createTeacherTest, removeTeacher, updateDefaultTeacher, updateTeacher } from '@/features/teachers/api/index.ts';

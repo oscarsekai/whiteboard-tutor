@@ -1,4 +1,4 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
+import type { SourceView } from '@shared/lesson.ts';
 import type { SourceInput } from '@/features/teachers/api/types.ts';
 import type { SourceFields, SourceKind } from '@/features/teachers/types/index.ts';
 

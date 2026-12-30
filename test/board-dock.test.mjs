@@ -1,8 +1,8 @@
 // 收起底部面板、放大白板與面板的字、捲不到全空白、選「下課」直接下課、下載檔名。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { endsClass } from '../lib/shared/rules.mjs';
-import { shortTitle } from '../lib/shared/title.ts';
+import { endsClass } from '../shared/rules.mjs';
+import { shortTitle } from '../shared/title.ts';
 import { choices, events, question, say, sleep, write } from './helpers.mjs';
 import { closeBrowser, liveSession, rect } from './browser.mjs';
 

@@ -1,6 +1,6 @@
 // 模型選單的規則：一個來源可以選哪些、換模型時強度怎麼跟、哪一格不能選。只有純函式。
-import type { CheckItemId, ModelOption, SourceView, TeacherChoice } from '@lib/shared/lesson.ts';
-import { ownModel, PRESET_NAME } from '@lib/shared/teacher-options.ts';
+import type { CheckItemId, ModelOption, SourceView, TeacherChoice } from '@shared/lesson.ts';
+import { ownModel, PRESET_NAME } from '@shared/teacher-options.ts';
 import type { Picked } from '@/features/teachers/types/index.ts';
 
 type Level = ModelOption['levels'][number];

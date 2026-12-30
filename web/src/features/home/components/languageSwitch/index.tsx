@@ -1,4 +1,4 @@
-import type { Language } from '@lib/shared/lesson.ts';
+import type { Language } from '@shared/lesson.ts';
 import { useLanguageChoice } from '@/features/home/hooks/useLanguageChoice.ts';
 import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';

@@ -1,5 +1,5 @@
-import { withoutPlaceholders } from '@lib/shared/interactive.mjs';
-import type { BoardCommand, Language, WebCheck } from '@lib/shared/lesson.ts';
+import { withoutPlaceholders } from '@shared/board/interactive.mjs';
+import type { BoardCommand, Language, WebCheck } from '@shared/lesson.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createPlayer, type Player } from 'whiteboard-player';

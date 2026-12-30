@@ -1,4 +1,4 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
+import type { SourceView } from '@shared/lesson.ts';
 import { MutationObserver, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { errorCode } from '@/api/client.ts';
 import { updateDefaultTeacher } from '@/features/teachers/api/index.ts';

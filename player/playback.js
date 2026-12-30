@@ -1,7 +1,7 @@
 // 播放順序：還沒播的指令，講稿和書寫誰先誰後、停留、暫停、跳過、還原與進度。
 // 還沒播的指令只有這裡能改。畫東西請內容做，鏡頭請白板區做，講稿與選項請作答面板做。
-import { charCount } from '../lib/shared/rules.mjs';
-import { isInteractive } from '../lib/shared/interactive.mjs';
+import { charCount } from '../shared/rules.mjs';
+import { isInteractive } from '../shared/board/interactive.mjs';
 import { ticker } from './dom.js';
 
 const MIN_DWELL_MS = 1200;

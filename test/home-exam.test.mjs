@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { choices, plan, question, sendTurn, say, write } from './helpers.mjs';
 import { startServer } from './server-helpers.mjs';
 import { attach, closeBrowser, plainTurn, until, withHome } from './home-helpers.mjs';
-import { letteredList, parseBoard } from '../lib/shared/board.mjs';
+import { letteredList, parseBoard } from '../shared/board/board.mjs';
 
 after(closeBrowser);
 

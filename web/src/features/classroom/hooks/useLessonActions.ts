@@ -1,4 +1,4 @@
-import type { LearnerEvent } from '@lib/shared/lesson.ts';
+import type { LearnerEvent } from '@shared/lesson.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { errorCode } from '@/api/client.ts';

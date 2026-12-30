@@ -1,4 +1,4 @@
-import { TITLE_MAX } from '@lib/shared/title.ts';
+import { TITLE_MAX } from '@shared/title.ts';
 import { useState } from 'react';
 import { useLessonChange } from '@/features/home/hooks/useLessonChange.ts';
 import { Dialog } from '@/shared/components/dialog/index.tsx';

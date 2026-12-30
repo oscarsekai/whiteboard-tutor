@@ -1,6 +1,6 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBoard } from '../lib/shared/board.mjs';
+import { parseBoard } from '../shared/board/board.mjs';
 import { choices, write, say } from './helpers.mjs';
 import { liveSession, closeBrowser, written } from './browser.mjs';
 

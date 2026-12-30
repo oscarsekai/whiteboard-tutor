@@ -1,4 +1,4 @@
-import type { LessonView, TeacherChoice } from '@lib/shared/lesson.ts';
+import type { LessonView, TeacherChoice } from '@shared/lesson.ts';
 import { useEffect, useState } from 'react';
 import { ModelPicker } from '@/features/teachers/components/modelPicker/index.tsx';
 import { useModelChoice } from '@/features/teachers/hooks/useModelChoice.ts';

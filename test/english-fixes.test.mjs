@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { eventLine } from '../lib/teacher/prompt.ts';
+import { eventLine } from '../server/teacher/prompt.ts';
 import { closeBrowser as closeLiveBrowser, liveSession } from './browser.mjs';
 import { englishTeacher } from './english-helpers.mjs';
 import { addModel, closeBrowser, contract, until, withHome, withModel } from './home-helpers.mjs';

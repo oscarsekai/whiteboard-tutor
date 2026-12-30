@@ -1,4 +1,4 @@
-import type { TeacherChoice } from '@lib/shared/lesson.ts';
+import type { TeacherChoice } from '@shared/lesson.ts';
 import { useMutation } from '@tanstack/react-query';
 import { ApiError, errorCode } from '@/api/client.ts';
 import { updateTeacher } from '@/features/classroom/api/index.ts';

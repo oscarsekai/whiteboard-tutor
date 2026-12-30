@@ -1,7 +1,7 @@
 // 各家回答的模型清單怎麼變成選單的項目。模型都是虛構的。
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { claudeModels } from '../lib/teacher/agents/models.ts';
+import { claudeModels } from '../server/teacher/agents/models.ts';
 
 const answer = (...models) => `${JSON.stringify({ type: 'control_response', response: { response: { models } } })}\n`;
 const names = (...models) => claudeModels(answer(...models)).map((m) => m.name);

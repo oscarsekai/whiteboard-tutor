@@ -1,4 +1,4 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
+import type { SourceView } from '@shared/lesson.ts';
 import { INSTALL_GUIDES } from '@/features/teachers/constants/installGuides/index.ts';
 import { isNotInstalled } from '@/features/teachers/domain/isNotInstalled/index.ts';
 import { serverName, serverText } from '@/shared/domain/serverText/index.ts';

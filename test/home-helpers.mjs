@@ -8,7 +8,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { chromium } from 'playwright';
-import { lockStatus } from '../lib/teacher/lock/index.ts';
+import { lockStatus } from '../server/teacher/lock/index.ts';
 import { choices, makeHome, skillDir, say, tempDir, VALID_BLUEPRINT, write } from './helpers.mjs';
 
 export const entry = path.join(skillDir, 'bin', 'home.cjs');

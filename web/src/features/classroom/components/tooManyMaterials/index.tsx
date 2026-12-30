@@ -1,6 +1,6 @@
-import type { LessonView } from '@lib/shared/lesson.ts';
-import { findOverLimit } from '@lib/shared/materials.ts';
-import { usingMaterials } from '@lib/shared/status.ts';
+import type { LessonView } from '@shared/lesson.ts';
+import { findOverLimit } from '@shared/materials.ts';
+import { usingMaterials } from '@shared/status.ts';
 import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';
 

@@ -1,4 +1,4 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
+import type { SourceView } from '@shared/lesson.ts';
 import { useState } from 'react';
 import { CheckResult } from '@/features/teachers/components/checkResult/index.tsx';
 import { SourceFields } from '@/features/teachers/components/sourceFields/index.tsx';

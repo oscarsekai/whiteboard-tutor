@@ -1,4 +1,4 @@
-import type { ModelList, SourceView, TeacherChoice, TeacherList } from '@lib/shared/lesson.ts';
+import type { ModelList, SourceView, TeacherChoice, TeacherList } from '@shared/lesson.ts';
 import { request } from '@/api/client.ts';
 import type { SourceInput } from './types.ts';
 

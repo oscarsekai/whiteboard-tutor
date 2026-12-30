@@ -1,4 +1,4 @@
-import type { LessonSummary } from '@lib/shared/lesson.ts';
+import type { LessonSummary } from '@shared/lesson.ts';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { DeletedLessons } from '@/features/home/components/deletedLessons/index.tsx';

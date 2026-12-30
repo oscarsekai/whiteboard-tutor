@@ -1,6 +1,6 @@
 // 互動圖的隔離框：放進頁面、收回報、照老師的 walk 操作、壞掉時通知。
-import { FRAME_PATH, lastPosition, stateProblem, valuesProblem } from '../lib/shared/interactive.mjs';
-import { rangeCovers } from '../lib/shared/font-range.mjs';
+import { FRAME_PATH, lastPosition, stateProblem, valuesProblem } from '../shared/board/interactive.mjs';
+import { rangeCovers } from '../shared/font-range.mjs';
 import { h, ticker } from './dom.js';
 
 const FRAME_WAIT_MS = 3000;

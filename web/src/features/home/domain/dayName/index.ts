@@ -1,4 +1,4 @@
-import { daysBetween } from '@lib/shared/days.ts';
+import { daysBetween } from '@shared/days.ts';
 import type { Text } from '@/shared/text/index.ts';
 
 /** 這幾天算「近 7 天」。 */

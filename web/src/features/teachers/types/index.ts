@@ -1,4 +1,4 @@
-import type { ApiProvider, SourceView } from '@lib/shared/lesson.ts';
+import type { ApiProvider, SourceView } from '@shared/lesson.ts';
 
 /** 選好的來源、模型與強度；模型空白是用它自己的預設，強度空白是不指定。 */
 export interface Picked { sourceId: string; model: string; effort: string }

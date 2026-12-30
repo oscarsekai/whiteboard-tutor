@@ -1,5 +1,5 @@
-import type { AssetEntry, BoardCommand, LessonView, Update } from '@lib/shared/lesson.ts';
-import { inTerminal } from '@lib/shared/status.ts';
+import type { AssetEntry, BoardCommand, LessonView, Update } from '@shared/lesson.ts';
+import { inTerminal } from '@shared/status.ts';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useReducer } from 'react';
 import { errorCode } from '@/api/client.ts';

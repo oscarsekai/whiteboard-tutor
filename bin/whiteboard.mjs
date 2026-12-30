@@ -2,8 +2,8 @@
 // 課堂工具：node bin/whiteboard.mjs <子命令> <白板課資料夾> [選項]。
 // 失敗時錯誤只寫 stderr、stdout 不印東西、非 0 結束。
 import fs from 'node:fs';
-import { assertBuiltInTutor, assertTerminalMayWrite, createLesson, lessonDir, LessonError, withLockSync } from '../lib/library/store.mjs';
-import { BrokenFile } from '../lib/shared/files.ts';
+import { assertBuiltInTutor, assertTerminalMayWrite, createLesson, lessonDir, LessonError, withLockSync } from '../server/library/store.mjs';
+import { BrokenFile } from '../server/files/index.ts';
 
 const USAGE = '用法：whiteboard.mjs <new|plan|turn|wait|say|tutor|end|export|serve|stop> <白板課資料夾> [選項]';
 
@@ -49,7 +49,7 @@ async function main(argv) {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { writeBlueprint } = await import('../lib/classroom/blueprint.mjs');
+      const { writeBlueprint } = await import('../server/classroom/blueprint.mjs');
       const text = readInput(positional[1]);
       withLockSync(dir, () => writeBlueprint(dir, text));
       return 0;
@@ -58,14 +58,14 @@ async function main(argv) {
       const { opts, positional } = parseArgs(rest, { flags: ['final', 'part'] });
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { submitTurn } = await import('../lib/classroom/turn.mjs');
+      const { submitTurn } = await import('../server/classroom/turn.mjs');
       print(submitTurn(dir, readInput(positional[1]), { final: Boolean(opts.final), part: Boolean(opts.part) }));
       return 0;
     }
     case 'wait': {
       const { opts, positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
-      const { waitForEvents } = await import('../lib/classroom/events.mjs');
+      const { waitForEvents } = await import('../server/classroom/events.mjs');
       const after = Number(opts.after ?? 0);
       const timeout = opts.timeout === undefined ? undefined : Number(opts.timeout);
       if (!Number.isInteger(after) || after < 0) throw new LessonError('--after 要是 0 以上的整數');
@@ -80,7 +80,7 @@ async function main(argv) {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { sayTerminal } = await import('../lib/classroom/events.mjs');
+      const { sayTerminal } = await import('../server/classroom/events.mjs');
       print({ seq: sayTerminal(dir, positional[1] ?? '').seq });
       return 0;
     }
@@ -88,7 +88,7 @@ async function main(argv) {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { setTutor } = await import('../lib/classroom/events.mjs');
+      const { setTutor } = await import('../server/classroom/events.mjs');
       setTutor(dir, positional[1]);
       return 0;
     }
@@ -96,14 +96,14 @@ async function main(argv) {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { endLesson } = await import('../lib/classroom/events.mjs');
+      const { endLesson } = await import('../server/classroom/events.mjs');
       print({ seq: endLesson(dir).seq });
       return 0;
     }
     case 'export': {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
-      const { terminalReview } = await import('../lib/player/review.mjs');
+      const { terminalReview } = await import('../server/review/review.mjs');
       print(withLockSync(dir, () => terminalReview(dir)));
       return 0;
     }
@@ -111,14 +111,14 @@ async function main(argv) {
       const { opts, positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { serve } = await import('../lib/classroom/server.mjs');
+      const { serve } = await import('../server/terminal/server.mjs');
       let port;
       if (opts.port !== undefined) {
         port = Number(opts.port);
         if (!Number.isInteger(port) || port < 1 || port > 65535) throw new LessonError('--port 要是 1–65535 的整數');
       }
       const { url } = await serve(dir, { port });
-      const { readApiKey } = await import('../lib/classroom/illustrate.mjs');
+      const { readApiKey } = await import('../server/classroom/illustrate.mjs');
       print(`ready ${url}`);
       // 這堂課的插圖用哪一種：有 key 生圖，沒有 key 由老師畫 SVG 場景
       print(`illustration ${readApiKey() ? 'gemini' : 'svg'}`);
@@ -127,7 +127,7 @@ async function main(argv) {
     case 'stop': {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
-      const { stopServer } = await import('../lib/classroom/server.mjs');
+      const { stopServer } = await import('../server/terminal/server.mjs');
       await stopServer(dir);
       return 0;
     }

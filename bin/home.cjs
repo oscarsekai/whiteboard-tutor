@@ -21,7 +21,7 @@ if (port !== undefined && !(Number.isInteger(port) && port >= 1 && port <= 65535
   process.exit(1);
 }
 
-import('../lib/home/start.ts').then(function (home) {
+import('../server/home/start.ts').then(function (home) {
   return home.startHome({ port: port });
 }).catch(function (e) {
   var reason = String(e && e.message ? e.message : e);

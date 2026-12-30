@@ -1,4 +1,4 @@
-import type { LearnerEvent, LessonView } from '@lib/shared/lesson.ts';
+import type { LearnerEvent, LessonView } from '@shared/lesson.ts';
 import { useState } from 'react';
 import type { Sent } from '@/features/classroom/hooks/useLessonActions.ts';
 import { serverText } from '@/shared/domain/serverText/index.ts';

@@ -1,4 +1,4 @@
-import type { Language } from '@lib/shared/lesson.ts';
+import type { Language } from '@shared/lesson.ts';
 import { useSyncExternalStore } from 'react';
 import { TEXTS, type Text } from '@/shared/text/index.ts';
 

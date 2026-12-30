@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { DONT_KNOW, materialFileProblem, materialUrlProblem, QUICK_REPLIES, TUTORS, TUTORS_EN, tutorIn, WRITE_DEFAULT } from '../lib/shared/rules.mjs';
+import { DONT_KNOW, materialFileProblem, materialUrlProblem, QUICK_REPLIES, TUTORS, TUTORS_EN, tutorIn, WRITE_DEFAULT } from '../shared/rules.mjs';
 import { frameWords, lessonWords } from '../player/texts.js';
 import { skillDir, tempDir } from './helpers.mjs';
 
@@ -68,7 +68,8 @@ test('子資料夾裡直接寫的中文也找得到：播放器的一層、圖�
 });
 
 test('英文版：server 的說明換成英文；不認得的中文不顯示，學習者取的名字與沒有中文的照原樣', () => {
-  const server = fs.readdirSync(path.join(skillDir, 'lib'), { recursive: true }).filter((f) => /\.(ts|mjs)$/.test(f)).map((f) => fs.readFileSync(path.join(skillDir, 'lib', f), 'utf8')).join('\n');
+  const server = ['server', 'shared'].flatMap((dir) => fs.readdirSync(path.join(skillDir, dir), { recursive: true }).map((f) => path.join(skillDir, dir, f)))
+    .filter((f) => /\.(ts|mjs)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   for (const [chinese, english] of SERVER_TEXTS) {
     assert.ok(server.includes(chinese.trim()), `server 還是這樣寫：${chinese}`);
     assert.ok(english && !HAN.test(english), english);

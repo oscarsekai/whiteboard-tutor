@@ -561,7 +561,7 @@ test('T4b 複習包有查證紀錄：側欄多一項查證來源，按了在下�
   try {
     s.turn([intro(), choices()]);
     s.h.run(['end', s.dir]);
-    const { newHome } = await import('../lib/library/home-record.ts');
+    const { newHome } = await import('../server/library/home-record.ts');
     fs.writeFileSync(path.join(s.dir, 'home.json'), JSON.stringify(newHome({ phase: 'done', verified: 'verified', webSources: ['https://redis.io/docs/'] })));
     await openReview(s, async (review) => {
       await review.waitForSelector('body.is-ended');

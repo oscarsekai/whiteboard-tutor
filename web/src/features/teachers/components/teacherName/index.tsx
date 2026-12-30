@@ -1,4 +1,4 @@
-import type { TeacherChoice } from '@lib/shared/lesson.ts';
+import type { TeacherChoice } from '@shared/lesson.ts';
 import { SourceIcon } from '@/features/teachers/components/sourceIcon/index.tsx';
 import { isOption, levelAt, levelName, optionsOf, toPicked } from '@/features/teachers/domain/models/index.ts';
 import { useModels } from '@/features/teachers/hooks/useModels.ts';

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { makeHome, newLesson, events, choices, write, say, sleep, skillDir } from './helpers.mjs';
 import { startServer, openStream, postEvent, request } from './server-helpers.mjs';
 import { liveSession, closeBrowser, assertUiTexts, uiTexts } from './browser.mjs';
-import { TUTORS, DEFAULT_TUTOR } from '../lib/shared/rules.mjs';
+import { TUTORS, DEFAULT_TUTOR } from '../shared/rules.mjs';
 
 after(closeBrowser);
 

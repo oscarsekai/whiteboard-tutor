@@ -1,4 +1,4 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
+import type { SourceView } from '@shared/lesson.ts';
 import { useState } from 'react';
 import { missingField } from '@/features/teachers/domain/missingField/index.ts';
 import { toSourceFields, toSourceInput } from '@/features/teachers/mappers/sourceInput/index.ts';

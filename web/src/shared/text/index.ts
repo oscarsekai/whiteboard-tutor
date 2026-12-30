@@ -1,4 +1,4 @@
-import type { Language } from '@lib/shared/lesson.ts';
+import type { Language } from '@shared/lesson.ts';
 import { en } from './en.ts';
 import { zh, type Text } from './zh.ts';
 

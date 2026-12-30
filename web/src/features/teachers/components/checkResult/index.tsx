@@ -1,4 +1,4 @@
-import type { CheckItemView, SourceView } from '@lib/shared/lesson.ts';
+import type { CheckItemView, SourceView } from '@shared/lesson.ts';
 import { serverText } from '@/shared/domain/serverText/index.ts';
 import { useLanguage, useText } from '@/shared/language/index.ts';
 import { lookup } from '@/shared/text/index.ts';

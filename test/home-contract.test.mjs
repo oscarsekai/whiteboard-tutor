@@ -7,7 +7,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { isNearby, startProxy } from '../lib/teacher/lock/proxy.ts';
+import { isNearby, startProxy } from '../server/teacher/lock/proxy.ts';
 import { fakeImageService } from './fake-image.mjs';
 import { choices, plan as planWith, say, tempDir, write } from './helpers.mjs';
 import { asked, closeBrowser, contract, fakeComputer, inBoth, until, withHome } from './home-helpers.mjs';

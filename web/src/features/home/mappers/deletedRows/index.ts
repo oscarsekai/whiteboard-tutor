@@ -1,4 +1,4 @@
-import type { LessonSummary } from '@lib/shared/lesson.ts';
+import type { LessonSummary } from '@shared/lesson.ts';
 import { dayName } from '@/features/home/domain/dayName/index.ts';
 import type { DeletedRow } from '@/features/home/types/index.ts';
 import type { Text } from '@/shared/text/index.ts';

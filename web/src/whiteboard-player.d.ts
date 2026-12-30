@@ -1,6 +1,6 @@
 // 播放器（player/core.js）給前端用的部分；說明寫在 createPlayer 的註解。
 declare module 'whiteboard-player' {
-  import type { BoardCommand, Language, Target, TutorView, WebCheck } from '@lib/shared/lesson.ts';
+  import type { BoardCommand, Language, Target, TutorView, WebCheck } from '@shared/lesson.ts';
 
   export interface PlayerConfig {
     mode: 'live' | 'review';

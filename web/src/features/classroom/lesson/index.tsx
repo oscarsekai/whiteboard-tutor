@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import type { LessonView, TeacherChoice } from '@lib/shared/lesson.ts';
+import type { LessonView, TeacherChoice } from '@shared/lesson.ts';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Preparing } from '@/features/classroom/components/preparing/index.tsx';
 import { Replay } from '@/features/classroom/components/replay/index.tsx';

@@ -1,7 +1,7 @@
-import { LESSON_MODES } from '@lib/shared/goals.ts';
-import { daysBetween } from '@lib/shared/days.ts';
-import type { LessonSummary } from '@lib/shared/lesson.ts';
-import { inTerminal } from '@lib/shared/status.ts';
+import { LESSON_MODES } from '@shared/goals.ts';
+import { daysBetween } from '@shared/days.ts';
+import type { LessonSummary } from '@shared/lesson.ts';
+import { inTerminal } from '@shared/status.ts';
 import { FINISHED } from '@/features/home/constants/lessonStatus/index.ts';
 import { dayName, RECENT_DAYS } from '@/features/home/domain/dayName/index.ts';
 import type { LessonGroup } from '@/features/home/types/index.ts';

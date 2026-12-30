@@ -1,4 +1,4 @@
-import type { TeacherList } from '@lib/shared/lesson.ts';
+import type { TeacherList } from '@shared/lesson.ts';
 import { useState } from 'react';
 import { SourceOption } from '@/features/teachers/components/sourceOption/index.tsx';
 import { SourcePanel } from '@/features/teachers/components/sourcePanel/index.tsx';

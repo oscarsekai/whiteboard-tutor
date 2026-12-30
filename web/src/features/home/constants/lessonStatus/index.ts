@@ -1,4 +1,4 @@
-import type { LessonStatus } from '@lib/shared/lesson.ts';
+import type { LessonStatus } from '@shared/lesson.ts';
 
 /** 首頁「接著上」會挑的狀態。 */
 export const RESUMABLE: LessonStatus[] = ['ready', 'interrupted', 'writing'];

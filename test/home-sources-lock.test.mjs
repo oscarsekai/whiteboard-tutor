@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { changedSinceSaved, installProblem } from '../lib/teacher/folders.ts';
+import { changedSinceSaved, installProblem } from '../server/teacher/folders.ts';
 import { commands, skillDir, tempDir } from './helpers.mjs';
 import { COMMAND_TEACHER, contract, fakeComputer, fakeModel, until, withHome } from './home-helpers.mjs';
 
@@ -187,7 +187,7 @@ test('白板家教自己的資料夾不能開放：是它、包含它、在它�
   const { pc, program, open } = computerWithProgram();
   const links = tempDir();
   fs.symlinkSync(skillDir, path.join(links, '專案'));
-  const inside = path.join(skillDir, 'lib');
+  const inside = path.join(skillDir, 'server');
   await withHome({ h: pc.h, agents: [] }, async (home) => {
     for (const [folder, reason] of [[skillDir, 'project'], [inside, 'project'], [path.join(links, '專案'), 'project'], [path.join(links, '專案', 'node_modules'), 'project'], [path.dirname(skillDir)]]) {
       const res = await addCommand(home, program, { folders: [open, folder] });

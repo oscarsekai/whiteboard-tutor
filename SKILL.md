@@ -202,4 +202,4 @@ node <skill>/bin/whiteboard.mjs end <白板課資料夾>
 
 ## 開發
 
-`npm install` 後 `npm test`：`node:test` 測課堂指令層，Playwright 開 Chromium 測白板頁與複習包。自動測試一律用假生圖服務，不會打到真的服務。共用的板書與函數式模組在 `lib/shared/`，課堂工具驗證和播放器畫圖用同一份。
+`npm install` 後 `npm test`：`node:test` 測課堂指令層，Playwright 開 Chromium 測白板頁與複習包。自動測試一律用假生圖服務，不會打到真的服務。共用的板書與函數式模組在 `shared/`，課堂工具驗證和播放器畫圖用同一份。

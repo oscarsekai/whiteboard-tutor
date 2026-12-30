@@ -6,7 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
-import { processStart } from '../lib/teacher/processes.ts';
+import { processStart } from '../server/teacher/processes.ts';
 import { makeHome, skillDir, tempDir } from './helpers.mjs';
 import { closeBrowser, enter, entry, freePort, launch, raw, startHome, until } from './home-helpers.mjs';
 import { DEFAULT_PORT, occupy, withDefaultPort } from './server-helpers.mjs';
@@ -70,7 +70,7 @@ test('T1、T3 第一次啟動自動打開首頁，印出的網址在另一個瀏
     assert.equal((await raw(again.output().match(/http:\S+/)[0], again.output().match(/http:\S+/)[0])).status, 200);
     assert.equal(first.child.exitCode, null, '原本的還在跑');
 
-    fs.appendFileSync(path.join(project, 'lib', 'home', 'app.ts'), '\n// 更新過\n');
+    fs.appendFileSync(path.join(project, 'server', 'home', 'app.ts'), '\n// 更新過\n');
     const updated = start();
     assert.equal(await updated.exited, 0);
     assertBoth(updated.output(), /^提醒：正在跑的是舊版程式/, new RegExp(`^Note: an older version is still running\\. Stop it first \\(process ${first.child.pid}, press Ctrl\\+C in its terminal\\), then run npm start again\\.$`));

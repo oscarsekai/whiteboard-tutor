@@ -1,4 +1,4 @@
-import type { LessonView } from '@lib/shared/lesson.ts';
+import type { LessonView } from '@shared/lesson.ts';
 import { useState } from 'react';
 import { useTakeover } from '@/features/classroom/hooks/useTakeover.ts';
 import { Dialog } from '@/shared/components/dialog/index.tsx';

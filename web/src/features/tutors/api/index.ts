@@ -1,4 +1,4 @@
-import type { Language, TutorInput, TutorView } from '@lib/shared/lesson.ts';
+import type { Language, TutorInput, TutorView } from '@shared/lesson.ts';
 import { request } from '@/api/client.ts';
 
 // 這裡的請求失敗都丟 ApiError，由 hook 處理。

@@ -3,8 +3,8 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { choices, question, say, sleep, write } from './helpers.mjs';
 import { liveSession, closeBrowser } from './browser.mjs';
-import { linkedFonts } from '../lib/player/fonts.ts';
-import { rangeCovers } from '../lib/shared/font-range.mjs';
+import { linkedFonts } from '../server/page/fonts.ts';
+import { rangeCovers } from '../shared/font-range.mjs';
 
 after(closeBrowser);
 

@@ -1,4 +1,4 @@
-import type { Language } from '@lib/shared/lesson.ts';
+import type { Language } from '@shared/lesson.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updatePreferences } from '@/features/home/api/index.ts';
 import { setLanguage, useLanguage } from '@/shared/language/index.ts';

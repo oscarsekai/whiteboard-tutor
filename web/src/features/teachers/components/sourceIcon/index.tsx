@@ -1,4 +1,4 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
+import type { SourceView } from '@shared/lesson.ts';
 import agy from './agy.svg';
 import claude from './claude.svg';
 import codex from './codex.svg';

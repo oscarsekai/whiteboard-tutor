@@ -1,5 +1,5 @@
-import type { LessonSummary } from '@lib/shared/lesson.ts';
-import { titleMatches } from '@lib/shared/search.ts';
+import type { LessonSummary } from '@shared/lesson.ts';
+import { titleMatches } from '@shared/search.ts';
 import { useState } from 'react';
 import { lessonGroups } from '@/features/home/mappers/lessonGroups/index.ts';
 import { useText } from '@/shared/language/index.ts';

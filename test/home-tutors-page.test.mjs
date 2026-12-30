@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { DEFAULT_TUTOR } from '../lib/shared/rules.mjs';
+import { DEFAULT_TUTOR } from '../shared/rules.mjs';
 import { choices, sleep, say, VALID_BLUEPRINT, write } from './helpers.mjs';
 import { addModel, closeBrowser, contract, gate, until, withHome, withModel } from './home-helpers.mjs';
 

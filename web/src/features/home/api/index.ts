@@ -1,4 +1,4 @@
-import type { Language, LessonList, LessonView, Material, NewMaterial, Preferences, TeacherList } from '@lib/shared/lesson.ts';
+import type { Language, LessonList, LessonView, Material, NewMaterial, Preferences, TeacherList } from '@shared/lesson.ts';
 import { request } from '@/api/client.ts';
 import type { NewLesson, NewLessonResult } from './types.ts';
 

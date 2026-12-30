@@ -1,4 +1,4 @@
-import type { TutorView } from '@lib/shared/lesson.ts';
+import type { TutorView } from '@shared/lesson.ts';
 import { Dialog } from '@/shared/components/dialog/index.tsx';
 import { TutorFace } from '@/shared/components/tutorFace/index.tsx';
 import { useText } from '@/shared/language/index.ts';

@@ -1,4 +1,4 @@
-import type { TeacherChoice } from '@lib/shared/lesson.ts';
+import type { TeacherChoice } from '@shared/lesson.ts';
 import { samePicked, toPicked } from '@/features/teachers/domain/models/index.ts';
 import type { Picked } from '@/features/teachers/types/index.ts';
 

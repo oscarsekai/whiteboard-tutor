@@ -15,7 +15,7 @@
     "skipLibCheck": true,
     "allowJs": true,
     "checkJs": false,
-    "paths": { "@/*": ["./src/*"], "@lib/*": ["../lib/*"] }
+    "paths": { "@/*": ["./src/*"], "@shared/*": ["../shared/*"] }
   },
   "include": ["src"]
 }

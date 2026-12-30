@@ -1,6 +1,6 @@
 // server 寫的說明只有中文。英文介面照這張表換成英文；表裡沒有的中文不顯示，畫面上照代碼寫的固定文字已經說了大意。
-import type { Language } from '@lib/shared/lesson.ts';
-import { CHECK_NAMES, PLACE_PROBLEMS } from '@lib/shared/teacher-options.ts';
+import type { Language } from '@shared/lesson.ts';
+import { CHECK_NAMES, PLACE_PROBLEMS } from '@shared/teacher-options.ts';
 import { en } from '@/shared/text/en.ts';
 
 const HAN = /\p{Script=Han}/u;

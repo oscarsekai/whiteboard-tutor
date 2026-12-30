@@ -1,4 +1,4 @@
-import type { LessonMode } from '@lib/shared/goals.ts';
+import type { LessonMode } from '@shared/goals.ts';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';

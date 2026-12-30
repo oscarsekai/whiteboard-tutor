@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { makeHome, newLesson, jsonl, sendTurn } from './helpers.mjs';
 import { startServer } from './server-helpers.mjs';
-import { TUTORS } from '../lib/shared/rules.mjs';
+import { TUTORS } from '../shared/rules.mjs';
 
 let browserPromise;
 export function browser() {

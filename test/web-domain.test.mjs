@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { DEFAULT_TUTOR, TUTORS } from '../lib/shared/rules.mjs';
+import { DEFAULT_TUTOR, TUTORS } from '../shared/rules.mjs';
 import { skillDir } from './helpers.mjs';
 
 const { failedItems, isOption, levelAt, levelFor, levelName, optionsOf, samePicked, toPicked, usedFailedItems } = await import('../web/src/features/teachers/domain/models/index.ts');

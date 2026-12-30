@@ -1,4 +1,4 @@
-import type { ModelOption, SourceView } from '@lib/shared/lesson.ts';
+import type { ModelOption, SourceView } from '@shared/lesson.ts';
 import { useQueries } from '@tanstack/react-query';
 import { getModels } from '@/features/teachers/api/index.ts';
 

@@ -1,5 +1,5 @@
-import type { SourceView } from '@lib/shared/lesson.ts';
-import { isServiceUrl, MAX_CHARS_RANGE } from '@lib/shared/teacher-options.ts';
+import type { SourceView } from '@shared/lesson.ts';
+import { isServiceUrl, MAX_CHARS_RANGE } from '@shared/teacher-options.ts';
 import type { SourceFields, SourceKind } from '@/features/teachers/types/index.ts';
 import type { Text } from '@/shared/text/index.ts';
 
