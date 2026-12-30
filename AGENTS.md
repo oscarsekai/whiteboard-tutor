@@ -38,6 +38,8 @@
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view.js` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
 
+誰能引用誰、每檔最多 300 行、每行最多 140 字元、`server`／`shared`／`player`／`bin` 不用 `any`，都由 `test/structure/` 擋。還沒改好的列在 `test/structure/known-problems.json`，只能變少。
+
 寫測試或改測試前先看 `docs/testing.md`。
 
 用語以 `GLOSSARY.md` 為準；不能更動的決定與原因在 `docs/adr/`。
