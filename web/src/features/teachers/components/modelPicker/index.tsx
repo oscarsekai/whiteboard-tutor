@@ -133,6 +133,7 @@ export function ModelPicker({ sources, value, onPick, onSettings }: Props) {
           {sources.map((s) => (
             <button key={s.id} type="button" className={s.available ? undefined : styles.off} aria-label={s.available ? shownName(s) : t.sourceProblem(shownName(s), reason(s))} title={s.available ? shownName(s) : t.sourceProblem(shownName(s), reason(s))} aria-pressed={!words && s.id === viewing?.id} onClick={() => { setQuery(''); setTab(s.id); }}>
               <SourceIcon source={s} />
+              <small>{shownName(s)}</small>
               {!s.available && <small>{isNotInstalled(s) ? t.notInstalled : t.unusable}</small>}
             </button>
           ))}

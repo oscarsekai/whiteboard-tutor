@@ -1,13 +1,14 @@
 .search svg, .sources svg, .models svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .search { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--graphite); }
 .search input { flex: 1; min-width: 0; height: 46px; border: 0; padding: 0; font-size: 16px; color: var(--ink); background: none; outline: 0; }
-.columns { display: grid; grid-template-columns: 60px minmax(0, 1fr); height: min(272px, 46dvh); }
+.columns { display: grid; grid-template-columns: 92px minmax(0, 1fr); height: min(272px, 46dvh); }
 .sources { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 0; border-right: 1px solid var(--line); overflow: auto; }
-.sources button { display: grid; place-content: center; justify-items: center; flex: none; min-width: 40px; min-height: 40px; border: 0; border-radius: 10px; padding: 0 2px; background: none; }
+.sources button { display: grid; place-content: center; justify-items: center; flex: none; width: 84px; min-height: 48px; border: 0; border-radius: 10px; padding: 4px 2px; background: none; }
+.sources small { max-width: 80px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
 .sources button:hover { background: var(--paper-deep); }
 .sources button[aria-pressed='true'] { background: #ece4d2; }
 .sources .off img, .sources .off b { filter: grayscale(1); opacity: .4; }
-.off small { font-size: 11px; line-height: 1.4; white-space: nowrap; color: var(--graphite); }
+.off small { color: var(--graphite); }
 .sources .gear { margin-top: auto; color: var(--graphite); }
 .models { padding: 5px; overflow: auto; }
 .models button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; border: 0; border-radius: 10px; padding: 6px 12px; font-size: 16px; text-align: left; background: none; }
