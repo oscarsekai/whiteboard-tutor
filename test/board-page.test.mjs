@@ -1,5 +1,6 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { parseBoard } from '../lib/shared/board.mjs';
 import { choices, write, say } from './helpers.mjs';
 import { liveSession, closeBrowser, written } from './browser.mjs';
 
@@ -51,6 +52,16 @@ test('T22 數學式用 KaTeX 排版；\\$ 是錢字號；code 裡照字面', asy
   } finally {
     await s.close();
   }
+});
+
+test('同一段寫了兩個金額：錢字號照字面，不當成數學式；旁邊真的數學式照樣排版', () => {
+  const kinds = (html) => parseBoard(html).root.children[0].children.flatMap((c) => c.pieces).map((p) => (p.kind === 'math' ? `[${p.tex}]` : p.s)).join('');
+  for (const [html, seen] of [
+    ['<p>every $1 you pay. You paid $12.</p>', 'every $1 you pay. You paid $12.'],
+    ['<p>$5-$10，買$2送$3</p>', '$5-$10，買$2送$3'],
+    ['<p>付 $2 and $x+1$ 元</p>', '付 $2 and [x+1] 元'],
+    ['<p>$x$ 和 $y^2$，$5$ 個</p>', '[x] 和 [y^2]，[5] 個'],
+  ]) assert.equal(kinds(html), seen);
 });
 
 test('T23 螢光筆只包住要標的字；碰到數學式整個標；跨段每段各一', async () => {
