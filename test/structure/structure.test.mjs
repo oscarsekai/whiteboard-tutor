@@ -1,5 +1,5 @@
 // 結構規則：每檔多長、誰能引用誰、課程資料夾只有課程庫能碰、不用 any。
-// 還沒改好的列在 known-problems.json，只能變少；改好後重存：
+// 還沒改好的列在 known-problems.json，只能變少；檔案搬家時手動改檔名。改好後重存：
 //   WHITEBOARD_TUTOR_SAVE_BASELINE=1 node --test test/structure/structure.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -38,17 +38,18 @@ const assertFine = (cases) => assert.deepEqual(Object.entries(found(cases)).filt
 
 test('專案裡沒有新的結構違規；清單上改好的要拿掉', () => {
   const problems = problemsIn(skillDir);
+  const { more, less } = compareKnown(problems, JSON.parse(fs.readFileSync(knownFile, 'utf8')));
+  // 重存也一樣先檢查，新的違規不會被收進清單
+  assert.deepEqual(more, [], '這些檔多了違規，或比清單上的更長');
   if (process.env.WHITEBOARD_TUTOR_SAVE_BASELINE) {
     fs.writeFileSync(knownFile, `${JSON.stringify(summarize(problems), null, 1)}\n`);
     return;
   }
-  const { more, less } = compareKnown(problems, JSON.parse(fs.readFileSync(knownFile, 'utf8')));
-  assert.deepEqual(more, [], '這些檔多了違規，或比清單上的更長');
   assert.deepEqual(less, [], '這些已經變少了，重存 known-problems.json（指令在這個檔開頭）');
 });
 
 test('清單只能變少：多一處、換成另一種、變長都算新的；變少要更新清單', () => {
-  const at = (rule, file, detail) => ({ rule, file, detail });
+  const at = (rule, file, detail) => ({ rule, file, detail, lines: Number.parseInt(detail, 10) });
   const old = [at('太長的檔', 'a.js', '310 行'), at('太長的行', 'a.js', '第 3 行 150 字元'), at('引用', 'b.ts', 'x：不行')];
   const compare = (now) => compareKnown(now, summarize(old));
   assert.deepEqual(compare(old), { more: [], less: [] });
@@ -90,6 +91,8 @@ test('引用表的每一列：不准的引用都擋得住，各種寫法都算',
     ['bin/a.ts', "import '../player/core.js';", /bin 不能引用 player/],
     ['bin/b.cjs', "require('../test/helpers.mjs');", /bin 不能引用 這裡/],
     ['server/home/b.ts', 'await import(name);', /看不出是誰/],
+    ['server/home/c.ts', "const load = createRequire(import.meta.url);\nload('../terminal/x.ts');", /不能引用 server\/terminal/],
+    ['server/home/d.ts', "createRequire(import.meta.url)('../terminal/x.ts');", /不能引用 server\/terminal/],
     ['server/other/a.ts', '', /server\/other 不在引用表裡/],
     ['server/loose.ts', '', /server 不在引用表裡/],
     ['lib/old.ts', '', /lib 不在引用表裡/],
@@ -137,12 +140,19 @@ test('一種圖、一家 AI 不能引用另一種；外面只能透過對照表�
     [`${sources}/claude/b.ts`, "import 'node:child_process';", /不能自己啟動程式/],
     [`${sources}/b.ts`, "import { spawn } from 'child_process';", /不能自己啟動程式/],
     [`${sources}/claude/c.ts`, "import '../../lock/index.ts';", /不能碰檔案鎖/],
+    [`${sources}/claude/d.ts`, "import '../../run.ts';", /會啟動程式或碰檔案鎖/],
+    ['server/teacher/run.ts', "import './spawn.ts'; import 'left-pad';", /沒有這個套件/],
+    ['server/teacher/spawn.ts', "import 'node:child_process'; import 'left-pad';", /沒有這個套件/],
+    [`${sources}/claude/e.ts`, "process.getBuiltinModule('node:child_process');", /不能自己啟動程式/],
+    [`${sources}/claude/f.ts`, "import '../index.ts';", /從對照表會繞到另一種AI/],
     [`${sources}/openai/a.ts`, "import '@ai-sdk/openai';", /檔名含 adapter/],
     [`${sources}/openai/b.ts`, "import 'ai';", /檔名含 adapter/],
     [`${sources}/openai/adapter.ts`, "import 'hono';", /只能用 Node 內建模組與它的 SDK/],
   ]);
   assertFine([
-    [`${sources}/index.ts`, "import './claude/index.ts';"], ['server/teacher/a.ts', "import './sources/index.ts';"],
+    [`${sources}/index.ts`, "import './claude/index.ts';"],
+    [`${sources}/claude/index.ts`, "import type { A } from '../../run.ts'; import '../../plain.ts';"],
+    ['server/teacher/run.ts', "import 'node:child_process';"], ['server/teacher/a.ts', "import './sources/index.ts';"],
     [`${sources}/openai/adapter.ts`, "import '@ai-sdk/openai'; import 'ai'; import '../common/a.ts'; import 'node:fs';"],
     ['player/figures/plot/a.ts', "import type { A } from '../../../shared/board/figures/plot/a.ts'; import '../helper.ts';"],
   ]);
@@ -153,6 +163,7 @@ test('課程庫以外寫出課程資料夾的檔名、拿檔名表或寫入鎖�
     ['server/home/a.ts', "read(dir, 'lesson.json');", /寫出檔名 lesson\.json/],
     ['server/terminal/a.ts', 'read(`${dir}/events.jsonl`);', /寫出檔名/], ['bin/a.ts', "read(dir + '/home.json');", /寫出檔名/],
     ['server/review/a.ts', 'use(library.FILES);', /檔名表/], ['server/files/a.ts', "read('.lock');", /寫出檔名/],
+    ['server/home/b.ts', "read(dir + '/meta.json');", /寫出檔名/],
     ['server/classroom/a.ts', "import { withLock as w } from '../library/store.ts';", /寫入鎖 withLock/],
     ['bin/b.ts', 'store.withLockSync(dir, run);', /寫入鎖 withLockSync/], ['server/home/claim.ts', "read('home.json');", /寫出檔名/],
   ]);
@@ -170,6 +181,7 @@ test('server、shared、player、bin 用 any 或關掉檢查的註解都擋得�
     ['server/files/a.ts', 'export const a = (x: any) => x;', /用了 any/], ['shared/a.ts', 'export type A = Array<any>;', /用了 any/],
     ['player/a.ts', '// @ts-ignore\nf();', /關掉檢查/], ['bin/a.ts', '/* @ts-expect-error */ f();', /關掉檢查/],
     ['server/home/a.ts', '// @ts-nocheck', /關掉檢查/], ['player/b.js', '/** @type {any} */\nlet a;', /註解裡的型別用了 any/],
+    ['player/c.js', '/** @param {{ a: { b: string },\n * c: any }} x */\nlet a;', /註解裡的型別用了 any/],
   ]);
   assertFine([['server/files/a.ts', "// any of them\nexport const any = 'any';"], ['test/a.mjs', '// @ts-ignore']]);
 });

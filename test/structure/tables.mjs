@@ -25,7 +25,7 @@ export const MAY_IMPORT = {
 export function areaOf(file) {
   const [top, second] = file.split('/');
   if (top === 'server') return file.split('/').length > 2 ? `server/${second}` : 'server';
-  if (top === 'lib') return 'lib';
+  if (top === 'lib') return 'lib'; // 後端以前的位置；放回來要擋下
   return ['shared', 'player', 'web', 'bin'].includes(top) ? top : null;
 }
 

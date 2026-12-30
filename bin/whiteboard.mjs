@@ -2,7 +2,10 @@
 // 課堂工具：node bin/whiteboard.mjs <子命令> <白板課資料夾> [選項]。
 // 失敗時錯誤只寫 stderr、stdout 不印東西、非 0 結束。
 import fs from 'node:fs';
-import { assertBuiltInTutor, assertTerminalMayWrite, createLesson, lessonDir, LessonError, withLockSync } from '../server/library/store.mjs';
+import {
+  assertBuiltInTutor, assertTerminalMayWrite, createLesson,
+  lessonDir, LessonError, withLockSync,
+} from '../server/library/store.mjs';
 import { BrokenFile } from '../server/files/index.ts';
 
 const USAGE = '用法：whiteboard.mjs <new|plan|turn|wait|say|tutor|end|export|serve|stop> <白板課資料夾> [選項]';

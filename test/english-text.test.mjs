@@ -64,11 +64,13 @@ test('子資料夾裡直接寫的中文也找得到：播放器的一層、圖�
   plant('player/figures/plot/b.ts', "export const b = `座標`;\n");
   plant('player/texts.js', "export const ok = '文字檔可以';\n");
   plant('web/src/features/x/c.tsx', "export const C = () => <b>按鈕</b>;\n");
-  assert.deepEqual(strayChinese(root).found.map((l) => l.split('：')[0]).sort(), ['player/figures/plot/b.ts', 'player/view/a.ts', 'web/src/features/x/c.tsx']);
+  const found = strayChinese(root).found.map((l) => l.split('：')[0]).sort();
+  assert.deepEqual(found, ['player/figures/plot/b.ts', 'player/view/a.ts', 'web/src/features/x/c.tsx']);
 });
 
 test('英文版：server 的說明換成英文；不認得的中文不顯示，學習者取的名字與沒有中文的照原樣', () => {
-  const server = ['server', 'shared'].flatMap((dir) => fs.readdirSync(path.join(skillDir, dir), { recursive: true }).map((f) => path.join(skillDir, dir, f)))
+  const server = ['server', 'shared']
+    .flatMap((dir) => fs.readdirSync(path.join(skillDir, dir), { recursive: true }).map((f) => path.join(skillDir, dir, f)))
     .filter((f) => /\.(ts|mjs)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   for (const [chinese, english] of SERVER_TEXTS) {
     assert.ok(server.includes(chinese.trim()), `server 還是這樣寫：${chinese}`);

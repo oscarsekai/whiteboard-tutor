@@ -36,8 +36,10 @@ const onlyTypes = (n) => [n.importKind, n.exportKind].includes('type')
   || (n.specifiers?.length > 0 && n.specifiers.every((s) => [s.importKind, s.exportKind].includes('type')));
 const isImportMetaUrl = (n) => n?.type === 'MemberExpression' && n.object.type === 'MetaProperty' && n.property.name === 'url';
 
-/** 這個節點引用了誰：{ to, typeOnly }；不是引用就 null。to 是 null 代表寫成算出來的，看不出是誰。 */
-function importOf(n) {
+const isCreateRequire = (n) => n?.type === 'CallExpression' && (n.callee.name ?? n.callee.property?.name) === 'createRequire';
+
+/** 這個節點引用了誰：{ to, typeOnly }；不是引用就 null。to 是 null 代表寫成算出來的，看不出是誰。requires 是當 require 用的名字。 */
+function importOf(n, requires) {
   if (['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration'].includes(n.type)) {
     return n.source ? { to: textOf(n.source), typeOnly: onlyTypes(n) } : null;
   }
@@ -45,8 +47,9 @@ function importOf(n) {
   if (n.type === 'TSImportType') return { to: textOf(n.source ?? n.argument?.literal ?? n.argument), typeOnly: true };
   if (n.type === 'TSExternalModuleReference') return { to: textOf(n.expression), typeOnly: false };
   if (n.type === 'CallExpression') {
-    const name = n.callee.type === 'MemberExpression' ? n.callee.object.name : n.callee.name;
-    return name === 'require' ? { to: textOf(n.arguments[0]), typeOnly: false } : null;
+    const used = n.callee.type === 'MemberExpression' ? n.callee.object : n.callee;
+    const loads = requires.has(used.name) || isCreateRequire(used) || n.callee.property?.name === 'getBuiltinModule';
+    return loads ? { to: textOf(n.arguments[0]), typeOnly: false } : null;
   }
   // new URL('./worker.ts', import.meta.url)：交給 Worker 執行的檔也是引用
   if (n.type === 'NewExpression' && n.callee.name === 'URL' && isImportMetaUrl(n.arguments[1])) {
@@ -58,8 +61,10 @@ function importOf(n) {
 /** 一個程式檔裡的全部引用。 */
 export function importsOf(program) {
   const found = [];
+  const requires = new Set(['require']);
+  walk(program, (n) => { if (n.type === 'VariableDeclarator' && isCreateRequire(n.init)) requires.add(n.id.name); });
   walk(program, (n) => {
-    const got = importOf(n);
+    const got = importOf(n, requires);
     if (got) found.push(got);
   });
   return found;

@@ -10,7 +10,7 @@ const MAX_CHARS = 140;
 /** 課程資料夾裡的檔名。assets、materials 兩個資料夾跟網址用同一個字，分不出來，不查。 */
 const LESSON_FILES = [
   'lesson.json', 'blueprint.md', 'events.jsonl', 'commands.jsonl', 'server.json',
-  'review.html', 'assets.json', 'home.json', 'deleted.json', '.lock',
+  'review.html', 'assets.json', 'home.json', 'deleted.json', '.lock', 'meta.json', 'text.txt',
 ];
 const LESSON_FILE = new RegExp(`^(\\S*/)?(${LESSON_FILES.join('|').replaceAll('.', '\\.')})$`);
 /** 拿寫入鎖的函式、課程庫的檔名表。 */
@@ -18,23 +18,33 @@ const WRITE_LOCKS = ['withLock', 'withLockSync', 'withTerminalLock'];
 const FILE_NAMES = 'FILES';
 /** 首頁啟動時的登記不是課程資料夾，用同一種鎖。 */
 const LOCK_EXCEPTION = 'server/home/claim.ts';
+const SOURCES = 'server/teacher/sources/';
+const LOCK = 'server/teacher/lock';
 
 const TURNED_OFF = /@ts-(ignore|nocheck|expect-error)\b|\b(eslint|oxlint|biome)-(disable|ignore)\b/;
-/** 還是 JavaScript 的檔，型別寫在註解裡。 */
-const ANY_IN_COMMENT = /@(type|param|returns?|typedef|property)\b[^\n]*\{[^}\n]*\bany\b/;
+/** 還是 JavaScript 的檔，型別寫在註解的大括號裡，可能有好幾層、跨好幾行。 */
+function anyInComment(text) {
+  return [...text.matchAll(/@(?:type|param|returns?|typedef|property)\s*\{/g)].some((m) => {
+    const from = m.index + m[0].length;
+    let depth = 1;
+    let end = from;
+    for (; end < text.length && depth; end += 1) depth += { '{': 1, '}': -1 }[text[end]] ?? 0;
+    return /\bany\b/.test(text.slice(from, end));
+  });
+}
 
 function sizeProblems(file, code) {
   const lines = code.replace(/\r?\n$/, '').split(/\r?\n/);
   const long = lines.flatMap((l, i) => ([...l].length > MAX_CHARS ? [{ rule: '太長的行', file, detail: `第 ${i + 1} 行 ${[...l].length} 字元` }]
     : []));
-  return [...(lines.length > MAX_LINES ? [{ rule: '太長的檔', file, detail: `${lines.length} 行` }] : []), ...long];
+  return [...(lines.length > MAX_LINES ? [{ rule: '太長的檔', file, detail: `${lines.length} 行`, lines: lines.length }] : []), ...long];
 }
 
 /** 引用一種圖或一家 AI：不能引用另一種，外面只能透過對照表（那個資料夾的 index）。 */
 function kindProblem(file, target, typeOnly) {
-  const to = kindOf(target);
+  const [from, to] = [kindOf(file), kindOf(target)];
+  if (to?.isTable && from?.name === to.name && !from.isTable) return `從對照表會繞到另一種${to.name}`;
   if (!to?.kind) return null;
-  const from = kindOf(file);
   if (from?.name !== to.name || (from.dir === to.dir && !from.kind && !from.isTable)) return `${to.name}只能透過對照表用`;
   if (!from.kind) return from.dir === to.dir ? null : `${to.name}只能透過對照表用`;
   if (from.kind !== to.kind) return `一種${to.name}不能引用另一種`;
@@ -42,21 +52,25 @@ function kindProblem(file, target, typeOnly) {
   return from.dir === 'player/figures' && typeOnly ? null : '畫法只能引用檢查資料夾裡的型別';
 }
 
-function importProblem(file, { to, typeOnly }, installed) {
+/** startsPrograms(檔)：這個檔或它引用的檔會不會啟動程式、碰檔案鎖。 */
+function importProblem(file, { to, typeOnly }, { installed, startsPrograms }) {
   if (to === null) return '引用的對象是算出來的，看不出是誰';
   const target = resolveImport(file, to);
   if (target.pkg) return packageProblem(file, target.pkg, installed);
   const [from, area] = [areaOf(file), areaOf(target.file)];
   if (from !== area && !MAY_IMPORT[from].includes(area)) return `${from} 不能引用 ${area ?? '這裡'}`;
-  if (file.startsWith('server/teacher/sources/') && target.file.startsWith('server/teacher/lock')) return '一家 AI 不能碰檔案鎖';
+  if (file.startsWith(SOURCES)) {
+    if (target.file.startsWith(LOCK)) return '一家 AI 不能碰檔案鎖';
+    if (!typeOnly && !target.file.startsWith(SOURCES) && startsPrograms(target.file)) return '一家 AI 不能引用會啟動程式或碰檔案鎖的檔';
+  }
   if (['web', 'player'].includes(from) && target.file.startsWith('shared/schemas') && !typeOnly) return `${from} 只能從 shared/schemas 拿型別`;
   return kindProblem(file, target.file, typeOnly);
 }
 
-function importProblems(file, imports, installed) {
+function importProblems(file, imports, context) {
   if (!MAY_IMPORT[areaOf(file)]) return [{ rule: '引用', file, detail: `${areaOf(file)} 不在引用表裡` }];
   return imports.flatMap((i) => {
-    const why = importProblem(file, i, installed);
+    const why = importProblem(file, i, context);
     return why ? [{ rule: '引用', file, detail: `${i.to ?? '？'}：${why}` }] : [];
   });
 }
@@ -80,31 +94,50 @@ function lessonProblems(file, program) {
 function anyProblems(file, program, comments) {
   if (!/^(server|shared|player|bin)\//.test(file)) return [];
   const found = comments.filter((c) => TURNED_OFF.test(c.value)).map((c) => `關掉檢查：${c.value.trim().slice(0, 60)}`);
-  if (!/\.tsx?$/.test(file)) found.push(...comments.filter((c) => ANY_IN_COMMENT.test(c.value)).map(() => '註解裡的型別用了 any'));
+  if (!/\.tsx?$/.test(file)) found.push(...comments.filter((c) => anyInComment(c.value)).map(() => '註解裡的型別用了 any'));
   walk(program, (n) => { if (n.type === 'TSAnyKeyword') found.push('用了 any'); });
   return found.map((detail) => ({ rule: '型別檢查', file, detail }));
+}
+
+/** 沿著引用往下找，有沒有啟動程式或檔案鎖。只拿型別的不算。 */
+function programStarter(importsByFile) {
+  const reaches = (file, seen) => {
+    if (seen.has(file)) return false;
+    seen.add(file);
+    return file.startsWith(LOCK) || (importsByFile.get(file) ?? []).some(({ to, typeOnly }) => {
+      if (typeOnly || to === null) return false;
+      const target = resolveImport(file, to);
+      return target.pkg ? /^(node:)?child_process$/.test(target.pkg) : reaches(target.file, seen);
+    });
+  };
+  return (file) => reaches(file, new Set());
 }
 
 /** 掃一個專案資料夾，回傳全部違規。 */
 export function problemsIn(root) {
   const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  return repoFiles(root).filter((f) => CODE.test(f) || f.endsWith('.css')).flatMap((file) => {
+  const files = repoFiles(root).filter((f) => CODE.test(f) || f.endsWith('.css')).map((file) => {
     const code = fs.readFileSync(path.join(root, file), 'utf8');
-    const size = sizeProblems(file, code);
-    if (!areaOf(file)) return size;
-    if (file.endsWith('.css')) return [...size, ...importProblems(file, cssImports(code), Object.keys(dependencies))];
-    const { program, comments } = parse(file, code);
-    const imports = importProblems(file, importsOf(program), Object.keys(dependencies));
-    return [...size, ...imports, ...lessonProblems(file, program), ...anyProblems(file, program, comments)];
-  });
+    if (!areaOf(file)) return { file, code };
+    return file.endsWith('.css') ? { file, code, imports: cssImports(code) } : { file, code, ...parse(file, code) };
+  }).map((f) => (f.program ? { ...f, imports: importsOf(f.program) } : f));
+  const context = {
+    installed: Object.keys(dependencies),
+    startsPrograms: programStarter(new Map(files.map((f) => [f.file, f.imports]))),
+  };
+  return files.flatMap(({ file, code, imports, program, comments }) => [
+    ...sizeProblems(file, code),
+    ...(imports ? importProblems(file, imports, context) : []),
+    ...(program ? [...lessonProblems(file, program), ...anyProblems(file, program, comments)] : []),
+  ]);
 }
 
 /** 整理成清單的樣子：太長的檔記行數、太長的行記幾行，其他的記每一種幾處。行號會跟著別的改動跑，不記。 */
 export function summarize(problems) {
   const out = {};
-  for (const { rule, file, detail } of problems) {
+  for (const { rule, file, detail, lines } of problems) {
     const files = (out[rule] ??= {});
-    if (rule === '太長的檔') files[file] = Number.parseInt(detail, 10);
+    if (rule === '太長的檔') files[file] = lines;
     else if (rule === '太長的行') files[file] = (files[file] ?? 0) + 1;
     else (files[file] ??= {})[detail] = (files[file][detail] ?? 0) + 1;
   }

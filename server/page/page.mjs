@@ -10,7 +10,10 @@ import { escapeHtml, lessonLanguage } from '../../shared/rules.mjs';
 const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...p) => fs.readFileSync(path.join(skillDir, ...p), 'utf8');
 // 照依賴順序串接：graph.mjs 用到 expr.mjs 的 compileExpr、rules.mjs 的 escapeHtml
-const SHARED = ['rules.mjs', 'board/plot/expr.mjs', 'board/board.mjs', 'board/plot/graph.mjs', 'board/interactive.mjs', 'tutor-face.mjs', 'font-range.mjs'];
+const SHARED = [
+  'rules.mjs', 'board/plot/expr.mjs', 'board/board.mjs', 'board/plot/graph.mjs', 'board/interactive.mjs',
+  'tutor-face.mjs', 'font-range.mjs',
+];
 // 播放器也照依賴順序：後面的用前面匯出的
 const PLAYER = ['texts.js', 'dom.js', 'pen.js', 'interactive.js', 'layout.js', 'view.js', 'ask.js', 'ink.js', 'playback.js', 'dock.js', 'bars.js', 'core.js'];
 
