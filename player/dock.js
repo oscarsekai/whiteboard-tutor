@@ -1,6 +1,6 @@
 // 作答面板：講稿與卡拉 OK、選項、一行與多行輸入、教材、附上互動圖、狀態列與倒數。
 // 正在寫什麼、附上哪張圖，只有這裡能改。
-import { DONT_KNOW, MATERIAL_TYPES, MESSAGE_MAX, WRITE_DEFAULT, asksToWrite, materialFileProblem, materialUrlProblem } from '../lib/shared/rules.mjs';
+import { endsClass, DONT_KNOW, MATERIAL_TYPES, MESSAGE_MAX, WRITE_DEFAULT, asksToWrite, materialFileProblem, materialUrlProblem } from '../lib/shared/rules.mjs';
 import { closeOnOutside, h } from './dom.js';
 
 const LETTERS = ['A', 'B', 'C'];
@@ -159,8 +159,17 @@ export function createDock({ el, config, language, hintLanguage, words, frame, l
     });
   }
   closeOnOutside(attach, signal);
+  config.dockSlot?.classList.add('wb-dock-slot');
   el.append(...(config.dockSlot ? [config.dockSlot] : []), transcript, ...(live ? [writeForm] : []), choicesRow);
   if (live) el.append(dontKnow);
+  // 收起面板看白板，剩一顆按鈕打開。老師開口、出題、在等老師、有話要說時自己打開，才不會漏看
+  const foldBtn = h('button', { type: 'button', class: 'wb-fold', text: frame.fold, onclick: () => { fold(true); openBtn.focus(); } });
+  const openBtn = h('button', { type: 'button', class: 'wb-unfold', onclick: () => { fold(false); foldBtn.focus(); } });
+  function fold(folded) {
+    openBtn.textContent = choicesFor ? frame.backToQuestion : frame.unfold;
+    el.classList.toggle('is-folded', folded);
+  }
+  if (live) el.append(foldBtn, openBtn);
   const eta = h('div', { class: 'wb-eta' });
   el.append(echo, statusLine, eta);
   if (live) el.append(materialNote, urlForm, askChip, inputForm, fileInput);
@@ -212,11 +221,12 @@ export function createDock({ el, config, language, hintLanguage, words, frame, l
     (cmd.options ?? []).forEach((opt, i) => {
       const btn = h('button', { type: 'button', class: 'wb-choice' }, h('span', { class: 'wb-choice-letter', text: LETTERS[i] ?? '' }), h('span', { class: 'wb-choice-text', text: dropLetter(String(opt), LETTERS[i]) }));
       if (chosen === i) btn.classList.add('is-chosen');
-      if (interactive) btn.addEventListener('click', () => config.onChoice?.(cmd, i));
+      if (interactive) btn.addEventListener('click', () => (cmd.about === 'next' && endsClass(String(opt), language) ? config.onEnd?.() : config.onChoice?.(cmd, i)));
       choicesRow.append(btn);
     });
     dontKnow.classList.toggle('is-shown', interactive && cmd.about === 'quiz');
     choicesFor = cmd;
+    fold(false);
     onChoices(cmd);
   }
   /** 收起選項，換回一行的輸入框。 */
@@ -236,6 +246,7 @@ export function createDock({ el, config, language, hintLanguage, words, frame, l
     const spans = Array.from(String(text ?? ''), (c) => h('span', { class: 'wb-kc', text: c }));
     fullTranscript = String(text ?? '');
     transcript.replaceChildren(...spans);
+    fold(false);
     const weights = spans.map((s) => (/\S/.test(s.textContent) ? 1 : 0));
     const total = weights.reduce((x, y) => x + y, 0) || 1;
     let read = 0;
@@ -258,6 +269,7 @@ export function createDock({ el, config, language, hintLanguage, words, frame, l
     waitingUi = waiting;
     busyUi = busy;
     echo.textContent = waiting ? said : '';
+    if (waiting) fold(false);
     clearInterval(etaTimer);
     eta.textContent = '';
     if (waiting && seconds > 0) {
@@ -277,12 +289,14 @@ export function createDock({ el, config, language, hintLanguage, words, frame, l
   /** 狀態列提示 ms 毫秒，蓋過其他的，時間到自己換回來。 */
   function flashStatus(text, ms) {
     flash = text;
+    fold(false);
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => { flash = ''; renderStatus(); }, ms);
     renderStatus();
   }
   /** 附上一張互動圖（按了「問老師」），游標放進現在打字的那個框。 */
   function attachQuestion(question) {
+    fold(false);
     setAsking(question);
     field.focus();
   }

@@ -308,6 +308,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .wb-input input:focus { border-color: var(--ink-soft); }
 
+/* 收起面板：右上角一顆；收起後剩一顆「回到題目」。老師停下來的說明在 .wb-dock-slot，收起時照樣看得到 */
+.wb-fold { position: absolute; right: 12px; top: 8px; min-height: 28px; border: 0; background: none; padding: 4px 10px; border-radius: 14px; font-size: 13px; color: var(--graphite); }
+.wb-fold:hover { background: var(--paper-deep); color: var(--ink); }
+.wb-unfold { display: none; border: 0; background: var(--ink); padding: 11px 24px; border-radius: 24px; font-size: 15px; font-weight: 700; color: #fff; }
+.wb-dock.is-folded { width: auto; padding: 0; border-radius: 24px; }
+.wb-dock.is-folded > :not(.wb-unfold, .wb-dock-slot) { display: none; }
+.wb-dock.is-folded > .wb-unfold { display: block; }
+.is-live .wb-transcript { max-width: calc(100% - 96px); }
+/* 按「＋」放大白板時，面板的字跟著大 */
+.wb-dock > :not(.wb-fold, .wb-unfold) { zoom: var(--wb-text, 1); }
+/* 字變大時面板不能高過畫面：問句和選項各自在裡面捲 */
+.is-text-larger .wb-transcript { max-height: calc(26dvh / var(--wb-text, 1)); overflow-y: auto; }
+.is-text-larger .wb-choices { max-height: calc(32dvh / var(--wb-text, 1)); overflow-y: auto; }
+
 /* 請學習者自己寫：大的輸入框在選項上面，一行的輸入框先收起 */
 .wb-write-form { display: none; width: 100%; flex-direction: column; gap: 8px; }
 .is-writing .wb-write-form { display: flex; }
@@ -370,6 +384,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 手機寬度：上面只留一排，縮放收進「⋯」；頭像、舉手、暫停排在最下面一排，底部面板在它們上面、用到整個寬度 */
 .is-phone .wb-more-menu { width: max-content; max-width: calc(100vw - 32px); max-height: calc(100dvh - 80px); overflow: auto; }
 .is-phone .wb-dock { bottom: 64px; width: calc(100% - 16px); max-width: none; padding: 10px 14px 12px; border-radius: 22px; }
+.is-phone .wb-dock.is-folded { width: auto; padding: 0; }
+.is-phone.is-text-larger .wb-transcript { max-height: calc(20dvh / var(--wb-text, 1)); }
 .is-phone.is-ended .wb-dock { bottom: 12px; }
 .is-phone .wb-pause, .is-phone .wb-raise, .is-phone .wb-tutor, .is-phone .wb-follow, .is-phone.is-live:not(.is-ended) .wb-follow { bottom: 12px; }
 .is-phone .wb-raise { right: 84px; }

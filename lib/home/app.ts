@@ -20,6 +20,7 @@ import { PAGE_TOKEN_HEADER, PAGE_TOKEN_KEY } from '../shared/page-token.ts';
 import type { ApiProblem, Language, Update } from '../shared/lesson.ts';
 import { MATERIAL_PROBLEMS } from '../shared/materials.ts';
 import { MATERIAL_MAX_BYTES } from '../shared/rules.mjs';
+import { shortTitle } from '../shared/title.ts';
 import { SourceProblem, type Teachers } from '../teacher/index.ts';
 import { inputs } from './input.ts';
 import type { HomeKey } from './key.ts';
@@ -244,7 +245,7 @@ export function homeApp({ library, classroom, teachers, key, webDir, port }: Hom
   app.get('/api/lessons/:id/review', async (c) => {
     const id = c.req.param('id');
     const file = await classroom.review(id);
-    const name = encodeURIComponent(`${library.read(id).head.title}.html`).replace(/['()*]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`);
+    const name = encodeURIComponent(`${shortTitle(library.read(id).head.title)}.html`).replace(/['()*]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`);
     return c.body(new Uint8Array(fs.readFileSync(file)), 200, { 'content-type': TYPES.html, 'content-disposition': `attachment; filename="review.html"; filename*=UTF-8''${name}` });
   });
   app.get('/api/lessons/:id/assets/:name', (c) => {

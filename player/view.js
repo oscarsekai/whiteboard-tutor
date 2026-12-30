@@ -9,6 +9,13 @@ const SHEET_PAD_BOTTOM = 40;
 const TITLE_H = 48;
 // 學習者上下捲時難免左右偏一點：偏不到這麼多，開關側欄時仍算沒有左右移開過
 const DRIFT = 40;
+// 捲動或縮放時，內容每一邊至少有這麼多留在畫面裡
+const KEEP = 60;
+// 上面少留一點：往下讀時板書本來就會一行一行捲上去
+const KEEP_TOP = 20;
+// 按鈕放大時行首離畫面左緣多遠；底部面板的字最多跟著大到幾倍
+const TEXT_MARGIN = 12;
+const TEXT_MAX = 1.5;
 
 /**
  * 建立白板區。words 是白板上的字；root 掛排法的 class；stage 是側欄以外的整個畫面，topLeft、topRight、dock 是蓋在白板上的控制列與底部面板，
@@ -151,9 +158,11 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
   let framedTurn = null; // 已經照回合開頭框法對準過的回合
   let barsBottom = 0; // 上次量到的 safeTop
   let titleYielded = false; // 這回合的框法把白板標題整個捲走了
+  let pulledBack = false; // 學習者捲到底，只剩邊邊看得到
   let stageWidth = 0; // 上次排版時白板區的寬度
   function applyCamera(animate) {
     world.classList.toggle('is-moving', animate);
+    if (cam.s === auto.s && cam.s <= 1) setText(1); // 鏡頭回到自動的大小，面板的字也回來
     world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
     onZoom(Math.round(cam.s * 100));
     stickVisuals();
@@ -375,7 +384,7 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
       const covers = (r) => r.left <= x0 && r.right >= x1 && r.top <= y0 && r.bottom >= y1;
       const offset = stageLeft();
       const local = (r) => ({ left: r.left - offset, right: r.right - offset, top: r.top, bottom: r.bottom });
-      show = x1 <= x0 || y1 <= y0 || [dock, topLeft, topRight].some((el) => covers(local(el.getBoundingClientRect())));
+      show = pulledBack || x1 <= x0 || y1 <= y0 || [dock, topLeft, topRight].some((el) => covers(local(el.getBoundingClientRect())));
     }
     followBtn.classList.toggle('is-shown', show);
   }
@@ -478,6 +487,7 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
     }
     cam.x = drag.cx + dx;
     cam.y = drag.cy + dy;
+    keepInSight();
     applyCamera(false);
   }, { signal });
   /** 放開白板；回傳是不是只點了一下、沒有拖。 */
@@ -504,7 +514,8 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
   signal.addEventListener('abort', () => {
     for (const o of [dockObserver, barsObserver, sheetObserver, rowObserver]) o.disconnect();
     root.style.removeProperty('--wb-question-width');
-    root.classList.remove('is-phone', 'is-notes-top', 'is-one-column');
+    root.style.removeProperty('--wb-text');
+    root.classList.remove('is-text-larger', 'is-phone', 'is-notes-top', 'is-one-column');
   });
 
   // ---- 對外的功能 ----
@@ -568,6 +579,34 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
     cameraToBoard(board);
     applyCamera(true);
   }
+  /** 鏡頭所在白板的板書左緣在畫面上的位置（畫面座標扣掉側欄）。 */
+  const textLeft = () => (sheets.get(camBoard).left + COLUMNS.main[0]) * cam.s + cam.x;
+  /** 一塊內容都看不到時，把最近的那一塊拉回來，露出 KEEP。 */
+  function keepInSight() {
+    const top = safeTop() + KEEP_TOP;
+    const bottom = Math.max(top, safeBottom() - KEEP);
+    const over = (low, high, from, to) => (high < from ? from - high : low > to ? to - low : 0);
+    const moves = [...world.querySelectorAll('.wb-item')].map((el) => screenBox(el))
+      .map((b) => ({ x: over(b.left, b.right, KEEP, width() - KEEP), y: over(b.top, b.bottom, top, bottom) }));
+    if (!moves.length) return;
+    const nearest = moves.reduce((a, b) => (Math.hypot(b.x, b.y) < Math.hypot(a.x, a.y) ? b : a));
+    pulledBack = nearest.x !== 0 || nearest.y !== 0;
+    cam.x += nearest.x;
+    cam.y += nearest.y;
+  }
+  /** 底部面板的字放大到幾倍。 */
+  function setText(k) {
+    root.style.setProperty('--wb-text', String(k));
+    root.classList.toggle('is-text-larger', k > 1);
+  }
+  /** 按鈕縮放 f 倍，並停止跟隨：原本看得到行首的，放大後行首還在畫面裡；底部面板的字跟著大。 */
+  function zoomText(f) {
+    const atLeft = sheets.has(camBoard) && textLeft() >= 0;
+    zoom(f);
+    if (atLeft && textLeft() < TEXT_MARGIN) cam.x += TEXT_MARGIN - textLeft();
+    setText(Math.min(TEXT_MAX, Math.max(1, cam.s)));
+    applyCamera(false);
+  }
   /** 以 (cx, cy) 為中心縮放 f 倍（沒給就是白板區正中央），並停止跟隨。 */
   function zoom(f, cx = width() / 2, cy = viewport.clientHeight / 2) {
     const s = Math.min(3, Math.max(0.1, cam.s * f));
@@ -575,6 +614,7 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
     cam.y = cy - ((cy - cam.y) / cam.s) * s;
     cam.s = s;
     if (phone) ownScale = s;
+    keepInSight();
     suspendFollow();
     applyCamera(false);
   }
@@ -591,6 +631,7 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
     if (zooming) return zoom(Math.exp(-dy * 0.01), x, y);
     cam.x -= dx;
     cam.y -= dy;
+    keepInSight();
     suspendFollow();
     applyCamera(false);
   }
@@ -604,5 +645,5 @@ export function createView({ words, root, stage, topLeft, topRight, dock, signal
   /** 量現在的可視範圍（畫面座標）：上下是控制列與底部面板之間；phone 是手機寬度。什麼都不改。 */
   const area = () => ({ left: stageLeft(), width: stage.clientWidth, top: safeTop(), bottom: safeBottom(), phone });
 
-  return { el: viewport, followBtn, put, remove, follow, restore, resume, goTo, zoom, wheel, clearDock, resize, area };
+  return { el: viewport, followBtn, put, remove, follow, restore, resume, goTo, zoomText, wheel, clearDock, resize, area };
 }

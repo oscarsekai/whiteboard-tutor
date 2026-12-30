@@ -43,7 +43,7 @@ test('T65 在白板上拖曳平移不會選到任何文字（起點在空白處�
 });
 
 
-test('T66 焦點還有一部分在視窗內時不出現「跟我來」；整個離開視窗才出現；點了焦點回來、按鈕消失', async () => {
+test('T66 焦點還有一部分在視窗內時不出現「跟我來」；拖到底、只剩一截才出現；點了焦點回來、按鈕消失', async () => {
   const s = await liveSession({ width: 1200, height: 900, query: '?cps=2' });
   try {
     const follow = s.page.getByRole('button', { name: '跟我來' });
@@ -56,10 +56,10 @@ test('T66 焦點還有一部分在視窗內時不出現「跟我來」；整個�
     assert.ok(!inside(partly) && partly.el.bottom > 0, `拖過之後一部分在可視區外、仍有一部分在視窗內：${JSON.stringify(partly)}`);
     await sleep(100);
     assert.equal(await follow.isVisible(), false, '還看得到一部分時不出現');
-    // 往左拖到它整個離開視窗
+    // 往左拖到底：捲不到全空白，留一截
     await drag(s.page, 1150, 500, -1000, 0);
     const gone = await boxes(s.page, 'a');
-    assert.ok(gone.el.right < 0, `整個離開視窗：${JSON.stringify(gone)}`);
+    assert.ok(gone.el.right > gone.view.left && gone.el.right < gone.view.left + 80, `只剩一截：${JSON.stringify(gone)}`);
     await follow.waitFor({ state: 'visible', timeout: 1000 });
     await follow.click();
     await sleep(1150);
@@ -70,7 +70,7 @@ test('T66 焦點還有一部分在視窗內時不出現「跟我來」；整個�
   }
 });
 
-test('T66 焦點整塊被底部面板蓋住（在視窗內但看不到）也算離開，出現「跟我來」', async () => {
+test('T66 焦點往底部面板後面拖：不會整塊被蓋住，出現「跟我來」', async () => {
   const s = await liveSession({ width: 1200, height: 900, query: '?cps=2' });
   try {
     const follow = s.page.getByRole('button', { name: '跟我來' });
@@ -83,10 +83,10 @@ test('T66 焦點整塊被底部面板蓋住（在視窗內但看不到）也算�
       dock: document.querySelector('.wb-dock').getBoundingClientRect().toJSON(),
     }));
     assert.ok(el.right - el.left <= dock.right - dock.left - 40 && el.bottom - el.top < dock.bottom - dock.top - 20, `板書要比面板小才蓋得住：${JSON.stringify({ el, dock })}`);
-    // 往右下拖到板書整塊落在底部面板後面
+    // 往右下拖，想把板書整塊拖到底部面板後面
     await drag(s.page, 600, 200, Math.round(dock.left + 20 - el.left), Math.round(dock.top + 10 - el.top));
     const after = await s.page.locator('.wb-item[data-id="a"]').evaluate((e) => e.getBoundingClientRect().toJSON());
-    assert.ok(after.top >= dock.top && after.bottom <= dock.bottom && after.left >= dock.left && after.right <= dock.right, `板書在面板後面：${JSON.stringify({ after, dock })}`);
+    assert.ok(after.top < dock.top - 40, `面板上面還看得到一截：${JSON.stringify({ after, dock })}`);
     await follow.waitFor({ state: 'visible', timeout: 1000 });
   } finally {
     await s.close();

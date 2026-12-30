@@ -14,6 +14,7 @@ const TEXTS = {
       seconds: (n) => `約 ${n} 秒`, almost: '快好了', given: (name) => `已交給老師：${name}`,
     },
     frame: {
+      fold: '收起', unfold: '打開對話框', backToQuestion: '回到題目',
       side: '側欄', openSide: '打開側欄', closeSide: '收起側欄', withWarning: (label, warning) => `${label}：${warning}`, boards: '這堂課的白板', lesson: '這堂課',
       notChecked: '這堂課沒有上網查證', partlyChecked: '部分內容沒有上網查證', sources: (n) => `查證來源 ${n}`,
       lost: '連線中斷，重新連線中…', failed: '送出失敗，請再試一次',
@@ -31,6 +32,7 @@ const TEXTS = {
       seconds: (n) => `About ${n} ${n === 1 ? 'second' : 'seconds'}`, almost: 'Almost there', given: (name) => `Given to the teacher: ${name}`,
     },
     frame: {
+      fold: 'Hide', unfold: 'Open the message box', backToQuestion: 'Back to the question',
       side: 'Sidebar', openSide: 'Open sidebar', closeSide: 'Close sidebar', withWarning: (label, warning) => `${label}: ${warning}`, boards: 'Boards in this lesson', lesson: 'This lesson',
       notChecked: 'Not checked online', partlyChecked: 'Partly checked online', sources: (n) => `Sources: ${n}`,
       lost: 'Connection lost. Reconnecting…', failed: 'That didn’t send. Please try again.',

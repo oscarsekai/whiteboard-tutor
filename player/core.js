@@ -80,7 +80,7 @@ export function createPlayer(config) {
   const bars = createBars({
     config, language, words, frame, live, root, topLeft, topRight, signal,
     isPhone: () => view.area().phone,
-    onZoom: (factor) => view.zoom(factor),
+    onZoom: (factor) => view.zoomText(factor),
     onGoTo: (board) => view.goTo(board),
     onSide: () => view.resize({ bySide: true }),
     onShowAll: () => playback.flush(),
