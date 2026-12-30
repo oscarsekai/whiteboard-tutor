@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { DONT_KNOW, materialFileProblem, materialUrlProblem, QUICK_REPLIES, TUTORS, TUTORS_EN, tutorIn, WRITE_DEFAULT } from '../lib/shared/rules.mjs';
 import { frameWords, lessonWords } from '../player/texts.js';
-import { skillDir } from './helpers.mjs';
+import { skillDir, tempDir } from './helpers.mjs';
 
 const { en } = await import('../web/src/shared/text/en.ts');
 const { zh } = await import('../web/src/shared/text/zh.ts');
@@ -35,17 +35,36 @@ test('英文版 T3 網頁、播放器與共用規則的英文，沒有一條有�
   assert.deepEqual(TUTORS.map((t) => t.id), Object.keys(TUTORS_EN));
 });
 
-test('英文版 T3 網頁與播放器的程式裡，沒有直接寫在文字檔以外的中文', () => {
+/** 網頁與播放器的程式（含子資料夾）裡，直接寫在文字檔以外的中文。root 是專案資料夾。 */
+function strayChinese(root) {
   const allowed = ['shared/text/zh.ts', 'shared/domain/serverText/index.ts', 'home/components/languageSwitch/index.tsx', 'player/texts.js', 'player/live.js'];
-  const files = [...fs.readdirSync(path.join(skillDir, 'web', 'src'), { recursive: true }).map((f) => path.join('web', 'src', f)), ...fs.readdirSync(path.join(skillDir, 'player')).map((f) => path.join('player', f))]
+  const files = [path.join('web', 'src'), 'player'].flatMap((dir) => fs.readdirSync(path.join(root, dir), { recursive: true }).map((f) => path.join(dir, f)))
     .filter((f) => /\.(tsx?|js)$/.test(f) && !allowed.some((a) => f.endsWith(a)));
-  assert.ok(files.length > 60);
   const found = files.flatMap((file) => {
-    const code = fs.readFileSync(path.join(skillDir, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
+    const code = fs.readFileSync(path.join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
     return code.split('\n').filter((l) => HAN.test(l)).map((l) => `${file}：${l.trim()}`);
   });
   // 這幾個是跟 server 的說明比對、斷句用的，或只寫在 console，不會顯示
-  assert.deepEqual(found.filter((l) => !/includes\('沒有安裝'\)|請你\|換你|console\.warn|拿不到字型/.test(l)), []);
+  return { files, found: found.filter((l) => !/includes\('沒有安裝'\)|請你\|換你|console\.warn|拿不到字型/.test(l)) };
+}
+
+test('英文版 T3 網頁與播放器的程式裡，沒有直接寫在文字檔以外的中文', () => {
+  const { files, found } = strayChinese(skillDir);
+  assert.ok(files.length > 60);
+  assert.deepEqual(found, []);
+});
+
+test('子資料夾裡直接寫的中文也找得到：播放器的一層、圖的畫法、網頁的元件', () => {
+  const root = tempDir();
+  const plant = (file, code) => {
+    fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), code);
+  };
+  plant('player/view/a.ts', "// 註解可以寫中文\nexport const a = '放大';\n");
+  plant('player/figures/plot/b.ts', "export const b = `座標`;\n");
+  plant('player/texts.js', "export const ok = '文字檔可以';\n");
+  plant('web/src/features/x/c.tsx', "export const C = () => <b>按鈕</b>;\n");
+  assert.deepEqual(strayChinese(root).found.map((l) => l.split('：')[0]).sort(), ['player/figures/plot/b.ts', 'player/view/a.ts', 'web/src/features/x/c.tsx']);
 });
 
 test('英文版：server 的說明換成英文；不認得的中文不顯示，學習者取的名字與沒有中文的照原樣', () => {
