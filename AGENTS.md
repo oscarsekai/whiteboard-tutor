@@ -25,4 +25,15 @@
 
 改 `player/`、`lib/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
 
+## 容易踩到的地方
+
+- 首頁的 cookie 只能看課程；改資料和 `/api/teachers*` 還要帶網頁權杖（標頭 `x-whiteboard-page`，每次啟動換新）。寫腳本直接打 API 時要兩個都帶。
+- 送給學習者的教案一律經過 `learnerBlueprint`，停下來的原因經過 `withoutAnswer`；繞過去會讓學習者在下課前看到答案。
+- 會停掉或重新叫老師的動作要包在 `flow.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；放在外面做完後，要重新確認開始前看到的狀態還成立。
+- 讀自己的存檔用 `lib/shared/files.ts` 的 `readSaved`。
+- 播放器角落的選單或按鈕要避開底部作答面板時，用 `view.js` 的 `clearDock`，不要另外算位置。
+- README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
+
+寫測試或改測試前先看 `docs/testing.md`。
+
 用語以 `GLOSSARY.md` 為準；不能更動的決定與原因在 `docs/adr/`。
