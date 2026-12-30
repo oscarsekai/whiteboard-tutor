@@ -6,7 +6,7 @@
 
 English · [繁體中文](README.zh-TW.md)
 
-[Watch the video (47 s)](docs/media/demo-en.mp4) · [Quick start](#quick-start) · [Guide](docs/guide.md)
+[Watch the video (47 s)](https://cdn.jsdelivr.net/gh/oscarsekai/whiteboard-tutor@main/docs/media/demo-en.mp4) · [Quick start](#quick-start) · [Guide](docs/guide.md)
 
 <a href="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml"><img src="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>

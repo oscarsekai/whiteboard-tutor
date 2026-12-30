@@ -6,7 +6,7 @@
 
 [English](README.md) · 繁體中文
 
-[看影片（47 秒）](docs/media/demo-zh.mp4) · [開始使用](#開始使用) · [使用說明](docs/guide.zh-TW.md)
+[看影片（47 秒）](https://cdn.jsdelivr.net/gh/oscarsekai/whiteboard-tutor@main/docs/media/demo-zh.mp4) · [開始使用](#開始使用) · [使用說明](docs/guide.zh-TW.md)
 
 <a href="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml"><img src="https://github.com/oscarsekai/whiteboard-tutor/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
