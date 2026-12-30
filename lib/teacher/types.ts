@@ -29,10 +29,10 @@ export type TeacherEvent =
   | { type: 'web'; action: 'search' | 'open'; urls: string[] }
   /** 有動靜（例如開始搜尋），只用來判斷有沒有卡住。 */
   | { type: 'activity' }
-  /** 事件紀錄裡有成功的讀檔、寫檔或跑指令。 */
+  /** 事件紀錄裡有成功的讀檔、寫檔或跑指令，或開始叫外掛。runLocal 送出這件事之後就停掉整個程式。 */
   | { type: 'forbidden_tool'; name: string };
 
-export type FailureCode = 'login' | 'quota' | 'model' | 'network' | 'start' | 'lock' | 'crashed' | 'too_long' | 'check_failed';
+export type FailureCode = 'login' | 'quota' | 'model' | 'network' | 'start' | 'lock' | 'crashed' | 'too_long' | 'check_failed' | 'tool';
 
 /** 老師沒辦法完成這次呼叫。detail 是程式最後的訊息，已經去掉 key。 */
 export class TeacherFailure extends Error {

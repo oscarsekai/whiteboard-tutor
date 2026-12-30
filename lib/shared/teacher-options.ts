@@ -14,6 +14,7 @@ export const CHECK_PROBLEM = {
   lock: '這台電腦的檔案鎖用不了。',
   crashed: '沒有完成。',
   too_long: '內容超過它能收的長度。',
+  tool: '它用了不該開的工具，已經停掉。',
 };
 /** 模型 API 不用在終端機登入，說法不同。 */
 export const API_CHECK_PROBLEM = { ...CHECK_PROBLEM, login: 'API key 不對，或沒有權限。', network: '連不到這個服務，請確認網址，以及服務有沒有在跑。' };

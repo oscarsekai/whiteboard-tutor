@@ -88,7 +88,7 @@ function channel<T>() {
 }
 
 /**
- * 執行一次。中止或外面提早離開時整組程序強制結束，而且等它真的結束才返回。
+ * 執行一次。老師用了不該開的工具就停掉，丟 TeacherFailure('tool')。中止或外面提早離開時整組程序強制結束，而且等它真的結束才返回。
  * onLog：每一行看得懂的事件紀錄。extraFiles：先放進專用資料夾的檔案（測試工具有沒有關掉用）。
  */
 export async function* runLocal(root: string, source: StoredSource, call: TeacherCall, signal: AbortSignal, onLog?: (line: string) => void, extraFiles: { name: string; data: Buffer }[] = []): AsyncGenerator<TeacherEvent> {
@@ -152,7 +152,11 @@ export async function* runLocal(root: string, source: StoredSource, call: Teache
     if (signal.aborted) kill();
     child.stdin?.on('error', () => {}); // 程式沒讀完輸入就結束：原因看結束碼與錯誤訊息
     child.stdin?.end(stdin);
-    for await (const e of out) yield e;
+    for await (const e of out) {
+      yield e;
+      // 只有上網查是開放的。用了別的代表限制沒有擋住，不能讓它繼續
+      if (e.type === 'forbidden_tool') throw new TeacherFailure('tool', e.name);
+    }
     const code = await ended;
     if (signal.aborted) return;
     if (startError) throw new TeacherFailure('start', cleanDetail(String(startError), secrets));

@@ -142,7 +142,8 @@ export async function checkSource(root: string, sources: Sources, source: Stored
       else if (!text.trim()) add('tools', false, '它沒有回答，沒辦法確認工具有沒有關掉');
       else add('tools', true);
     } catch (e) {
-      addFailure('tools', e);
+      if (used.size) add('tools', false, `它用了不該開的工具：${[...used].join('、')}`);
+      else addFailure('tools', e);
     }
   };
   let images = false;

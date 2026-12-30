@@ -30,6 +30,7 @@ const teacherStopped = {
   lock: '檔案鎖用不了，所以不能讓老師在這台電腦上執行。',
   check_failed: '檢查老師時沒有通過。',
   too_long: '內容超過這個老師能收的長度。',
+  tool: '老師用了不該開的工具，已經停掉。請換一個 AI，或再試一次。',
   quiet: '老師太久沒有回應，已經停掉。',
   slow: '老師寫太久了，已經停掉。',
   teacher_unavailable: '老師現在不能用。',

@@ -7,7 +7,7 @@ import { lookup } from '@/shared/text/index.ts';
 import styles from './styles.module.css';
 
 /** 問題出在來源本身的原因：直接給老師設定。crashed 是認不出來的。 */
-const TEACHER_FAULTS = ['login', 'quota', 'model', 'network', 'start', 'lock', 'check_failed', 'too_long', 'crashed', 'teacher_unavailable'];
+const TEACHER_FAULTS = ['login', 'quota', 'model', 'network', 'start', 'lock', 'check_failed', 'too_long', 'tool', 'crashed', 'teacher_unavailable'];
 /** 原因已經說清楚的，不再附程式的錯誤訊息。 */
 const SELF_EXPLAINED = ['login', 'quota', 'model', 'network', 'quiet', 'slow', 'restarted', 'stopped'];
 

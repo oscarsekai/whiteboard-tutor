@@ -31,6 +31,7 @@
 - 送給學習者的教案一律經過 `learnerBlueprint`，停下來的原因經過 `withoutAnswer`；繞過去會讓學習者在下課前看到答案。
 - 會停掉或重新叫老師的動作要包在 `flow.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；放在外面做完後，要重新確認開始前看到的狀態還成立。
 - 讀自己的存檔用 `lib/shared/files.ts` 的 `readSaved`。
+- agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`lib/teacher/agents/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view.js` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
 

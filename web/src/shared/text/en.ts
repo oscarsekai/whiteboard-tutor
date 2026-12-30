@@ -32,6 +32,7 @@ const teacherStopped = {
   lock: 'The file lock doesn’t work, so your teacher can’t run on this computer.',
   check_failed: 'Your teacher didn’t pass the check.',
   too_long: 'There is more content than this teacher can take.',
+  tool: 'Your teacher used a tool it isn’t allowed to use, so it was stopped. Change the AI, or try again.',
   quiet: 'Your teacher went quiet for too long, so it was stopped.',
   slow: 'Your teacher took too long, so it was stopped.',
   teacher_unavailable: 'Your teacher isn’t available right now.',
@@ -66,6 +67,7 @@ const checkProblem = {
   lock: 'The file lock doesn’t work on this computer.',
   crashed: 'It didn’t finish.',
   too_long: 'There is more content than it can take.',
+  tool: 'It used a tool it isn’t allowed to use, so it was stopped.',
 };
 
 export const en: Text = {

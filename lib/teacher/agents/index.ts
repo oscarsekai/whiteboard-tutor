@@ -135,6 +135,13 @@ const claude: Agent = {
 
 /** 不是工具的項目。 */
 const CODEX_QUIET = ['reasoning', 'todo_list', 'error'];
+/** Codex 自己內建的「有哪些外掛資源」：只列名稱，外掛關掉時是空的。真的去讀的 read_mcp_resource 不在這裡。 */
+const CODEX_LISTS = ['list_mcp_resources', 'list_mcp_resource_templates'];
+/**
+ * 外掛接在使用者的 Codex 帳號上（信箱、雲端硬碟、遠端讀檔），在別的地方執行，檔案鎖管不到，不讀設定檔也照樣會有。
+ * 用 -c 不用 --disable：不認得的名稱 --disable 會讓舊版啟動不了，-c 只會提醒。
+ */
+const CODEX_OFF = ['apps', 'plugins', 'remote_plugin', 'tool_suggest', 'skill_search', 'skill_mcp_dependency_install', 'multi_agent', 'hooks', 'memories', 'computer_use', 'browser_use', 'browser_use_external', 'browser_use_full_cdp_access', 'in_app_browser', 'image_generation', 'view_image'];
 
 const codex: Agent = {
   id: 'codex', name: 'Codex', command: 'codex', efforts: ['low', 'medium', 'high', 'xhigh'], maxChars: 180_000, images: true, opensUrls: true, wholeTurn: true, listens: false,
@@ -153,7 +160,7 @@ const codex: Agent = {
     const files = images.map((i, n) => ({ name: `image-${n + 1}.${i.mimeType.split('/')[1] ?? 'png'}`, data: i.data }));
     return {
       args: ['exec', '--json', '--sandbox', 'read-only', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check', '--ephemeral', '-c', 'web_search="live"',
-        '--disable', 'shell_tool', '--disable', 'unified_exec', ...(model ? ['--model', model] : []), ...(effort ? ['-c', `model_reasoning_effort=${JSON.stringify(effort)}`] : []),
+        '--disable', 'shell_tool', '--disable', 'unified_exec', ...CODEX_OFF.flatMap((f) => ['-c', `features.${f}=false`]), ...(model ? ['--model', model] : []), ...(effort ? ['-c', `model_reasoning_effort=${JSON.stringify(effort)}`] : []),
         ...files.map((f) => `--image=${path.join(workDir, f.name)}`), '-'],
       stdin: prompt,
       files,
@@ -166,6 +173,9 @@ const codex: Agent = {
       const item = obj(o.item);
       if (o.type === 'turn.failed') return { events: [], error: str(obj(o.error).message) || 'turn failed', log: true };
       if (o.type === 'error') return { events: [], error: str(o.message), log: true };
+      // 外掛在別的地方執行，等它做完才知道就來不及了：一開始叫就算
+      if (item.type === 'mcp_tool_call' && item.server === 'codex' && CODEX_LISTS.includes(str(item.tool))) return { events: [{ type: 'activity' }], log: true };
+      if (item.type === 'mcp_tool_call') return { events: [{ type: 'forbidden_tool', name: [str(item.server), str(item.tool)].filter(Boolean).join('.') || 'mcp_tool_call' }], log: true };
       if (o.type !== 'item.completed') return { events: [{ type: 'activity' }], log: true };
       if (item.type === 'agent_message') return { events: [{ type: 'text', text: `${str(item.text)}\n` }], log: true };
       if (item.type === 'web_search') {

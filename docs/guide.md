@@ -64,6 +64,7 @@ The teacher goes online and may read a web page that tries to trick it. So the p
 - The teacher sees only what you type and the materials you attach. It can’t open files on your computer by itself.
 - A teacher that runs on your computer always runs inside an operating system **file lock**. By default it can read and write nothing. Only system programs, its own program, a temporary folder for this one use, and the files it needs to sign in are opened. If it signs in through the system keychain, the keychain file has to be opened too; its contents are encrypted, and using any other item still needs macOS to allow it.
 - It can’t read your other lessons, your API keys, or the personal rules and history you keep for that agent. It also can’t connect to services on this computer or your local network.
+- Apps and plugins connected to your AI account (mail, cloud drives, remote file access) run somewhere else, where the file lock can’t reach. So they are turned off for lessons. Searching the web and opening pages are the only tools allowed; if the teacher uses anything else, it is stopped right away.
 - If the file lock doesn’t work, that source can’t be picked. There is no “run anyway”. You can use a model API instead.
 
 These limits cover lessons started from the home page. When you [start from an AI agent](#starting-from-an-ai-agent), the teacher is your own agent, and its permissions are whatever you set there.
