@@ -1,4 +1,4 @@
-// 一條白板指令的檢查，與「前面已經有什麼」的狀態。只有純函式：不丟錯，問題用文字回傳。
+// 一條白板指令的檢查，與「前面已經有什麼」的狀態。不丟錯，問題用文字回傳；除了 applyToState 都沒有副作用。
 // 錯誤文字會送回去讓 AI 照著改，改一個字都會影響它改得對不對。
 import { ASK_KINDS, asksToWrite, charCount, isQuestionNote, nonEmpty, type Language } from '../rules.ts';
 import { matchBoard, parseBoard, type BoardElement } from './board.ts';
@@ -29,6 +29,7 @@ export function stateOf(commands: Fields[], turn: number): BoardState {
   return state;
 }
 
+/** 把這一條加進狀態；thisTurn 是這回合的。不丟錯。副作用：直接改傳進來的 state。 */
 export function applyToState(state: BoardState, c: Fields, thisTurn: boolean): void {
   if (c.do !== 'note' && c.do !== 'show') return;
   if (!state.boards.has(c.board)) state.boards.set(c.board, c.title);

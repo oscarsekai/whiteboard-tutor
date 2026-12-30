@@ -21,9 +21,9 @@ import { PAGE_TOKEN_HEADER, PAGE_TOKEN_KEY } from '../../shared/page-token.ts';
 import type { ApiProblem, Language, Update } from '../../shared/lesson.ts';
 import { MATERIAL_PROBLEMS } from '../../shared/materials.ts';
 import { MATERIAL_MAX_BYTES } from '../../shared/rules.ts';
+import { inputs } from '../../shared/schemas/home-requests.ts';
 import { shortTitle } from '../../shared/title.ts';
 import { SourceProblem, type Teachers } from '../teacher/index.ts';
-import { inputs } from './input.ts';
 import type { HomeKey } from './key.ts';
 
 const COOKIE_DAYS = 400; // 瀏覽器允許的上限

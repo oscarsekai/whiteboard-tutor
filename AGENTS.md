@@ -4,15 +4,17 @@
 
 - `bin/`：課堂工具的執行檔。
 - `server/`：後端。
-  - `server/files/`：讀自己的存檔、系統錯誤碼，不分哪一種檔。
-  - `server/library/`：課程庫，讀寫課程資料夾。
+  - `server/files/`：不分哪一種檔的工具：讀自己的存檔、原子寫入、寫入鎖、程序還在不在。
+  - `server/library/`：課程庫，只有它能碰課程資料夾；教材、插圖檔、自訂老師、偏好設定、終端機白板 server 的登記也在這裡。
   - `server/classroom/`：上課流程，收事件、檢查回合、生圖、推給網頁。
   - `server/teacher/`：老師，在檔案鎖裡執行 AI。
-  - `server/page/`：把播放器打包成白板頁（`page.mjs` 的合併清單）、首頁前端的成品、字型、內容安全限制；播放器本身在 `player/`。
+  - `server/page/`：把播放器打包成白板頁（`page.ts` 的合併清單）、首頁前端的成品、字型、內容安全限制；播放器本身在 `player/`。
   - `server/review/`：單檔複習包。
   - `server/home/`：首頁 server：啟動、進門鑰匙、HTTP。只轉呼叫課程庫、老師、上課流程，不放上課邏輯。
   - `server/terminal/`：終端機上課的白板 server。
-- `shared/`：server 和瀏覽器共用的規則與型別，不能用 Node 的功能。`shared/board/` 是白板指令的規則，函數圖的算式與座標在 `shared/board/plot/`。
+- `shared/`：server 和瀏覽器共用的規則與型別，不能用 Node 的功能。
+  - `shared/board/`：白板指令與教案的規則，都是純函式；檢查程式語法要用 Node，由 `server/classroom/syntax.ts` 傳進去。函數圖的算式與座標在 `shared/board/plot/`。
+  - `shared/schemas/`：外面進來的資料的格式（Zod），型別從這裡產生。`web/`、`player/` 只能拿型別。
 - `player/`：播放器，原生 JavaScript。各檔只能用單行 `import`、行首 `export`，不能改名匯入；新檔要照相依順序加進合併清單。
   - `core.js`：組裝，只有 `createPlayer`；各塊之間由它接線，外面只用它。
   - `texts.js`：播放器自己的字，中英各一份，分白板上的（課程語言）與外圍的（介面語言）。
@@ -33,7 +35,8 @@
 - 首頁的 cookie 只能看課程；改資料和 `/api/teachers*` 還要帶網頁權杖（標頭 `x-whiteboard-page`，每次啟動換新）。寫腳本直接打 API 時要兩個都帶。
 - 送給學習者的教案一律經過 `learnerBlueprint`，停下來的原因經過 `withoutAnswer`；繞過去會讓學習者在下課前看到答案。
 - 會停掉或重新叫老師的動作要包在 `flow.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；放在外面做完後，要重新確認開始前看到的狀態還成立。
-- 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`。
+- 寫入課程資料夾只有兩種方式：網頁用課程庫的 `write`，終端機用 `server/library/writes.ts` 的 `terminalWrite`（子命令用 `terminalWriteSync`）。要先查什麼、怎麼拿寫入鎖都包在裡面，拿到的 `LessonWriter` 才能改檔案。`writeAnyway` 不查終端機，只給它的說明列的那幾件事用。
+- 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`，格式在 `shared/schemas/`；檢查過仍用原本那份資料，不認得的欄位要留著。
 - agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/agents/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view.js` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。

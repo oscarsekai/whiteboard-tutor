@@ -16,5 +16,6 @@ const isMode = (mode: string): mode is LessonMode => LESSON_MODES.some((m) => m 
 /** 這個模式的補充問題與答案；模式或答案不認得時 null。 */
 export function followUp(mode: string, detail: string | null): { question: string; answer: string } | null {
   const asked = isMode(mode) ? FOLLOW_UP[mode] : null;
-  return asked && detail !== null && Object.hasOwn(asked.answers, detail) ? { question: asked.question, answer: asked.answers[detail] } : null;
+  if (!asked || detail === null || !Object.hasOwn(asked.answers, detail)) return null;
+  return { question: asked.question, answer: asked.answers[detail] };
 }

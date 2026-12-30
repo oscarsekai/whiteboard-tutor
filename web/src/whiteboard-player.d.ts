@@ -29,7 +29,7 @@ declare module 'whiteboard-player' {
     /** forTurn：從請學習者寫的框送出時，回答的是哪一回合。 */
     onChat?(text: string, answer: { forTurn?: number }): void;
     onItem?(target: Target, text: string): void;
-    onAsk?(question: { text: string; target: Target; values: object; state: string; forTurn?: number }, undo: { inputText: string; reattach(): void }): void;
+    onAsk?(question: { text: string; target: Target; values: Record<string, unknown>; state: string; forTurn?: number }, undo: { inputText: string; reattach(): void }): void;
     /** 給了才有匯入教材的「＋」；格式與大小已經擋過。 */
     onMaterialFile?(file: File, text: string, answer: { forTurn?: number }): void;
     onMaterialUrl?(url: string, text: string, answer: { forTurn?: number }): void;

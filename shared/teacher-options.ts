@@ -2,7 +2,9 @@
 import type { ApiProvider, CheckItemId, ModelOption, SourceView } from './lesson.ts';
 
 /** 測試的每一項叫什麼。 */
-export const CHECK_NAMES = { start: '啟動得了、連得上', lock: '檔案鎖有效', tools: '讀檔工具關掉了', format: '寫得出白板的格式', vision: '看得懂圖' } satisfies Record<CheckItemId, string>;
+export const CHECK_NAMES = {
+  start: '啟動得了、連得上', lock: '檔案鎖有效', tools: '讀檔工具關掉了', format: '寫得出白板的格式', vision: '看得懂圖',
+} satisfies Record<CheckItemId, string>;
 
 /** 測試或試講時 AI 沒辦法完成的原因，照代碼對固定文字。 */
 export const CHECK_PROBLEM = {
@@ -25,14 +27,19 @@ export const checkProblem = (kind: SourceView['kind'], code: string): string => 
 };
 
 /** 這一家 API 可以選的思考強度；空的代表不支援。 */
-export const API_EFFORTS: Record<ApiProvider, string[]> = { anthropic: ['low', 'medium', 'high'], openai: ['low', 'medium', 'high'], google: ['low', 'medium', 'high'], openrouter: [], compatible: [] };
+export const API_EFFORTS: Record<ApiProvider, string[]> = {
+  anthropic: ['low', 'medium', 'high'], openai: ['low', 'medium', 'high'], google: ['low', 'medium', 'high'],
+  openrouter: [], compatible: [],
+};
 
 /** 用它自己的預設模型時叫什麼。 */
 export const PRESET_NAME = '預設模型';
 /** 模型名稱都一樣、另外給強度的；第一格是不指定。錯誤：無。副作用：無。 */
-export const levelsOf = (model: string, efforts: string[]): ModelOption['levels'] => ['', ...efforts].map((effort) => ({ id: effort, model, effort }));
+export const levelsOf = (model: string, efforts: string[]): ModelOption['levels'] =>
+  ['', ...efforts].map((effort) => ({ id: effort, model, effort }));
 /** 自己填的指令、模型 API 只有設定裡的那一個模型；沒填模型名稱就寫來源的名字。錯誤：無。副作用：無。 */
-export const ownModel = ({ name, model, efforts }: Pick<SourceView, 'name' | 'model' | 'efforts'>): ModelOption => ({ name: model || name, preset: model === '', levels: levelsOf(model, efforts) });
+export const ownModel = ({ name, model, efforts }: Pick<SourceView, 'name' | 'model' | 'efforts'>): ModelOption =>
+  ({ name: model || name, preset: model === '', levels: levelsOf(model, efforts) });
 
 /** 學習者可以填的長度上限（字）。 */
 export const MAX_CHARS_RANGE = { min: 1000, max: 2_000_000 };
@@ -45,7 +52,9 @@ export function isServiceUrl(text: string): boolean {
 
 /** 資料夾或程式的位置為什麼不能用。 */
 export const PLACE_PROBLEMS = {
-  not_absolute: '要填完整路徑', not_folder: '這不是資料夾', missing: '找不到這個資料夾', home: '不能開放家目錄或它的上一層', private: '不能開放放課程或 API key 的資料夾', project: '不能開放白板家教自己的資料夾，裡面的和包含它的也不行',
+  not_absolute: '要填完整路徑', not_folder: '這不是資料夾', missing: '找不到這個資料夾', home: '不能開放家目錄或它的上一層',
+  private: '不能開放放課程或 API key 的資料夾',
+  project: '不能開放白板家教自己的資料夾，裡面的和包含它的也不行',
   program_private: '程式不能放在課程或 API key 的資料夾裡', program_moved: '程式換了位置，請填它現在真正的位置',
 };
 export type PlaceProblem = keyof typeof PLACE_PROBLEMS;

@@ -11,6 +11,7 @@ export const PICTURE = { describeMax: 400, perTurn: 1, perLesson: 6 };
 
 /** 還沒檢查過的一條指令。 */
 export type Fields = Record<string, unknown>;
+/** 不是物件時 null。 */
 export const fieldsOf = (v: unknown): Fields | null => (v && typeof v === 'object' ? { ...v } : null);
 
 /** 一段講稿（邊畫邊講的每一步也是）、write 的 task 最多幾字。 */

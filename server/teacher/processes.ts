@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isErrno } from '../files/index.ts';
+import { runRegistration, type RunRegistration } from '../../shared/schemas/registrations.ts';
 
 /** 程序的開始時間；程序不在時 null。 */
 export function processStart(pid: number): string | null {
@@ -91,13 +92,13 @@ export function cleanRuns(root: string): void {
   if (!fs.existsSync(base)) return;
   for (const name of fs.readdirSync(base)) {
     if (name.endsWith('.json')) {
-      let info: { pid?: unknown; start?: unknown } = {};
+      let info: RunRegistration | undefined;
       try {
-        info = JSON.parse(fs.readFileSync(path.join(base, name), 'utf8'));
+        info = runRegistration.safeParse(JSON.parse(fs.readFileSync(path.join(base, name), 'utf8'))).data;
       } catch {
         // 寫到一半被強制關掉的登記檔：沒有可以核對的程序
       }
-      if (typeof info.pid === 'number' && typeof info.start === 'string' && processStart(info.pid) === info.start) killTree(info.pid);
+      if (info && processStart(info.pid) === info.start) killTree(info.pid);
     }
     fs.rmSync(path.join(base, name), { recursive: true, force: true, maxRetries: 3 });
   }

@@ -7,23 +7,21 @@ import type { Language } from './rules.ts';
 export type { BoardCommand } from './schemas/records.ts';
 export type { LessonTeacher } from './schemas/home-record.ts';
 export type { Material } from './schemas/materials.ts';
+export type { LearnerEvent, NewMaterial, Target, TeacherChoice } from './schemas/home-requests.ts';
+export type { ApiProvider, CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 export type { TutorInput } from './schemas/tutors.ts';
 import type { LessonTeacher } from './schemas/home-record.ts';
 import type { Material } from './schemas/materials.ts';
 import type { BoardCommand } from './schemas/records.ts';
+import type { ApiProvider, CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 
 export type LessonPhase = 'preparing' | 'not_ready' | 'writing' | 'ready' | 'interrupted' | 'closing' | 'done';
 export type LessonStatus = LessonPhase | 'terminal' | 'terminal_preparing';
 
-/** 換老師時選的；沒給的照那個來源在老師設定裡的值。 */
-export interface TeacherChoice { sourceId: string; model?: string; effort?: string }
-
-/** 附上一份教材：檔案的內容（base64）或網址，沒有電腦上的路徑。給 lessonId 是上課中匯入，text 是一起說的話，forTurn 同發問。 */
-export type NewMaterial = ({ kind: 'file'; name: string; data: string } | { kind: 'url'; url: string }) & { lessonId?: string; text?: string; forTurn?: number };
-
 /** 課程列表裡的一堂課。 */
 export interface LessonSummary {
-  id: string; title: string; mode: string; tutor: string; status: LessonStatus; queued: boolean; createdAt: string; updatedAt: string; minutes: number; turns: number;
+  id: string; title: string; mode: string; tutor: string; status: LessonStatus; queued: boolean;
+  createdAt: string; updatedAt: string; minutes: number; turns: number;
   /** 停在哪：最後的選項、學習者最後說的話。 */
   last: string; hasReview: boolean; terminalUrl: string | null; deletedAt: string | null;
 }
@@ -52,7 +50,8 @@ export interface LessonView {
   error: { code: string; detail: string } | null;
   /** startedAt 從開始等的時候算起，包含排隊；checking：這次有「檢查老師」這一步。 */
   progress: { step: Step; startedAt: string; stalled: boolean; checking: boolean } | null;
-  closeFailed: boolean; hasReview: boolean; reopened: boolean; takenOver: boolean; hasBlueprint: boolean; terminalUrl: string | null; materials: Material[]; pendingQuestions: number;
+  closeFailed: boolean; hasReview: boolean; reopened: boolean; takenOver: boolean;
+  hasBlueprint: boolean; terminalUrl: string | null; materials: Material[]; pendingQuestions: number;
   /** 可以繼續，但要老師先寫：終端機那邊問了還沒回答，或回合只寫了前段。送 retry 就會寫。 */
   owesTurn: boolean;
   /** 每回合選了哪個選項，重播時標出來。 */
@@ -65,28 +64,19 @@ export interface LessonView {
 export interface AssetEntry { status: 'pending' | 'ready' | 'failed'; file?: string }
 
 /** 推給網頁的一件事。index 是第幾條指令，從 1 開始。 */
-export type Update = { type: 'command'; index: number; command: BoardCommand } | { type: 'asset'; key: string; entry: AssetEntry } | { type: 'state'; lesson: LessonView } | { type: 'gone' };
-
-/** 點白板的哪一塊發問；excerpt 是點到的那段字，圖是它的說明。 */
-export interface Target { board: string; id: string; excerpt: string }
-
-/** 學習者在白板頁做的事。 */
-export type LearnerEvent =
-  | { kind: 'answer'; turn: number; optionIndex?: number; dontKnow?: boolean; clientId?: string }
-  | { kind: 'ask'; type: 'chat' | 'quick' | 'item' | 'interactive'; text: string; target?: Target; values?: object; state?: string; /** 從請學習者寫的框送出時，回答的是哪一回合。 */ forTurn?: number; clientId?: string }
-  | { kind: 'end' | 'retry' | 'wait' | 'reopen' };
+export type Update =
+  | { type: 'command'; index: number; command: BoardCommand }
+  | { type: 'asset'; key: string; entry: AssetEntry }
+  | { type: 'state'; lesson: LessonView }
+  | { type: 'gone' };
 
 /** API 做不到時的回應，每一支都一樣。code 給網頁對固定文字，items 是相關的教材，或不能用的資料夾與程式。 */
 export interface ApiProblem { error: { code: string; message: string; items?: { name: string; reason: string; id?: string }[] } }
 
-export type ApiProvider = 'anthropic' | 'openai' | 'google' | 'openrouter' | 'compatible';
-export type CheckItemId = 'start' | 'lock' | 'tools' | 'format' | 'vision';
-/** 測試的一項。code 是老師沒辦法完成時的原因（login、quota 等），不是這種失敗時 null；detail 是細節或程式最後的訊息。 */
-export interface CheckItemView { id: CheckItemId; ok: boolean; code: string | null; detail: string }
-
 /** 一個老師來源；不含 key 與指令參數。 */
 export interface SourceView {
-  id: string; kind: 'agent' | 'command' | 'api'; name: string; model: string; effort: string; efforts: string[]; maxChars: number | null; usableChars: number;
+  id: string; kind: 'agent' | 'command' | 'api'; name: string; model: string; effort: string;
+  efforts: string[]; maxChars: number | null; usableChars: number;
   available: boolean; reason: string | null; canSearch: boolean; wholeTurn: boolean;
   /** 現在正在測它。 */
   testing: boolean;

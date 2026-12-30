@@ -1,23 +1,12 @@
 // 老師來源與一次呼叫的共用型別。
 import type { CheckCommand } from '../../shared/board/turn.ts';
-import type { ApiProvider } from '../../shared/lesson.ts';
+import type { SavedSources } from '../../shared/schemas/teacher-sources.ts';
 
-export type SourceKind = 'agent' | 'command' | 'api';
+/** 存在設定檔裡的一個來源；含 key 與指令參數，不能直接回給網頁。maxChars 是學習者填的長度上限（字），null 代表沒填。 */
+export type StoredSource = SavedSources['sources'][number];
+export type SourceKind = StoredSource['kind'];
 export type AgentId = 'claude' | 'codex' | 'agy';
-export type Provider = ApiProvider;
-
-/** 存在設定檔裡的一個來源；含 key 與指令參數，不能直接回給網頁。 */
-export interface StoredSource {
-  id: string;
-  kind: SourceKind;
-  name: string;
-  model: string;
-  effort: string;
-  /** 學習者填的長度上限（字）；null 代表沒填。 */
-  maxChars: number | null;
-  command?: { file: string; args: string[]; folders: string[]; place: string | null };
-  api?: { provider: Provider; baseUrl: string; key: string };
-}
+export type Provider = NonNullable<StoredSource['api']>['provider'];
 
 export interface TeacherImage { mimeType: string; data: Buffer }
 

@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { createAdaptorServer } from '@hono/node-server';
-import { z } from 'zod';
+import { enterCodes } from '../../shared/schemas/home-requests.ts';
 import { openClassroom } from '../classroom/flow.ts';
 import { readApiKey } from '../classroom/image-key.ts';
 import { readTimes } from '../classroom/settings.ts';
@@ -40,7 +40,7 @@ function show(port: number, [printed, opened]: string[]): void {
 async function joinRunning(running: RunningHome, key: HomeKey, version: string): Promise<void> {
   const res = await fetch(`http://127.0.0.1:${running.port}/api/enter`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(key.proof(running.port)), signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new StartProblem(`首頁（程序 ${running.pid}）沒有回應，請先關掉它再試一次`, `the home page (process ${running.pid}) isn’t responding. Stop it first, then try again.`);
-  const { codes } = z.object({ codes: z.array(z.string()).length(2) }).parse(await res.json());
+  const { codes } = enterCodes.parse(await res.json());
   say('首頁已經在跑了，直接打開。', 'The home page is already running. Opening it now.');
   if (running.version !== version) say(`提醒：正在跑的是舊版程式。請先關掉它（程序 ${running.pid}，在那個終端機按 Ctrl+C），再執行一次 npm start。`, `Note: an older version is still running. Stop it first (process ${running.pid}, press Ctrl+C in its terminal), then run npm start again.`);
   show(running.port, codes);

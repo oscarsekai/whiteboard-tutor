@@ -1,4 +1,5 @@
-// 一整回合的檢查，與網頁上課時逐條的檢查。只有純函式：歷史紀錄由呼叫端讀好傳進來，問題用文字回傳。
+// 一整回合的檢查，與網頁上課時逐條的檢查。只有純函式：沒有副作用、不丟錯，問題用文字回傳；
+// 歷史紀錄由呼叫端讀好傳進來。
 import type { BoardCommand } from '../lesson.ts';
 import { DEFAULT_LANGUAGE, isPicture, nonEmpty, type Language } from '../rules.ts';
 import { applyToState, commandProblems, stateOf, WORD_LIMITS, type BoardState } from './commands.ts';

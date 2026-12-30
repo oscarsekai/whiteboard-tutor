@@ -7,7 +7,8 @@ import { runModel } from './adapters/models.ts';
 import { runLocal, lockedCommand } from './local.ts';
 import { lockLeaks, lockStatus } from './lock/index.ts';
 import { createRun } from './processes.ts';
-import { acceptsImages, type CheckItem, type CheckRecord, type Sources } from './sources.ts';
+import type { CheckItem, CheckRecord } from '../../shared/schemas/teacher-sources.ts';
+import { acceptsImages, type Sources } from './sources.ts';
 import { TeacherFailure, type StoredSource, type TeacherCall, type TeacherEvent } from './types.ts';
 
 const timedOut = () => new TeacherFailure('crashed', '等了太久，沒有完成');

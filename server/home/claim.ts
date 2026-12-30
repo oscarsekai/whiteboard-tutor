@@ -70,7 +70,10 @@ export async function claimHome(root: string, version: string): Promise<{ claim:
       continue;
     }
     if (info.port !== null) return { running: { ...info, port: info.port } };
-    if (Date.now() > deadline) throw new StartProblem(`另一個首頁（程序 ${info.pid}）一直沒有啟動完成，請先關掉它再試一次`, `another home page (process ${info.pid}) never finished starting. Stop it first, then try again.`);
+    if (Date.now() > deadline) {
+      throw new StartProblem(`另一個首頁（程序 ${info.pid}）一直沒有啟動完成，請先關掉它再試一次`,
+        `another home page (process ${info.pid}) never finished starting. Stop it first, then try again.`);
+    }
     await new Promise((r) => setTimeout(r, 200));
   }
 }

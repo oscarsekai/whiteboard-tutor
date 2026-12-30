@@ -71,7 +71,8 @@ export function openTutors(root: string) {
       const saved = read();
       const tutors = [...TUTORS, ...(saved?.tutors ?? []).map(viewOf)];
       const wanted = preferredTutor();
-      return { tutor: tutors.some((t) => t.id === wanted) ? wanted : DEFAULT_TUTOR, language: preferredLanguage(), tutors, customBroken: saved === null };
+      const tutor = tutors.some((t) => t.id === wanted) ? wanted : DEFAULT_TUTOR;
+      return { tutor, language: preferredLanguage(), tutors, customBroken: saved === null };
     },
     /** 自訂老師現在的名字與講話方式；內建的、刪掉的、清單讀不出來時 null，由內建的講。 */
     voice(id: string): { name: string; how: string } | null {

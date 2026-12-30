@@ -15,3 +15,4 @@ export type HomeRegistration = z.infer<typeof homeRegistration>;
 
 /** 一次呼叫老師時開的程序。 */
 export const runRegistration = z.object({ pid: z.number(), start: z.string() });
+export type RunRegistration = z.infer<typeof runRegistration>;

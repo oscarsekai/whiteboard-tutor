@@ -1,4 +1,4 @@
-// 老師的頭像：同一個圓臉，內建的換底色、頭髮與一件配件，自訂的只換底色。白板頁與首頁共用。
+// 老師的頭像：同一個圓臉，內建的換底色、頭髮與一件配件，自訂的只換底色。白板頁與首頁共用。沒有副作用、不丟錯。
 import { TUTOR_COLORS } from './rules.ts';
 
 const FACES: Record<string, [background: string, extra: string]> = {

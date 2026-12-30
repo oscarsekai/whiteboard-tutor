@@ -5,13 +5,14 @@ import { checkSource, runnerFor } from './check.ts';
 import { cleanRuns } from './processes.ts';
 import { openModels } from './models.ts';
 import { buildPrompt, PromptTooLong, voicePrompt, type Voice, type Job, type LessonForTeacher, type PromptOptions } from './prompt.ts';
-import { acceptsImages, canOpenUrls, canSearch, failureText, maxCharsOf, openSources, SourceProblem, type CheckRecord, type SourceInput } from './sources.ts';
+import { acceptsImages, canOpenUrls, canSearch, failureText, maxCharsOf, openSources, SourceProblem } from './sources.ts';
+import type { CheckRecord, SourceInput } from '../../shared/schemas/teacher-sources.ts';
 import { TUTOR_LIMITS } from '../../shared/rules.ts';
 import { API_EFFORTS, checkProblem, ownModel } from '../../shared/teacher-options.ts';
 import type { LessonTeacher, ModelOption, SourceTrouble, SourceView, TeacherChoice, TeacherList } from '../../shared/lesson.ts';
 import { TeacherFailure, type StoredSource, type TeacherEvent, type TeacherOptions } from './types.ts';
 
-export { SourceProblem, sourceInput, type CheckRecord, type SourceInput } from './sources.ts';
+export { SourceProblem } from './sources.ts';
 export { TeacherFailure, type TeacherEvent, type FailureCode } from './types.ts';
 export { type Job, type LessonForTeacher, type LessonEvent, type MaterialForTeacher } from './prompt.ts';
 

@@ -2,44 +2,19 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { z } from 'zod';
 import { AGENTS, agentById, findAgent, findOnPath } from './agents/index.ts';
 import { commandProblem, openableFolder, programMoved } from './folders.ts';
 import { realPlace } from './place.ts';
 import { openDataRoot, readSaved } from '../files/index.ts';
-import { CHECK_NAMES, isServiceUrl, MAX_CHARS_RANGE, PLACE_PROBLEMS, type PlaceProblem } from '../../shared/teacher-options.ts';
+import { CHECK_NAMES, isServiceUrl, PLACE_PROBLEMS, type PlaceProblem } from '../../shared/teacher-options.ts';
 import type { LessonTeacher, SourceView, TeacherChoice } from '../../shared/lesson.ts';
+import { savedSources, type CheckItem, type CheckRecord, type SavedSources, type SourceInput } from '../../shared/schemas/teacher-sources.ts';
 import type { Provider, StoredSource } from './types.ts';
 
 const CHECK_VERSION = 3;
 /** 查不到長度、學習者也沒填的來源。 */
 const UNKNOWN_MAX_CHARS = 30_000;
 const API_MAX_CHARS = { anthropic: 180_000, openai: 180_000, google: 400_000, openrouter: null, compatible: null };
-
-const storedSchema = z.object({
-  id: z.string(), kind: z.enum(['agent', 'command', 'api']), name: z.string(), model: z.string(), effort: z.string(), maxChars: z.number().int().positive().nullable(),
-  command: z.object({ file: z.string(), args: z.array(z.string()), folders: z.array(z.string()), place: z.string().nullable().default(null) }).optional(),
-  api: z.object({ provider: z.enum(['anthropic', 'openai', 'google', 'openrouter', 'compatible']), baseUrl: z.string(), key: z.string() }).optional(),
-});
-const itemSchema = z.object({ id: z.enum(['start', 'lock', 'tools', 'format', 'vision']), ok: z.boolean(), code: z.string().nullable().default(null), detail: z.string() });
-const checkSchema = z.object({ fingerprint: z.string(), at: z.string(), ok: z.boolean(), images: z.boolean(), items: z.array(itemSchema), firstCommandSeconds: z.number().nullable() });
-const fileSchema = z.object({ sources: z.array(storedSchema), defaultId: z.string().nullable(), checks: z.record(z.string(), checkSchema) });
-
-export type CheckItem = z.infer<typeof itemSchema>;
-export type CheckRecord = z.infer<typeof checkSchema>;
-type SettingsFile = z.infer<typeof fileSchema>;
-
-/** 網頁送來要存的設定；沒給的欄位沿用已存的，key 給空字串、參數給空陣列代表清除。 */
-export const sourceInput = z.object({
-  kind: z.enum(['agent', 'command', 'api']).optional(),
-  name: z.string().trim().max(60).optional(),
-  model: z.string().trim().max(200).optional(),
-  effort: z.string().trim().max(20).optional(),
-  maxChars: z.number().int().min(MAX_CHARS_RANGE.min).max(MAX_CHARS_RANGE.max).nullable().optional(),
-  command: z.object({ file: z.string().trim().min(1).optional(), args: z.array(z.string()).optional(), folders: z.array(z.string().trim().min(1)).optional() }).optional(),
-  api: z.object({ provider: z.enum(['anthropic', 'openai', 'google', 'openrouter', 'compatible']), baseUrl: z.string().trim().default(''), key: z.string().trim().optional() }).optional(),
-});
-export type SourceInput = z.infer<typeof sourceInput>;
 
 /** 存不了的原因，code 給網頁對固定文字。 */
 export class SourceProblem extends Error {
@@ -96,25 +71,25 @@ export function openSources(root: string) {
     const a = agentById(id);
     return a && { id: a.id, kind: 'agent', name: a.name, model: '', effort: '', maxChars: null };
   };
-  const load = (): SettingsFile => {
+  const load = (): SavedSources => {
     // 只有檔案不存在才是第一次使用；讀不到也當成空的話，下次存檔會蓋掉原本的來源與 key
-    return readSaved(file, (text) => fileSchema.parse(JSON.parse(text))) ?? { sources: [], defaultId: null, checks: {} };
+    return readSaved(file, (text) => savedSources.parse(JSON.parse(text))) ?? { sources: [], defaultId: null, checks: {} };
   };
-  const save = (data: SettingsFile): void => {
+  const save = (data: SavedSources): void => {
     openDataRoot(root);
     const tmp = `${file}.tmp-${process.pid}`;
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
     fs.renameSync(tmp, file);
   };
-  const all = (d: SettingsFile): StoredSource[] => [...AGENTS.flatMap((a) => d.sources.find((s) => s.id === a.id) ?? builtin(a.id) ?? []), ...d.sources.filter((s) => s.kind !== 'agent')];
+  const all = (d: SavedSources): StoredSource[] => [...AGENTS.flatMap((a) => d.sources.find((s) => s.id === a.id) ?? builtin(a.id) ?? []), ...d.sources.filter((s) => s.kind !== 'agent')];
   /** 換掉同一個來源，沒有就加在最後。 */
-  const replaced = (d: SettingsFile, next: StoredSource): StoredSource[] => [...d.sources.filter((s) => s.id !== next.id), next];
+  const replaced = (d: SavedSources, next: StoredSource): StoredSource[] => [...d.sources.filter((s) => s.id !== next.id), next];
   const installed = (s: StoredSource): boolean => {
     const agent = agentById(s.id);
     return s.kind !== 'agent' || Boolean(agent && findAgent(agent));
   };
   const checkKey = (s: StoredSource): string => `${s.id}|${s.model}|${s.effort}`;
-  const check = (d: SettingsFile, s: StoredSource): CheckRecord | null => {
+  const check = (d: SavedSources, s: StoredSource): CheckRecord | null => {
     const c = d.checks[checkKey(s)];
     return c && c.fingerprint === fingerprint(s) ? c : null;
   };
