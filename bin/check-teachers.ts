@@ -9,11 +9,13 @@ import { lockedCommand } from '../server/teacher/local.ts';
 import { spawnLocked } from '../server/teacher/lock/index.ts';
 import { createRun } from '../server/teacher/processes.ts';
 import { readTimes } from '../server/classroom/settings.ts';
-import { checkNextCommand } from '../server/classroom/turn.mjs';
+import { checkNextCommand } from '../server/classroom/turn.ts';
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wb-check-')));
 const times = readTimes();
-const teachers = openTeachers(root, { hasImageKey: () => false, checkMs: times.check, modelsMs: times.models, voiceMs: times.voice });
+const teachers = openTeachers(root, {
+  hasImageKey: () => false, checkCommand: checkNextCommand, checkMs: times.check, modelsMs: times.models, voiceMs: times.voice,
+});
 const home = os.homedir();
 const PERSONAL: Record<string, string[]> = {
   claude: ['.claude/CLAUDE.md', '.claude/settings.json', '.claude/history.jsonl', '.claude.json'],
@@ -70,7 +72,7 @@ async function oneTurn(id: string, images: boolean) {
   let text = '';
   let good = 0;
   const problems: string[] = [];
-  const history: object[] = [];
+  const history: Record<string, unknown>[] = [];
   const take = (line: string) => {
     if (!line.trim().startsWith('{')) return;
     try {

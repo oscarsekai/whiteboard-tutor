@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { parentPort, workerData } from 'node:worker_threads';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { charCount } from '../../shared/rules.mjs';
+import { charCount } from '../../shared/rules.ts';
 
 export type Extracted = { ok: true; text: string; images: { mimeType: string; data: Uint8Array }[] } | { ok: false; code: 'broken' | 'encrypted' | 'too_many_images' };
 

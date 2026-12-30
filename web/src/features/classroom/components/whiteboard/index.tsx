@@ -1,5 +1,5 @@
 import type { BoardCommand, LearnerEvent, LessonView, TutorView, WebCheck } from '@shared/lesson.ts';
-import { DONT_KNOW, fileExt } from '@shared/rules.mjs';
+import { DONT_KNOW, fileExt } from '@shared/rules.ts';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createPlayer, type Player } from 'whiteboard-player';

@@ -1,7 +1,7 @@
 // 網頁的全部中文字。英文那份（en.ts）的形狀由這裡推出來：這裡加一條，那裡沒加就過不了 typecheck。
 import { FOLLOW_UP } from '@shared/goals.ts';
 import { MATERIAL_GONE, MATERIAL_LIMIT, MATERIAL_PROBLEMS } from '@shared/materials.ts';
-import { TUTOR_LIMITS } from '@shared/rules.mjs';
+import { TUTOR_LIMITS } from '@shared/rules.ts';
 import { API_CHECK_PROBLEM, CHECK_NAMES, CHECK_PROBLEM, PLACE_PROBLEMS, PRESET_NAME } from '@shared/teacher-options.ts';
 
 /** 每一支 API 都可能遇到的錯誤碼。 */

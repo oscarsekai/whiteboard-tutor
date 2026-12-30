@@ -1,6 +1,6 @@
 // 作答面板：講稿與卡拉 OK、選項、一行與多行輸入、教材、附上互動圖、狀態列與倒數。
 // 正在寫什麼、附上哪張圖，只有這裡能改。
-import { endsClass, DONT_KNOW, MATERIAL_TYPES, MESSAGE_MAX, WRITE_DEFAULT, asksToWrite, materialFileProblem, materialUrlProblem } from '../shared/rules.mjs';
+import { endsClass, DONT_KNOW, MATERIAL_TYPES, MESSAGE_MAX, WRITE_DEFAULT, asksToWrite, materialFileProblem, materialUrlProblem } from '../shared/rules.ts';
 import { closeOnOutside, h } from './dom.js';
 
 const LETTERS = ['A', 'B', 'C'];

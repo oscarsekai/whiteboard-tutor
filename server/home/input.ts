@@ -1,7 +1,7 @@
 // 網頁送進來的資料，進門先驗證。
 import { z } from 'zod';
 import { followUp, LESSON_MODES } from '../../shared/goals.ts';
-import { DEFAULT_LANGUAGE, LANGUAGES, MESSAGE_MAX, nonEmpty } from '../../shared/rules.mjs';
+import { DEFAULT_LANGUAGE, LANGUAGES, MESSAGE_MAX, nonEmpty } from '../../shared/rules.ts';
 import { tutorHow, tutorInput, tutorName } from '../library/tutors.ts';
 import { sourceInput } from '../teacher/index.ts';
 

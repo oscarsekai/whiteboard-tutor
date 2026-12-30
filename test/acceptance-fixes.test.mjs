@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { choices, question, say, sleep, write } from './helpers.mjs';
 import { liveSession, closeBrowser } from './browser.mjs';
 import { linkedFonts } from '../server/page/fonts.ts';
-import { rangeCovers } from '../shared/font-range.mjs';
+import { rangeCovers } from '../shared/font-range.ts';
 
 after(closeBrowser);
 

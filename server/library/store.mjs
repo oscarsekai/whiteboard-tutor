@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { BrokenFile, openDataRoot, readSaved } from '../files/index.ts';
 import { LESSON_MODES } from '../../shared/goals.ts';
-import { DEFAULT_TUTOR, isBuiltInTutor, isLanguage, isOwnTutorId, TUTORS } from '../../shared/rules.mjs';
+import { latestTurn } from '../../shared/board/history.ts';
+import { DEFAULT_TUTOR, isBuiltInTutor, isLanguage, isOwnTutorId, TUTORS } from '../../shared/rules.ts';
 
 /** 給使用者看的錯誤：bin 印到 stderr、非 0 結束；server 轉成 HTTP 狀態碼。 */
 export class LessonError extends Error {
@@ -176,21 +177,6 @@ export function appendJsonl(file, items) {
 
 export const readEvents = (dir) => readJsonl(path.join(dir, FILES.events));
 export const readCommands = (dir) => readJsonl(path.join(dir, FILES.commands));
-
-export const latestTurn = (commands) => commands.reduce((m, c) => Math.max(m, c.turn), 0);
-
-/** 只送了前段（`turn --part`）、還沒以 ask 收尾的回合；沒有就是 0。 */
-export function openTurn(history) {
-  const latest = latestTurn(history);
-  const closed = history.some((c) => c.turn === latest && (c.closing || c.do === 'ask'));
-  return latest && !closed ? latest : 0;
-}
-
-/** 現在是不是下課了；下課後可以從網頁再繼續上。 */
-export const hasEnded = (events) => events.findLast((e) => e.name === 'lesson_ended' || e.name === 'lesson_reopened')?.name === 'lesson_ended';
-
-/** 下課之後從網頁再繼續上，還沒再下課；這時的複習包是上一次的。 */
-export const isReopened = (events) => !hasEnded(events) && events.some((e) => e.name === 'lesson_reopened');
 
 /** 先寫暫存檔再改名：寫到一半失敗時原檔不變。 */
 export function writeFileAtomic(file, content, { mode } = {}) {

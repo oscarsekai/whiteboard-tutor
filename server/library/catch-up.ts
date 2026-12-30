@@ -2,7 +2,7 @@
 import type { BoardCommand } from '../../shared/lesson.ts';
 import type { LessonEvent } from '../teacher/index.ts';
 import type { HomeRecord } from './home-record.ts';
-import { hasEnded, latestTurn, openTurn } from './store.mjs';
+import { hasEnded, latestTurn, openTurn } from '../../shared/board/history.ts';
 
 export const isQuestion = (e: LessonEvent): boolean => e.name === 'learner_said';
 

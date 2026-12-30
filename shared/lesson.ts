@@ -1,7 +1,8 @@
 // 首頁 server 與網頁共用的課程資料形狀。只有型別。
 
 /** 介面與課程的語言。 */
-export type Language = 'zh-Hant' | 'en';
+export type { Language } from './rules.ts';
+import type { Language } from './rules.ts';
 
 /** 存檔裡的一條白板指令：turn 是第幾回合，n 是回合內第幾條（從 0 開始），closing 是不是收尾回合。 */
 export interface BoardCommand { do: string; turn: number; n: number; closing?: boolean; [field: string]: unknown }

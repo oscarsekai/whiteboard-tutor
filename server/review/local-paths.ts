@@ -1,7 +1,7 @@
 // 複習包會傳給別人：教案「查證來源」裡的本機路徑只留檔名，網址照舊。
-import { mapSources } from '../classroom/blueprint.mjs';
+import { mapSources } from '../../shared/board/blueprint.ts';
 import type { Language } from '../../shared/lesson.ts';
-import { splitByUrl } from '../teacher/urls.ts';
+import { splitByUrl } from '../../shared/urls.ts';
 
 /** 最後一個斜線；「第 1/2 頁」的不算。 */
 const LAST_SLASH = String.raw`(?:(?<!\d)[\\/]|[\\/](?!\d))`;

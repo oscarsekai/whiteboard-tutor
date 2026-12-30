@@ -1,4 +1,4 @@
-import { materialUrlProblem } from '@shared/rules.mjs';
+import { materialUrlProblem } from '@shared/rules.ts';
 import { useState } from 'react';
 import { Dialog } from '@/shared/components/dialog/index.tsx';
 import { useText } from '@/shared/language/index.ts';

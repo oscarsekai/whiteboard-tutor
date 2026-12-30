@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rangeCovers } from '../../shared/font-range.mjs';
+import { rangeCovers } from '../../shared/font-range.ts';
 
 const modules = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'node_modules');
 /** 白板頁的字型放在本機 server 的這個位置底下。 */

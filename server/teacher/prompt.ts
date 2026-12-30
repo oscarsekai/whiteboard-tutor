@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { followUp } from '../../shared/goals.ts';
-import { asksToWrite, charCount, isWrittenAnswer, QUICK_REPLIES, DONT_KNOW, tutorIn, TUTORS } from '../../shared/rules.mjs';
-import { plainText } from '../../shared/board/board.mjs';
+import { asksToWrite, charCount, isWrittenAnswer, QUICK_REPLIES, DONT_KNOW, tutorIn, TUTORS } from '../../shared/rules.ts';
+import { plainText } from '../../shared/board/board.ts';
 import type { BoardCommand, Language } from '../../shared/lesson.ts';
-import { notSearched, planTitles } from '../classroom/blueprint.mjs';
-import { WORD_LIMITS } from '../classroom/turn.mjs';
+import { notSearched, planTitles } from '../../shared/board/blueprint.ts';
+import { WORD_LIMITS } from '../../shared/board/commands.ts';
 import type { TeacherImage } from './types.ts';
 
 const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');

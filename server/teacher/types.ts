@@ -1,4 +1,5 @@
 // 老師來源與一次呼叫的共用型別。
+import type { CheckCommand } from '../../shared/board/turn.ts';
 import type { ApiProvider } from '../../shared/lesson.ts';
 
 export type SourceKind = 'agent' | 'command' | 'api';
@@ -43,4 +44,17 @@ export class TeacherFailure extends Error {
     this.code = code;
     this.detail = detail;
   }
+}
+
+/** 首頁啟動時交進來的。 */
+export interface TeacherOptions {
+  hasImageKey(): boolean;
+  /** 檢查一條白板指令；格式測試用，跟上課時同一份。 */
+  checkCommand: CheckCommand;
+  /** 測試一項最長多久。 */
+  checkMs: number;
+  /** 問模型清單最多等多久。 */
+  modelsMs: number;
+  /** 試講的一句最多講多久，不含檢查。 */
+  voiceMs: number;
 }

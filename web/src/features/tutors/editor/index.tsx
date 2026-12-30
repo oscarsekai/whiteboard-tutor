@@ -1,5 +1,5 @@
 import type { TutorView } from '@shared/lesson.ts';
-import { TUTOR_COLORS, TUTOR_LIMITS } from '@shared/rules.mjs';
+import { TUTOR_COLORS, TUTOR_LIMITS } from '@shared/rules.ts';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { useTutorForm } from '@/features/tutors/hooks/useTutorForm.ts';
 import { Dialog } from '@/shared/components/dialog/index.tsx';

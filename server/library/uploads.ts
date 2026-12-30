@@ -6,7 +6,7 @@ import { Worker } from 'node:worker_threads';
 import { z } from 'zod';
 import { BrokenFile, isErrno, readSaved } from '../files/index.ts';
 import { MATERIAL_LIMIT, MATERIAL_PROBLEMS, type MaterialProblemCode } from '../../shared/materials.ts';
-import { baseName, charCount, fileExt, MATERIAL_TYPES, materialFileCode, materialUrlProblem } from '../../shared/rules.mjs';
+import { baseName, charCount, fileExt, MATERIAL_TYPES, materialFileCode, materialUrlProblem } from '../../shared/rules.ts';
 import type { MaterialForTeacher } from '../teacher/index.ts';
 import type { Extracted } from './extract-worker.ts';
 import type { Material } from '../../shared/lesson.ts';

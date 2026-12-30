@@ -2,8 +2,10 @@
 import path from 'node:path';
 import { appendJsonl, FILES, withLock } from '../library/store.mjs';
 import type { BoardCommand, Language } from '../../shared/lesson.ts';
-import { asksToWrite, escapeHtml, isQuestionNote, nonEmpty } from '../../shared/rules.mjs';
-import { checkNextCommand, needsQuestion, nextInTurn } from './turn.mjs';
+import { asksToWrite, escapeHtml, isQuestionNote, nonEmpty } from '../../shared/rules.ts';
+import { nextInTurn } from '../../shared/board/history.ts';
+import { needsQuestion } from '../../shared/board/turn.ts';
+import { checkNextCommand } from './turn.ts';
 
 /** 同一條最多重寫幾次、一回合合計最多幾次；補題目也算進合計。 */
 const FIX_PER_LINE = 2;

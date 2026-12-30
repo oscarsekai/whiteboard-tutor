@@ -6,7 +6,7 @@ import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { APICallError, RetryError, streamText, type LanguageModel, type ToolSet } from 'ai';
 import { cleanDetail, failureFrom } from '../failure.ts';
 import { TeacherFailure, type Provider, type StoredSource, type TeacherCall, type TeacherEvent } from '../types.ts';
-import { urlsIn } from '../urls.ts';
+import { urlsIn } from '../../../shared/urls.ts';
 
 /** 一律明講網址：沒給的話套件會照 ANTHROPIC_BASE_URL、OPENAI_BASE_URL，把 key 送到學習者沒選的地方。 */
 const OFFICIAL: Record<Exclude<Provider, 'compatible'>, string> = {

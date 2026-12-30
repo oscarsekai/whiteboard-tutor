@@ -1,7 +1,7 @@
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { playerModule } from '../server/page/page.mjs';
+import { playerModule } from '../server/page/page.ts';
 
 /** 播放器是一段原生 JavaScript，跟複習包用同一份原始碼，在這裡包成一個模組。 */
 const player = (): Plugin => ({

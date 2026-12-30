@@ -1,7 +1,7 @@
 // 播放器的組裝：建立白板區、內容、播放順序、作答面板、側欄與按鈕、點段落發問，把它們接起來。
-// player/ 的各檔跟 shared/ 的共用模組、一個外掛串在同一個 <script> 裡（server/page/page.mjs）。
+// player/ 的各檔跟 shared/ 的共用模組、一個外掛串在同一個 <script> 裡（server/page/page.ts）。
 // 播放器不連網路：即時外掛負責連 server，複習外掛讀內嵌資料。
-import { DEFAULT_LANGUAGE, isQuestionNote } from '../shared/rules.mjs';
+import { DEFAULT_LANGUAGE, isQuestionNote } from '../shared/rules.ts';
 import { h } from './dom.js';
 import { frameWords, lessonWords } from './texts.js';
 import { createView } from './view.js';

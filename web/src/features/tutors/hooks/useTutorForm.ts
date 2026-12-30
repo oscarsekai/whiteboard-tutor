@@ -1,5 +1,5 @@
 import type { Language, TutorInput, TutorView } from '@shared/lesson.ts';
-import { TUTOR_COLORS, TUTOR_LIMITS, textLength, textWidth } from '@shared/rules.mjs';
+import { TUTOR_COLORS, TUTOR_LIMITS, textLength, textWidth } from '@shared/rules.ts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, errorCode } from '@/api/client.ts';

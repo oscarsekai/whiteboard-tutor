@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { ModelOption } from '../../../shared/lesson.ts';
 import type { Link } from '../lock/index.ts';
 import type { AgentId, TeacherEvent, TeacherImage } from '../types.ts';
-import { urlsIn } from '../urls.ts';
+import { urlsIn } from '../../../shared/urls.ts';
 import { agyModels, claudeModels, codexModels } from './models.ts';
 
 /** 登入必要的檔案，逐項寫死。設定資料夾的其他東西（個人規則、放行規則、對話紀錄）都不開放。 */

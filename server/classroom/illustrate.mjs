@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { readSaved } from '../files/index.ts';
 import { FILES, readLessonHead, writeFileAtomic } from '../library/store.mjs';
-import { isPicture, lessonLanguage, pictureKey } from '../../shared/rules.mjs';
+import { isPicture, lessonLanguage, pictureKey } from '../../shared/rules.ts';
 import { requestImage, IMAGE_TIMEOUT_MS } from './adapters/image.mjs';
 
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };

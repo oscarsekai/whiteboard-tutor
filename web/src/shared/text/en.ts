@@ -1,6 +1,6 @@
 // 網頁的全部英文字，形狀跟 zh.ts 一樣。同一個東西全站用同一個字，對照在 GLOSSARY.md。
 import { MATERIAL_LIMIT, MATERIAL_MAX_MB } from '@shared/materials.ts';
-import { TUTOR_LIMITS } from '@shared/rules.mjs';
+import { TUTOR_LIMITS } from '@shared/rules.ts';
 import type { Text } from './zh.ts';
 
 /** 1 用單數，其他用複數。 */

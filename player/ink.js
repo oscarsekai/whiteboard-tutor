@@ -1,9 +1,9 @@
 // 內容：畫過的東西的登記表，以及板書、圖、標記、互動圖、插圖、占位怎麼畫上去、怎麼進場。
 // 畫過什麼只有這裡能改。放在哪裡由白板區決定；誰先誰後、講解多長由播放順序決定。
-import { isPicture, isQuestionNote, nonEmpty, pictureKey } from '../shared/rules.mjs';
-import { letteredList, matchBoard, parseBoard, plainText } from '../shared/board/board.mjs';
-import { graphProblems, graphSvg } from '../shared/board/plot/graph.mjs';
-import { isInteractive, isPlaceholder } from '../shared/board/interactive.mjs';
+import { isPicture, isQuestionNote, nonEmpty, pictureKey } from '../shared/rules.ts';
+import { letteredList, matchBoard, parseBoard, plainText } from '../shared/board/board.ts';
+import { graphProblems, graphSvg } from '../shared/board/plot/graph.ts';
+import { isInteractive, isPlaceholder } from '../shared/board/interactive.ts';
 import { h, ticker } from './dom.js';
 import { DRAW, SVG_NS, drawUnits, handEllipse, hash, makePen, placePen, roughen, sanitizeSvg, topLayers, viewBoxWidth } from './pen.js';
 import { createWidget } from './interactive.js';
@@ -475,7 +475,7 @@ export function createInk({ language, words, view, live, signal, wcps, pace, ass
     }
   }
 
-  /** 把板書裡第 a 到 b 格包進 span；格的定義跟 board.mjs 一樣：文字一字一格、數學式一格。 */
+  /** 把板書裡第 a 到 b 格包進 span；格的定義跟 board.ts 一樣：文字一字一格、數學式一格。 */
   function wrapAtoms(board, a, b, className) {
     const atoms = [];
     let pos = 0;

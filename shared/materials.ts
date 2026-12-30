@@ -1,6 +1,6 @@
 // 教材的上限與「為什麼收不下」的說法，server 與網頁共用。只有常數與純函式：沒有副作用、不丟錯。
 import type { Material } from './lesson.ts';
-import { MATERIAL_MAX_BYTES } from './rules.mjs';
+import { MATERIAL_MAX_BYTES } from './rules.ts';
 
 /** 一堂課合計的上限。 */
 export const MATERIAL_LIMIT = { chars: 150_000, images: 20 };

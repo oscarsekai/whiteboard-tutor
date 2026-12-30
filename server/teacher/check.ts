@@ -1,7 +1,8 @@
 // 來源要先測過才能用：能不能啟動、鎖有沒有效、工具是不是真的關了、格式對不對、看不看得懂圖。
 import crypto from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
-import { checkNextCommand } from '../classroom/turn.mjs';
+import type { CheckCommand } from '../../shared/board/turn.ts';
+import type { Fields } from '../../shared/board/show.ts';
 import { runModel } from './adapters/models.ts';
 import { runLocal, lockedCommand } from './local.ts';
 import { lockLeaks, lockStatus } from './lock/index.ts';
@@ -46,8 +47,18 @@ function numberImage(): { digits: string; data: Buffer } {
   return { digits, data: canvas.toBuffer('image/png') };
 }
 
-/** 測一個來源，結果由外面決定要不要存。stepMs 是一項最長多久。signal 中止時丟掉結果、回傳 null。 */
-export async function checkSource(root: string, sources: Sources, source: StoredSource, signal: AbortSignal, stepMs: number): Promise<CheckRecord | null> {
+export interface CheckOptions {
+  signal: AbortSignal;
+  /** 一項最長多久。 */
+  stepMs: number;
+  /** 檢查一條白板指令，跟上課時同一份；由首頁啟動時交進來。 */
+  checkCommand: CheckCommand;
+}
+
+/** 測一個來源，結果由外面決定要不要存。signal 中止時丟掉結果、回傳 null。 */
+export async function checkSource(
+  root: string, sources: Sources, source: StoredSource, { signal, stepMs, checkCommand }: CheckOptions,
+): Promise<CheckRecord | null> {
   const run = runnerFor(root);
   const print = sources.fingerprint(source);
   const local = source.kind !== 'api';
@@ -103,11 +114,11 @@ export async function checkSource(root: string, sources: Sources, source: Stored
       });
       add('start', true);
       const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('{'));
-      const history: unknown[] = [];
+      const history: Fields[] = [];
       const problems = lines.flatMap((l, i) => {
         try {
           const c: unknown = JSON.parse(l);
-          const p: string[] = checkNextCommand({ history, hasImageKey: false, turn: 1, closing: false, language: 'zh-Hant' }, c);
+          const p = checkCommand({ history, hasImageKey: false, turn: 1, closing: false, language: 'zh-Hant' }, c);
           if (!p.length && typeof c === 'object') history.push({ ...c, turn: 1, n: i });
           return p;
         } catch {

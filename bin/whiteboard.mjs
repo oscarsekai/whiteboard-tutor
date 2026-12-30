@@ -52,7 +52,7 @@ async function main(argv) {
       const { positional } = parseArgs(rest);
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { writeBlueprint } = await import('../server/classroom/blueprint.mjs');
+      const { writeBlueprint } = await import('../server/library/blueprint.ts');
       const text = readInput(positional[1]);
       withLockSync(dir, () => writeBlueprint(dir, text));
       return 0;
@@ -61,7 +61,7 @@ async function main(argv) {
       const { opts, positional } = parseArgs(rest, { flags: ['final', 'part'] });
       const dir = lessonDir(positional[0]);
       assertTerminalMayWrite(dir);
-      const { submitTurn } = await import('../server/classroom/turn.mjs');
+      const { submitTurn } = await import('../server/classroom/turn.ts');
       print(submitTurn(dir, readInput(positional[1]), { final: Boolean(opts.final), part: Boolean(opts.part) }));
       return 0;
     }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { BrokenFile, openDataRoot, readSaved } from '../files/index.ts';
 import type { Preferences, TutorInput, TutorView } from '../../shared/lesson.ts';
-import { DEFAULT_TUTOR, isBuiltInTutor, isOwnTutorId, textLength, textWidth, TUTOR_COLORS, TUTOR_LIMITS, TUTORS, TUTORS_EN } from '../../shared/rules.mjs';
+import { DEFAULT_TUTOR, isBuiltInTutor, isOwnTutorId, textLength, textWidth, TUTOR_COLORS, TUTOR_LIMITS, TUTORS, TUTORS_EN } from '../../shared/rules.ts';
 import { preferredLanguage, preferredTutor, savePreferences, writeFileAtomic } from './store.mjs';
 
 const text = (max: number) => z.string().trim().refine((s) => textLength(s) >= 1 && textLength(s) <= max);

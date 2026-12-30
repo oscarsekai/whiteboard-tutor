@@ -2,23 +2,29 @@
 // 課程資料夾是唯一正本：每一步先存檔再通知，server 隨時被關掉都接得回來。
 import path from 'node:path';
 import { createIllustrator, readApiKey } from './illustrate.mjs';
-import { answersHidden, checkBlueprint, hiddenDetail, isPlanTitle, learnerBlueprint, sourceLines, withoutExtraTitles, withoutPreface, writeBlueprint } from './blueprint.mjs';
 import { answerTo, learnerMessage, saveTutor } from './events.mjs';
+import { FlowProblem } from './problem.ts';
 import type { Times } from './settings.ts';
 import { createTurnWriter } from './writer.ts';
 import { answeredUpTo, isQuestion } from '../library/catch-up.ts';
 import type { HomeRecord, Library, LessonFiles } from '../library/index.ts';
-import { appendEventLocked, FILES, latestTurn, LessonError, openTurn, readEvents, withLock } from '../library/store.mjs';
+import { learnerBlueprint, writeBlueprint } from '../library/blueprint.ts';
+import { appendEventLocked, FILES, LessonError, readEvents, withLock } from '../library/store.mjs';
 import { adoptMaterials, loadMaterials, type Uploads } from '../library/uploads.ts';
 import { chosenOptions, exportReview, writtenAnswers } from '../review/review.mjs';
 import { stopServer } from '../terminal/server.mjs';
 import type { AssetEntry, Language, LearnerEvent, LessonStatus, LessonTeacher, LessonView, Material, NewMaterial, SourceTrouble, Step, TeacherChoice, Update } from '../../shared/lesson.ts';
+import { answersHidden, checkBlueprint, hiddenDetail, isPlanTitle, sourceLines, withoutExtraTitles, withoutPreface } from '../../shared/board/blueprint.ts';
+import { latestTurn, openTurn } from '../../shared/board/history.ts';
 import { daysBetween } from '../../shared/days.ts';
 import { MATERIAL_PROBLEMS, overLimit } from '../../shared/materials.ts';
-import { DEFAULT_TUTOR, DONT_KNOW, nonEmpty } from '../../shared/rules.mjs';
+import { DEFAULT_TUTOR, DONT_KNOW, nonEmpty } from '../../shared/rules.ts';
 import { inTerminal, usingMaterials } from '../../shared/status.ts';
 import { lessonTitle } from '../../shared/title.ts';
-import { pageKey, TeacherFailure, urlsIn, type Job, type LessonEvent, type LessonForTeacher, type MaterialForTeacher, type TeacherEvent, type Teachers, type Trouble } from '../teacher/index.ts';
+import { pageKey, urlsIn } from '../../shared/urls.ts';
+import { TeacherFailure, type Job, type LessonEvent, type LessonForTeacher, type MaterialForTeacher, type TeacherEvent, type Teachers, type Trouble } from '../teacher/index.ts';
+
+export { FlowProblem } from './problem.ts';
 
 const MAX_WRITING = 2;
 const PLAN_FIXES = 2;
@@ -38,19 +44,6 @@ function withoutAnswer(error: HomeRecord['error'], { head, events, home }: Lesso
   if (error.code === 'bad_plan') return { ...error, detail: withoutExtraTitles(error.detail) };
   if (SAFE_DETAILS.includes(error.code)) return error;
   return { ...error, detail: hiddenDetail(head.mode, head.language) };
-}
-
-/** 做不到的原因；code 給網頁對固定文字，items 是相關的教材。 */
-export class FlowProblem extends Error {
-  status: 400 | 404 | 409;
-  code: string;
-  items?: { name: string; reason: string; id?: string }[];
-  constructor(status: 400 | 404 | 409, code: string, message: string, items?: FlowProblem['items']) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.items = items;
-  }
 }
 
 /** timedOut：太久沒有輸出，或寫太久。 */

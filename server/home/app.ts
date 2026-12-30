@@ -13,13 +13,13 @@ import { LessonError, preferredLanguage, savePreferences, UnsupportedLesson } fr
 import { TutorProblem } from '../library/tutors.ts';
 import { MaterialProblem } from '../library/uploads.ts';
 import { enterCsp, frameCsp, newNonce, pageCsp } from '../page/limits.ts';
-import { framePage } from '../page/page.mjs';
+import { framePage } from '../page/page.ts';
 import { BrokenFile } from '../files/index.ts';
-import { FRAME_PATH } from '../../shared/board/interactive.mjs';
+import { FRAME_PATH } from '../../shared/board/interactive.ts';
 import { PAGE_TOKEN_HEADER, PAGE_TOKEN_KEY } from '../../shared/page-token.ts';
 import type { ApiProblem, Language, Update } from '../../shared/lesson.ts';
 import { MATERIAL_PROBLEMS } from '../../shared/materials.ts';
-import { MATERIAL_MAX_BYTES } from '../../shared/rules.mjs';
+import { MATERIAL_MAX_BYTES } from '../../shared/rules.ts';
 import { shortTitle } from '../../shared/title.ts';
 import { SourceProblem, type Teachers } from '../teacher/index.ts';
 import { inputs } from './input.ts';

@@ -1,4 +1,4 @@
-import { withoutPlaceholders } from '@shared/board/interactive.mjs';
+import { withoutPlaceholders } from '@shared/board/interactive.ts';
 import type { BoardCommand, Language, WebCheck } from '@shared/lesson.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';

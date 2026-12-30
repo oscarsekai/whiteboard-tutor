@@ -1,8 +1,9 @@
 // 事件：學習者訊息、下課、等事件。
 import path from 'node:path';
-import { FILES, LessonError, withLockSync, withTerminalLock, readEvents, readCommands, readLessonHead, writeFileAtomic, appendEventLocked, hasEnded, latestTurn, assertBuiltInTutor, savePreferences } from '../library/store.mjs';
-import { asksToWrite, quickTexts, ASK_KINDS, lessonLanguage, nonEmpty } from '../../shared/rules.mjs';
-import { isLiveInteractive, stateProblem, valuesProblem } from '../../shared/board/interactive.mjs';
+import { FILES, LessonError, withLockSync, withTerminalLock, readEvents, readCommands, readLessonHead, writeFileAtomic, appendEventLocked, assertBuiltInTutor, savePreferences } from '../library/store.mjs';
+import { asksToWrite, quickTexts, ASK_KINDS, lessonLanguage, nonEmpty } from '../../shared/rules.ts';
+import { hasEnded, latestTurn } from '../../shared/board/history.ts';
+import { isLiveInteractive, stateProblem, valuesProblem } from '../../shared/board/interactive.ts';
 
 const TYPES = ['chat', 'quick', 'choice', 'item', 'interactive', 'terminal'];
 

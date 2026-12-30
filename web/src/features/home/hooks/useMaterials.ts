@@ -1,6 +1,6 @@
 import type { Material } from '@shared/lesson.ts';
 import { findOverLimit } from '@shared/materials.ts';
-import { materialFileCode } from '@shared/rules.mjs';
+import { materialFileCode } from '@shared/rules.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { ApiError, errorCode, readFileData } from '@/api/client.ts';

@@ -3,17 +3,18 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { builtInTutor, FILES, LessonError, readLessonHead, withTerminalLock, pidAlive, latestTurn, hasEnded, nowIso } from '../library/store.mjs';
-import { learnerBlueprint } from '../classroom/blueprint.mjs';
+import { builtInTutor, FILES, LessonError, readLessonHead, withTerminalLock, pidAlive, nowIso } from '../library/store.mjs';
+import { learnerBlueprint } from '../library/blueprint.ts';
+import { hasEnded, latestTurn } from '../../shared/board/history.ts';
 import { postEvent, postTutor } from '../classroom/events.mjs';
 import { fontAt } from '../page/fonts.ts';
 import { frameCsp, newNonce, pageCsp } from '../page/limits.ts';
-import { buildPage, framePage } from '../page/page.mjs';
+import { buildPage, framePage } from '../page/page.ts';
 import { terminalReview } from '../review/review.mjs';
 import { createIllustrator } from '../classroom/illustrate.mjs';
 import { addMaterialFile, addMaterialUrl } from './materials.mjs';
-import { FRAME_PATH } from '../../shared/board/interactive.mjs';
-import { MATERIAL_MAX_BYTES, MATERIAL_TOO_BIG } from '../../shared/rules.mjs';
+import { FRAME_PATH } from '../../shared/board/interactive.ts';
+import { MATERIAL_MAX_BYTES, MATERIAL_TOO_BIG } from '../../shared/rules.ts';
 
 const DEFAULT_PORT = 4317;
 const POLL_MS = 80;
@@ -71,8 +72,7 @@ function listenOn(server, port, host) {
       server.off('error', onError);
       resolve(server.address().port);
     };
-    server.once('error', onError);
-    server.once('listening', onOk);
+    server.once('error', onError).once('listening', onOk);
     server.listen({ port, host, ipv6Only: true });
   });
 }

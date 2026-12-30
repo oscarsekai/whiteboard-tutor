@@ -6,14 +6,13 @@ import { cleanRuns } from './processes.ts';
 import { openModels } from './models.ts';
 import { buildPrompt, PromptTooLong, voicePrompt, type Voice, type Job, type LessonForTeacher, type PromptOptions } from './prompt.ts';
 import { acceptsImages, canOpenUrls, canSearch, failureText, maxCharsOf, openSources, SourceProblem, type CheckRecord, type SourceInput } from './sources.ts';
-import { TUTOR_LIMITS } from '../../shared/rules.mjs';
+import { TUTOR_LIMITS } from '../../shared/rules.ts';
 import { API_EFFORTS, checkProblem, ownModel } from '../../shared/teacher-options.ts';
 import type { LessonTeacher, ModelOption, SourceTrouble, SourceView, TeacherChoice, TeacherList } from '../../shared/lesson.ts';
-import { TeacherFailure, type StoredSource, type TeacherEvent } from './types.ts';
+import { TeacherFailure, type StoredSource, type TeacherEvent, type TeacherOptions } from './types.ts';
 
 export { SourceProblem, sourceInput, type CheckRecord, type SourceInput } from './sources.ts';
 export { TeacherFailure, type TeacherEvent, type FailureCode } from './types.ts';
-export { pageKey, urlsIn } from './urls.ts';
 export { type Job, type LessonForTeacher, type LessonEvent, type MaterialForTeacher } from './prompt.ts';
 
 /** 原因已經說清楚的，不再附程式最後的訊息。 */
@@ -27,7 +26,7 @@ const effortsOf = (s: StoredSource): string[] => agentById(s.id)?.efforts ?? (s.
 export interface Trouble { code: SourceTrouble; reason: string }
 export interface Abilities { canSearch: boolean; canOpenUrls: boolean; images: boolean | null; maxChars: number }
 
-export function openTeachers(root: string, options: { hasImageKey: () => boolean; /** 測試一項最長多久。 */ checkMs: number; /** 問模型清單最多等多久。 */ modelsMs: number; /** 試講的一句最多講多久，不含檢查。 */ voiceMs: number }) {
+export function openTeachers(root: string, options: TeacherOptions) {
   const sources = openSources(root);
   const run = runnerFor(root);
   let lock: Promise<LockStatus> | undefined;
@@ -40,7 +39,9 @@ export function openTeachers(root: string, options: { hasImageKey: () => boolean
     let job = checking.get(key);
     if (!job) {
       const stop = new AbortController();
-      job = { sourceId: s.id, stop, waiting: 0, done: checkSource(root, sources, s, stop.signal, options.checkMs).finally(() => checking.delete(key)) };
+      const { checkMs: stepMs, checkCommand } = options;
+      const done = checkSource(root, sources, s, { signal: stop.signal, stepMs, checkCommand }).finally(() => checking.delete(key));
+      job = { sourceId: s.id, stop, waiting: 0, done };
       checking.set(key, job);
     }
     job.waiting += 1;

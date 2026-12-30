@@ -4,12 +4,13 @@ import path from 'node:path';
 import type { BoardCommand, Language, LessonList, LessonStatus, LessonSummary, LessonTeacher, Material } from '../../shared/lesson.ts';
 import type { LessonEvent } from '../teacher/index.ts';
 import { answeredUpTo, caughtUp, owesTurn } from './catch-up.ts';
+import { hasEnded, latestTurn } from '../../shared/board/history.ts';
 import { titleMatches } from '../../shared/search.ts';
 import { BrokenFile, readSaved } from '../files/index.ts';
-import { lessonLanguage } from '../../shared/rules.mjs';
+import { lessonLanguage } from '../../shared/rules.ts';
 import { inTerminal } from '../../shared/status.ts';
 import { newHome, readHome, writeHome, type HomeRecord } from './home-record.ts';
-import { createLesson, FILES, hasEnded, latestTurn, LessonError, readBlueprint, readCommands, readEvents, readLessonHead, withLock, writeFileAtomic } from './store.mjs';
+import { createLesson, FILES, LessonError, readBlueprint, readCommands, readEvents, readLessonHead, withLock, writeFileAtomic } from './store.mjs';
 import { openTutors } from './tutors.ts';
 import { terminalServer, type TerminalServer } from './terminal.ts';
 

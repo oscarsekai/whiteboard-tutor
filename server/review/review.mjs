@@ -1,15 +1,16 @@
 // `export`：單檔複習包。
 import fs from 'node:fs';
 import path from 'node:path';
-import { FILES, isReopened, LessonError, readLessonHead, readCommands, readEvents, writeFileAtomic } from '../library/store.mjs';
+import { FILES, LessonError, readLessonHead, readCommands, readEvents, writeFileAtomic } from '../library/store.mjs';
 import { readWebCheck } from '../library/home-record.ts';
-import { learnerBlueprint } from '../classroom/blueprint.mjs';
+import { learnerBlueprint } from '../library/blueprint.ts';
+import { isReopened } from '../../shared/board/history.ts';
 import { readAssets } from '../classroom/illustrate.mjs';
 import { withoutLocalPaths } from './local-paths.ts';
 import { newNonce } from '../page/limits.ts';
-import { buildPage } from '../page/page.mjs';
-import { isWrittenAnswer, lessonLanguage } from '../../shared/rules.mjs';
-import { withoutPlaceholders } from '../../shared/board/interactive.mjs';
+import { buildPage } from '../page/page.ts';
+import { isWrittenAnswer, lessonLanguage } from '../../shared/rules.ts';
+import { withoutPlaceholders } from '../../shared/board/interactive.ts';
 
 /** 每回合被選的選項：forTurn 是該回合的最後一筆 choice 事件的 optionIndex。 */
 export function chosenOptions(events) {

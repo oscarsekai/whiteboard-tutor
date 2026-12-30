@@ -12,13 +12,10 @@
   "player/player.css": 36,
   "player/texts.js": 8,
   "player/view.js": 7,
-  "server/classroom/blueprint.mjs": 6,
   "server/classroom/events.mjs": 3,
   "server/classroom/flow.ts": 44,
   "server/classroom/illustrate.mjs": 3,
-  "server/classroom/interactive.mjs": 1,
   "server/classroom/settings.ts": 2,
-  "server/classroom/turn.mjs": 14,
   "server/classroom/writer.ts": 7,
   "server/files/index.ts": 1,
   "server/home/app.ts": 24,
@@ -30,21 +27,20 @@
   "server/library/extract-worker.ts": 1,
   "server/library/home-record.ts": 3,
   "server/library/index.ts": 18,
-  "server/library/store.mjs": 7,
+  "server/library/store.mjs": 6,
   "server/library/terminal.ts": 1,
   "server/library/tutors.ts": 4,
   "server/library/uploads.ts": 4,
   "server/page/fonts.ts": 1,
   "server/page/limits.ts": 4,
-  "server/page/page.mjs": 4,
   "server/page/source.ts": 1,
   "server/review/local-paths.ts": 2,
   "server/teacher/adapters/models.ts": 7,
   "server/teacher/agents/index.ts": 14,
   "server/teacher/agents/models.ts": 2,
-  "server/teacher/check.ts": 7,
+  "server/teacher/check.ts": 6,
   "server/teacher/failure.ts": 4,
-  "server/teacher/index.ts": 11,
+  "server/teacher/index.ts": 9,
   "server/teacher/local.ts": 4,
   "server/teacher/lock/index.ts": 5,
   "server/teacher/lock/macos.ts": 4,
@@ -54,17 +50,13 @@
   "server/teacher/processes.ts": 1,
   "server/teacher/prompt.ts": 8,
   "server/teacher/sources.ts": 17,
-  "server/teacher/urls.ts": 1,
   "server/terminal/materials.mjs": 1,
-  "server/terminal/server.mjs": 4,
-  "shared/board/plot/graph.mjs": 14,
+  "server/terminal/server.mjs": 3,
   "shared/days.ts": 1,
   "shared/goals.ts": 1,
   "shared/lesson.ts": 7,
-  "shared/rules.mjs": 4,
   "shared/status.ts": 1,
   "shared/teacher-options.ts": 5,
-  "shared/tutor-face.mjs": 6,
   "test/acceptance-fixes.test.mjs": 6,
   "test/board-dock.test.mjs": 3,
   "test/board-page.test.mjs": 15,
@@ -246,9 +238,6 @@
   "bin/whiteboard.mjs": {
    "拿寫入鎖 withLockSync": 4
   },
-  "server/classroom/blueprint.mjs": {
-   "用了檔名表 FILES": 3
-  },
   "server/classroom/events.mjs": {
    "用了檔名表 FILES": 3,
    "拿寫入鎖 withLockSync": 5,
@@ -261,7 +250,7 @@
   "server/classroom/illustrate.mjs": {
    "用了檔名表 FILES": 6
   },
-  "server/classroom/turn.mjs": {
+  "server/classroom/turn.ts": {
    "用了檔名表 FILES": 3,
    "拿寫入鎖 withLockSync": 3
   },
@@ -287,10 +276,9 @@
   "player/interactive.js": 335,
   "player/player.css": 420,
   "player/view.js": 649,
-  "server/classroom/flow.ts": 1027,
-  "server/classroom/turn.mjs": 346,
+  "server/classroom/flow.ts": 1020,
   "server/home/app.ts": 335,
-  "server/library/store.mjs": 331,
+  "server/library/store.mjs": 317,
   "server/terminal/server.mjs": 348,
   "test/board-side.test.mjs": 578,
   "test/home-contract.test.mjs": 417,
@@ -327,12 +315,7 @@
   "server/page/source.ts": {
    "../library/store.mjs：server/page 不能引用 server/library": 1
   },
-  "server/review/local-paths.ts": {
-   "../classroom/blueprint.mjs：server/review 不能引用 server/classroom": 1,
-   "../teacher/urls.ts：server/review 不能引用 server/teacher": 1
-  },
   "server/review/review.mjs": {
-   "../classroom/blueprint.mjs：server/review 不能引用 server/classroom": 1,
    "../classroom/illustrate.mjs：server/review 不能引用 server/classroom": 1
   },
   "server/teacher/adapters/models.ts": {
@@ -340,13 +323,6 @@
    "@ai-sdk/google：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
    "@ai-sdk/openai：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
    "@ai-sdk/openai-compatible：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1
-  },
-  "server/teacher/check.ts": {
-   "../classroom/turn.mjs：server/teacher 不能引用 server/classroom": 1
-  },
-  "server/teacher/prompt.ts": {
-   "../classroom/blueprint.mjs：server/teacher 不能引用 server/classroom": 1,
-   "../classroom/turn.mjs：server/teacher 不能引用 server/classroom": 1
   },
   "web/src/features/classroom/components/whiteboard/mount.ts": {
    "katex：web 只能用 React 與 TanStack 的查詢、路由": 1,
@@ -357,7 +333,7 @@
    "@fontsource/iansui/400.css：web 只能用 React 與 TanStack 的查詢、路由": 1
   },
   "web/vite.config.ts": {
-   "../server/page/page.mjs：web 不能引用 server/page": 1
+   "../server/page/page.ts：web 不能引用 server/page": 1
   }
  }
 }

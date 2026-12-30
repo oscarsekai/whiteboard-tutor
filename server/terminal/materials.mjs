@@ -2,9 +2,10 @@
 // 各寫一筆 type: "material" 的學習者訊息，叫醒 wait。server 不去抓網址，由老師自己讀。
 import fs from 'node:fs';
 import path from 'node:path';
-import { FILES, LessonError, withTerminalLock, readCommands, readEvents, appendEventLocked, hasEnded } from '../library/store.mjs';
+import { FILES, LessonError, withTerminalLock, readCommands, readEvents, appendEventLocked } from '../library/store.mjs';
+import { hasEnded } from '../../shared/board/history.ts';
 import { answerTo } from '../classroom/events.mjs';
-import { MATERIAL_TYPES, fileExt, baseName, materialFileProblem, materialUrlProblem, nonEmpty } from '../../shared/rules.mjs';
+import { MATERIAL_TYPES, fileExt, baseName, materialFileProblem, materialUrlProblem, nonEmpty } from '../../shared/rules.ts';
 
 const NAME_MAX = 80;
 

@@ -1,6 +1,6 @@
 import { LESSON_MODES } from '@shared/goals.ts';
 import type { TutorView } from '@shared/lesson.ts';
-import { MATERIAL_TYPES } from '@shared/rules.mjs';
+import { MATERIAL_TYPES } from '@shared/rules.ts';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';

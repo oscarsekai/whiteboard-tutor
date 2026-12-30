@@ -1,7 +1,7 @@
 // 側欄與按鈕：側欄、白板目錄、查證、縮放按鈕、自動／手動、速度、教案、換老師、舉手、暫停、結束。
 // 播放的速度與自動／手動、側欄開關，只有這裡能改。
-import { DEFAULT_TUTOR, QUICK_REPLIES, TUTORS, tutorIn } from '../shared/rules.mjs';
-import { tutorFaceSvg } from '../shared/tutor-face.mjs';
+import { DEFAULT_TUTOR, QUICK_REPLIES, TUTORS, tutorIn } from '../shared/rules.ts';
+import { tutorFaceSvg } from '../shared/tutor-face.ts';
 import { closeOnOutside, h } from './dom.js';
 
 // 側欄開或關記在瀏覽器裡

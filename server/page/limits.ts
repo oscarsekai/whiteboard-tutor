@@ -1,7 +1,7 @@
 // 瀏覽器的內容限制（CSP）：老師寫的內容就算漏過清理，也不能執行、不能連外。
 // 樣式放行行內寫法：播放器、KaTeX 與手繪圖都靠 style 屬性排版，而樣式不能執行程式，能連的地方也被其他幾條擋住。
 import crypto from 'node:crypto';
-import { FRAME_PATH } from '../../shared/board/interactive.mjs';
+import { FRAME_PATH } from '../../shared/board/interactive.ts';
 
 /** 一次性的隨機值：帶著它的程式才能執行，老師寫內容時猜不到。每組一頁換一個。 */
 export const newNonce = (): string => crypto.randomBytes(16).toString('hex');

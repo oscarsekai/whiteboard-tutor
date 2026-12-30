@@ -18,7 +18,8 @@ function trimmed(url: string): string {
 }
 
 /** 內容裡的每個網址，不重複；不是文字時先轉成 JSON。 */
-export const urlsIn = (v: unknown): string[] => [...new Set(((typeof v === 'string' ? v : JSON.stringify(v)) ?? '').match(URL_TEXT)?.map(trimmed) ?? [])];
+export const urlsIn = (v: unknown): string[] =>
+  [...new Set(((typeof v === 'string' ? v : JSON.stringify(v)) ?? '').match(URL_TEXT)?.map(trimmed) ?? [])];
 
 /** 把一段文字切成網址與其他部分，接起來就是原文。逗號、括號後面緊接著本機路徑時，網址到那裡為止。 */
 export function splitByUrl(text: string): { url: boolean; text: string }[] {

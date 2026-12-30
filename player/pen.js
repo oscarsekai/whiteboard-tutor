@@ -1,5 +1,5 @@
 // 畫筆：清理 SVG、算筆畫、手繪線條、白板筆的圖示。給資料就回結果，不記任何狀態。
-import { SVG_FORBIDDEN } from '../shared/rules.mjs';
+import { SVG_FORBIDDEN } from '../shared/rules.ts';
 import { h } from './dom.js';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';

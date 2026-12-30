@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { openClassroom } from '../classroom/flow.ts';
 import { readApiKey } from '../classroom/illustrate.mjs';
 import { readTimes } from '../classroom/settings.ts';
+import { checkNextCommand } from '../classroom/turn.ts';
 import { openLibrary } from '../library/index.ts';
 import { rootDir } from '../library/store.mjs';
 import { openUploads } from '../library/uploads.ts';
@@ -70,7 +71,9 @@ export async function startHome({ port }: { port?: number }): Promise<void> {
   const times = readTimes();
   const library = openLibrary(root);
   const uploads = openUploads(root, times.material);
-  const teachers = openTeachers(root, { hasImageKey: () => Boolean(readApiKey()), checkMs: times.check, modelsMs: times.models, voiceMs: times.voice });
+  const teachers = openTeachers(root, {
+    hasImageKey: () => Boolean(readApiKey()), checkCommand: checkNextCommand, checkMs: times.check, modelsMs: times.models, voiceMs: times.voice,
+  });
   teachers.cleanUp();
   uploads.sweep();
   const classroom = openClassroom({ library, uploads, teachers, times });

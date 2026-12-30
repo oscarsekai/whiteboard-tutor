@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { DONT_KNOW, materialFileProblem, materialUrlProblem, QUICK_REPLIES, TUTORS, TUTORS_EN, tutorIn, WRITE_DEFAULT } from '../shared/rules.mjs';
+import { DONT_KNOW, materialFileProblem, materialUrlProblem, QUICK_REPLIES, TUTORS, TUTORS_EN, tutorIn, WRITE_DEFAULT } from '../shared/rules.ts';
 import { frameWords, lessonWords } from '../player/texts.js';
 import { skillDir, tempDir } from './helpers.mjs';
 
