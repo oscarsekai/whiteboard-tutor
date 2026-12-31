@@ -1,9 +1,10 @@
 // 各家 agent 現在能用哪些模型：在檔案鎖裡問它自己的程式，不送提示詞。
 import type { ModelOption } from '../../shared/lesson.ts';
-import { agentById, type AskModels } from './agents/index.ts';
 import { lockedCommand } from './local.ts';
 import { spawnLocked } from './lock/index.ts';
 import { createRun, killGroup, killTree } from './processes.ts';
+import { agentById } from './sources/index.ts';
+import type { AskModels } from './sources/source.ts';
 import type { StoredSource } from './types.ts';
 
 /** 問到的沿用多久。 */

@@ -84,7 +84,9 @@ export function eventLine(e: LessonEvent, language: Language): string | null {
   const fields = Object.fromEntries(keep.filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
   if (e.type === 'material' && typeof e.material === 'object' && e.material !== null) {
     const m = e.material;
-    return `學習者匯入教材：${'url' in m && m.url ? m.url : 'name' in m ? m.name : ''}${e.text ? `，並${isWrittenAnswer(e) ? `寫了第 ${e.forTurn} 回合請他寫的` : '說'}：${e.text}` : ''}`;
+    const name = 'url' in m && m.url ? m.url : 'name' in m ? m.name : '';
+    const what = isWrittenAnswer(e) ? `寫了第 ${e.forTurn} 回合請他寫的` : '說';
+    return `學習者匯入教材：${name}${e.text ? `，並${what}：${e.text}` : ''}`;
   }
   return `學習者：${JSON.stringify(fields)}`;
 }
@@ -117,7 +119,8 @@ export function transcript(commands: BoardCommand[], events: LessonEvent[], room
     const mine = commands.filter((c) => c.turn === i);
     const said = events.filter((e) => e.turn === i).map((e) => eventLine(e, language)).filter((l) => l !== null).join('\n');
     const make = (body: string) => (body || said ? `【第 ${i} 回合】\n${[body, said].filter(Boolean).join('\n')}` : '');
-    return { full: make(mine.map(strip).join('\n')), brief: make(briefTurn(mine, events.some((e) => e.forTurn === i - 1 && (isWrittenAnswer(e) || e.about === 'quiz')))) };
+    const afterAnswer = events.some((e) => e.forTurn === i - 1 && (isWrittenAnswer(e) || e.about === 'quiz'));
+    return { full: make(mine.map(strip).join('\n')), brief: make(briefTurn(mine, afterAnswer)) };
   }).filter((t) => t.full);
   const limit = Math.min(TRANSCRIPT_MAX, room);
   const parts = turns.map((t) => t.full);
@@ -164,7 +167,10 @@ ${plain(how)}
 〈講話方式結束〉`;
 
 export interface Voice { name: string; how: string; language: Language }
-const VOICE_LENGTH: Record<Language, string> = { 'zh-Hant': '繁體中文，2 到 3 句，合計最多 80 字', en: '一律用英文講（名字照學習者寫的，講話方式就算用中文寫，也翻成英文的語氣來講），2 到 3 句，合計最多 55 個英文單字' };
+const VOICE_LENGTH: Record<Language, string> = {
+  'zh-Hant': '繁體中文，2 到 3 句，合計最多 80 字',
+  en: '一律用英文講（名字照學習者寫的，講話方式就算用中文寫，也翻成英文的語氣來講），2 到 3 句，合計最多 55 個英文單字',
+};
 /** 試講：不管哪一位老師都講同一件事，才比得出口吻。 */
 export const voicePrompt = ({ language, ...own }: Voice): string => `【工作：試講】你是白板課的老師。學習者正在做一位自己的老師，想先聽一句。
 只輸出老師要說的話：${VOICE_LENGTH[language]}；不加引號、標題或說明，不上網查。口吻只改變怎麼講，下面的事實不能變。
@@ -196,7 +202,8 @@ const ENGLISH_RULES = `====== 這堂課用英文上 ======
 - 規則裡的中文範例只示範格式，不要照抄，也不要逐字翻譯；用自然、簡短、口語的英文。
 - 「術語中英對照」不適用，術語直接寫英文。中文的標點與引號也不要用。
 - 學習者用中文發問時仍然用英文回答，除非他要求用中文解釋。
-- 字數換成英文：一段 say 或 walk 的 words 最多 ${WORD_LIMITS.en.words} 個字母（大約 60 個單字），task 最多 ${WORD_LIMITS.en.task} 個字母；一般回合的板書加題目大約 60 到 100 個單字，不能拆的長內容最多大約 160 個單字。
+- 字數換成英文：一段 say 或 walk 的 words 最多 ${WORD_LIMITS.en.words} 個字母（大約 60 個單字），task 最多 ${WORD_LIMITS.en.task} 個字母；\
+一般回合的板書加題目大約 60 到 100 個單字，不能拆的長內容最多大約 160 個單字。
 - 教案的八個標題換成下面這組英文，一字不差、順序不變；規則裡提到中文標題的地方，都是指對應的英文標題：
 ${planTitles('zh-Hant').map((zh, i) => `  ${i + 1}. \`## ${planTitles('en')[i]}\`（${zh}）`).join('\n')}
 - 教案第一行是 \`## ${GOAL.en}\`。沒有查證過時，「${SOURCES.en}」寫一行「${notSearched('en')}」，不寫中文那句。
@@ -220,10 +227,13 @@ function task(job: Job, language: Language): string {
   switch (job.step) {
     case 'plan':
       return job.previous
-        ? `【工作：寫教案】上一次寫的教案不合格，照下面的問題改好，重新輸出整份教案。${ONLY_PLAN}${inLanguage}\n問題：\n- ${job.previous.problems.join('\n- ')}\n\n上一次的教案：\n${job.previous.text}`
+        ? `【工作：寫教案】上一次寫的教案不合格，照下面的問題改好，重新輸出整份教案。${ONLY_PLAN}${inLanguage}\n`
+          + `問題：\n- ${job.previous.problems.join('\n- ')}\n\n上一次的教案：\n${job.previous.text}`
         : `【工作：寫教案】查好資料、讀完教材後，輸出整份教案。${ONLY_PLAN}${inLanguage}`;
     case 'revise_plan':
-      return `【工作：補教案】學習者上課中匯入了新的網址：\n- ${job.urls.join('\n- ')}\n打開來讀，把重點補進教案，用到的網址加進「${SOURCES[language]}」，重新輸出整份教案。${ONLY_PLAN}${inLanguage}打不開的網址在「${OUTLINE[language]}」寫一行「${language === 'en' ? 'Could not open' : '打不開'}：<網址>」。`;
+      return `【工作：補教案】學習者上課中匯入了新的網址：\n- ${job.urls.join('\n- ')}\n`
+        + `打開來讀，把重點補進教案，用到的網址加進「${SOURCES[language]}」，重新輸出整份教案。${ONLY_PLAN}${inLanguage}`
+        + `打不開的網址在「${OUTLINE[language]}」寫一行「${language === 'en' ? 'Could not open' : '打不開'}：<網址>」。`;
     case 'fix':
       return `【工作：重寫一條】這一條白板指令不合格，只輸出改好的這一條，一行 JSON，不要加別的。${inLanguage}\n問題：\n- ${job.problems.join('\n- ')}\n\n原本的：\n${job.line}`;
     default: {
@@ -256,6 +266,7 @@ export function buildPrompt(lesson: LessonForTeacher, job: Job, o: PromptOptions
   ].filter(Boolean).join('\n\n');
   const base = charCount(make(''));
   if (base > o.maxChars) throw new PromptTooLong(base - o.maxChars);
-  const log = history || job.step === 'fix' ? transcript(past, lesson.events.filter((e) => !seqs.has(e.seq)), Math.max(0, o.maxChars - base - 200), lesson.language) : '';
+  const said = lesson.events.filter((e) => !seqs.has(e.seq));
+  const log = history || job.step === 'fix' ? transcript(past, said, Math.max(0, o.maxChars - base - 200), lesson.language) : '';
   return { prompt: make(log), images: lesson.materials.flatMap((m) => m.images ?? []) };
 }

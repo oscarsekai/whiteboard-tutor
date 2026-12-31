@@ -14,6 +14,10 @@
     - `readable.ts`：AI 能不能帶這些教材的判斷表；`slow-check.ts`：要等幾分鐘的看圖測試。
     - 其他是終端機的事件與回合、生圖。
   - `server/teacher/`：老師，在檔案鎖裡執行 AI。
+    - `sources/`：九種 AI 來源，一種一個資料夾，`index.ts` 是對照表；agent 與指令要寫哪些東西看 `source.ts`，模型 API 看 `common/api-adapter.ts`。只宣告，不能自己啟動程式或碰檔案鎖；SDK 只能在檔名含 `adapter` 的檔用。
+    - `traits.ts` 查一個來源能做什麼；`programs.ts` 找程式、`folders.ts` 檢查位置、`local.ts` 在鎖裡執行、`api-adapter.ts` 呼叫模型 API、`lock/` 是檔案鎖。
+    - `saved-sources.ts` 是設定檔，`draft.ts` 檢查學習者填的，`fingerprint.ts` 是設定摘要：算法與欄位順序不能改，改了每個人測過的 AI 都要重測。
+    - `check.ts` 測一個來源，`prompt.ts` 組送給 AI 的文字。
   - `server/page/`：用 Vite 把首頁、終端機白板頁、複習包一次打包好（`bundle.ts`），決定成品放哪裡、留幾版（`build.ts`），組成網頁（`page.ts`）；字型、內容安全限制也在這裡。播放器本身在 `player/`。
   - `server/review/`：單檔複習包。
   - `server/http/`：首頁與終端機共用的來源檢查、推送的傳送方式、送檔案。
@@ -49,6 +53,22 @@
 
 其他檔不用改；`test/player/figures/add-a-figure.test.mjs` 照這樣加了一種，可以當範例。圖上要顯示自己的字時，中英文寫在 `player/texts.ts`。
 
+## 加一種 AI 來源
+
+相容 OpenAI 的 API：
+
+1. `shared/providers.ts` 補一行名稱與思考強度。
+2. `server/teacher/sources/<代號>/index.ts` 寫官方網址，連線用 `common/compatible-adapter.ts`，照 `openrouter/` 寫。
+3. 對照表 `sources/index.ts` 補一項。
+
+電腦上的 agent：
+
+1. `server/teacher/sources/<代號>/index.ts` 寫怎麼啟動、輸出怎麼讀、登入要開放哪些檔。讀檔、寫檔、跑指令、帳號上的外掛都要在啟動參數關掉。
+2. 對照表 `sources/index.ts` 補一項；順序決定沒選過時用哪一家。
+3. 要圖示、安裝說明的話在 `web/src/features/teachers/` 補；不補就顯示名稱的第一個字。
+
+`test/teacher/add-a-source.test.mjs` 照這樣各加了一種，可以當範例。
+
 ## 容易踩到的地方
 
 - 首頁的 cookie 只能看課程；改資料和 `/api/teachers*` 還要帶網頁權杖（標頭 `x-whiteboard-page`，每次啟動換新）。寫腳本直接打 API 時要兩個都帶。
@@ -56,7 +76,7 @@
 - 會停掉或重新叫老師的動作要包在 `queue.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；上課中一律走 `slow-check.ts` 的 `during`：排隊內先查、排隊外等、回到排隊內再查一次才寫入。唯一的例外是附教材等到一半換了另一位 AI，用 `againInOrder` 在排隊內再測一次。
 - 改課程的教案、指令、事件、課程資料只有兩種方式：網頁用課程庫的 `write`，終端機用 `server/library/writes.ts` 的 `terminalWrite`（子命令用 `terminalWriteSync`）。要先查什麼、怎麼拿寫入鎖都包在裡面，拿到的 `LessonWriter` 才能改檔案。`writeAnyway` 不查終端機，只給它的說明列的那幾件事用。網頁上課的狀態（`library.update`）與插圖不拿鎖，各只有一個程序會寫。
 - 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`，格式在 `shared/schemas/`；檢查過仍用原本那份資料，不認得的欄位要留著。
-- agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/agents/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。
+- agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/sources/codex/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view/index.ts` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
 

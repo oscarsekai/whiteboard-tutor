@@ -28,8 +28,13 @@ const subnets = (kind: Family, list: [string, number][]): net.BlockList => {
  * 兩種位址分開放：放在一起時，IPv4 也會比中「包在 IPv6 裡」那一條，全部的網站都連不到。
  */
 const NEARBY = {
-  ipv4: subnets('ipv4', [['0.0.0.0', 8], ['127.0.0.0', 8], ['169.254.0.0', 16], ['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['100.64.0.0', 10]]),
-  ipv6: subnets('ipv6', [['::', 96], ['::ffff:0:0', 96], ['64:ff9b::', 96], ['fe80::', 10], ['fc00::', 7], ['fec0::', 10], ['::ffff:0:0:0', 96], ['64:ff9b:1::', 48], ['2002::', 16]]),
+  ipv4: subnets('ipv4', [
+    ['0.0.0.0', 8], ['127.0.0.0', 8], ['169.254.0.0', 16], ['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['100.64.0.0', 10],
+  ]),
+  ipv6: subnets('ipv6', [
+    ['::', 96], ['::ffff:0:0', 96], ['64:ff9b::', 96], ['fe80::', 10], ['fc00::', 7], ['fec0::', 10], ['::ffff:0:0:0', 96],
+    ['64:ff9b:1::', 48], ['2002::', 16],
+  ]),
 };
 const withoutZone = (address: string): string => address.replace(/%.*$/, '');
 
@@ -38,7 +43,8 @@ export function isNearby(address: string): boolean {
   const a = withoutZone(address);
   if (NEARBY[family(a)].check(a, family(a))) return true;
   const cards = new net.BlockList();
-  for (const i of Object.values(os.networkInterfaces()).flatMap((list) => list ?? [])) cards.addAddress(withoutZone(i.address), family(i.address));
+  const found = Object.values(os.networkInterfaces()).flatMap((list) => list ?? []);
+  for (const i of found) cards.addAddress(withoutZone(i.address), family(i.address));
   return cards.check(a, family(a));
 }
 

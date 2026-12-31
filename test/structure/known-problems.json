@@ -1,21 +1,6 @@
 {
  "太長的行": {
   "bin/check-teachers.ts": 5,
-  "server/teacher/adapters/models.ts": 7,
-  "server/teacher/agents/index.ts": 14,
-  "server/teacher/agents/models.ts": 2,
-  "server/teacher/check.ts": 6,
-  "server/teacher/failure.ts": 4,
-  "server/teacher/index.ts": 8,
-  "server/teacher/local.ts": 4,
-  "server/teacher/lock/index.ts": 5,
-  "server/teacher/lock/macos.ts": 4,
-  "server/teacher/lock/proxy.ts": 3,
-  "server/teacher/lock/system-paths.ts": 1,
-  "server/teacher/place.ts": 1,
-  "server/teacher/processes.ts": 1,
-  "server/teacher/prompt.ts": 7,
-  "server/teacher/sources.ts": 10,
   "test/browser.mjs": 10,
   "test/cli-baseline.test.mjs": 1,
   "test/english-fixes.test.mjs": 3,
@@ -26,7 +11,6 @@
   "test/helpers.mjs": 3,
   "test/home-board.test.mjs": 10,
   "test/home-change-teacher-page.test.mjs": 3,
-  "test/home-contract.test.mjs": 36,
   "test/home-english-page.test.mjs": 10,
   "test/home-english-widths.test.mjs": 11,
   "test/home-english.test.mjs": 8,
@@ -35,19 +19,15 @@
   "test/home-helpers.mjs": 23,
   "test/home-materials-page.test.mjs": 1,
   "test/home-models-page.test.mjs": 11,
-  "test/home-models.test.mjs": 9,
   "test/home-narrow-keyboard.test.mjs": 6,
   "test/home-page.test.mjs": 4,
   "test/home-records-page.test.mjs": 2,
-  "test/home-sources-lock.test.mjs": 9,
   "test/home-teachers-page.test.mjs": 8,
-  "test/home-teachers.test.mjs": 32,
   "test/home-tutors-page.test.mjs": 1,
   "test/interactive-helpers.mjs": 2,
   "test/server-helpers.mjs": 1,
   "test/skill.test.mjs": 2,
   "test/snoop.mjs": 8,
-  "test/teacher-models.test.mjs": 2,
   "test/temp-dirs.test.mjs": 2,
   "test/web-domain.test.mjs": 11,
   "web/src/api/client.ts": 2,
@@ -120,7 +100,6 @@
   "web/src/features/teachers/components/teacherMenu/index.tsx": 1,
   "web/src/features/teachers/components/teacherMenu/styles.module.css": 1,
   "web/src/features/teachers/components/teacherName/index.tsx": 1,
-  "web/src/features/teachers/constants/providers/index.ts": 1,
   "web/src/features/teachers/domain/missingField/index.ts": 2,
   "web/src/features/teachers/domain/models/index.ts": 7,
   "web/src/features/teachers/hooks/teachersQuery.ts": 1,
@@ -145,21 +124,11 @@
   "web/src/shared/text/zh.ts": 25,
   "web/src/shared/utils/findTutor/index.ts": 1
  },
- "引用": {
-  "server/teacher/adapters/models.ts": {
-   "@ai-sdk/anthropic：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
-   "@ai-sdk/google：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
-   "@ai-sdk/openai：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
-   "@ai-sdk/openai-compatible：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1
-  }
- },
  "太長的檔": {
-  "test/home-contract.test.mjs": 417,
   "test/home-english-page.test.mjs": 342,
   "test/home-helpers.mjs": 510,
   "test/home-materials-page.test.mjs": 332,
   "test/home-models-page.test.mjs": 457,
-  "test/home-teachers.test.mjs": 442,
   "test/home-tutors-page.test.mjs": 480
  }
 }

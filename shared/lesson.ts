@@ -8,13 +8,15 @@ export type { BoardCommand } from './schemas/records.ts';
 export type { LessonTeacher, WebCheck } from './schemas/home-record.ts';
 export type { Material } from './schemas/materials.ts';
 export type { LearnerEvent, NewMaterial, Target, TeacherChoice } from './schemas/home-requests.ts';
-export type { ApiProvider, CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
+export type { ApiProvider } from './providers.ts';
+export type { CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 export type { TutorInput } from './schemas/tutors.ts';
 import type { LessonPhase, LessonTeacher, WebCheck } from './schemas/home-record.ts';
 import type { Material } from './schemas/materials.ts';
 import type { SavedPicture } from './schemas/pictures.ts';
 import type { BoardCommand } from './schemas/records.ts';
-import type { ApiProvider, CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
+import type { ApiProvider } from './providers.ts';
+import type { CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 
 export type LessonStatus = LessonPhase | 'terminal' | 'terminal_preparing';
 

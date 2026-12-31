@@ -1,7 +1,6 @@
 import type { SourceView } from '@shared/lesson.ts';
-import { API_EFFORTS } from '@shared/teacher-options.ts';
+import { isProvider, PROVIDER_IDS, PROVIDERS } from '@shared/providers.ts';
 import { Field, ModelFields, type Labelled } from '@/features/teachers/components/field/index.tsx';
-import { PROVIDERS } from '@/features/teachers/constants/providers/index.ts';
 import type { SourceForm } from '@/features/teachers/hooks/useSourceForm.ts';
 import type { SourceKind } from '@/features/teachers/types/index.ts';
 import { useText } from '@/shared/language/index.ts';
@@ -12,7 +11,7 @@ interface Props { kind: SourceKind; source: SourceView | null; form: SourceForm 
 /** 一種來源要填的欄位。存好的 key 與參數不會回到畫面，留空就是沿用。 */
 export function SourceFields({ kind, source, form: { fields, setField } }: Props) {
   const { teachers: t } = useText();
-  const efforts = kind === 'api' ? API_EFFORTS[fields.provider] : source?.efforts ?? [];
+  const efforts = kind === 'api' ? PROVIDERS[fields.provider].efforts : source?.efforts ?? [];
   const text = (key: 'name' | 'maxChars' | 'file' | 'baseUrl' | 'key', placeholder: string, type = 'text', disabled = false) => (props: Labelled) => (
     <input {...props} type={type} disabled={disabled} value={fields[key]} placeholder={placeholder} autoComplete="off" spellCheck={false} onChange={(e) => setField(key, e.target.value)} />
   );
@@ -34,7 +33,11 @@ export function SourceFields({ kind, source, form: { fields, setField } }: Props
       {kind === 'api' && (
         <>
           <Field label={t.which}>
-            {(props) => <select {...props} value={fields.provider} onChange={(e) => { const next = PROVIDERS.find((p) => p.id === e.target.value); if (next) setField('provider', next.id); }}>{PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name ?? t.compatible}</option>)}</select>}
+            {(props) => (
+              <select {...props} value={fields.provider} onChange={({ target: { value } }) => { if (isProvider(value)) setField('provider', value); }}>
+                {PROVIDER_IDS.map((id) => <option key={id} value={id}>{PROVIDERS[id].name ?? t.compatible}</option>)}
+              </select>
+            )}
           </Field>
           {fields.provider === 'compatible' && <Field label={t.url}>{text('baseUrl', t.urlExample)}</Field>}
           <Field label="API key" hint={t.keyHint}>{text('key', source?.api?.hasKey ? t.isSet : fields.provider === 'compatible' ? t.keyOptional : t.keyPaste, 'password', fields.clearKey && fields.provider === 'compatible')}</Field>

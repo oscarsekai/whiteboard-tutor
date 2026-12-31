@@ -4,9 +4,6 @@ import type { SavedSources } from '../../shared/schemas/teacher-sources.ts';
 
 /** 存在設定檔裡的一個來源；含 key 與指令參數，不能直接回給網頁。maxChars 是學習者填的長度上限（字），null 代表沒填。 */
 export type StoredSource = SavedSources['sources'][number];
-export type SourceKind = StoredSource['kind'];
-export type AgentId = 'claude' | 'codex' | 'agy';
-export type Provider = NonNullable<StoredSource['api']>['provider'];
 
 export interface TeacherImage { mimeType: string; data: Buffer }
 

@@ -1,10 +1,10 @@
 // AI 設定：設定檔裡存的，與網頁送來要存的。
 import { z } from 'zod';
+import { PROVIDER_IDS } from '../providers.ts';
 import { MAX_CHARS_RANGE } from '../teacher-options.ts';
 
 const sourceKind = z.enum(['agent', 'command', 'api']);
-const apiProvider = z.enum(['anthropic', 'openai', 'google', 'openrouter', 'compatible']);
-export type ApiProvider = z.infer<typeof apiProvider>;
+const apiProvider = z.enum(PROVIDER_IDS);
 
 const storedSource = z.object({
   id: z.string(), kind: sourceKind, name: z.string(), model: z.string(), effort: z.string(),

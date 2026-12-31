@@ -292,11 +292,11 @@ export async function closeBrowser() {
  * - page(path)：新的瀏覽器環境，已經進門；locale 是瀏覽器的語言；fast 讓白板幾乎立刻播完
  * - restart()：關掉再用同一個 port 開起來。跟真的一樣，自動打開的新分頁會換到新的網頁權杖，開著的分頁跟著拿到
  */
-export async function startHome({ teacher: handlers, agents, hosts = {}, times, env = {}, h = makeHome() } = {}) {
+export async function startHome({ teacher: handlers, agents, hosts = {}, times, env = {}, h = makeHome(), program } = {}) {
   const teacher = await fakeTeacher(handlers, agents);
   const outside = Object.entries(hosts).map(([name, port]) => `,${name}=127.0.0.1:${port}`).join('');
   const all = { ...teacher.env, WHITEBOARD_TUTOR_TEST_HOSTS: teacher.env.WHITEBOARD_TUTOR_TEST_HOSTS + outside, ...(times ? { WHITEBOARD_TUTOR_TIMES: times } : {}), ...env };
-  let run = launch(h, { env: all, args: ['--port', String(await freePort())] });
+  let run = launch(h, { env: all, args: ['--port', String(await freePort())], program });
   let url = await run.printed();
   const base = new URL('/', url).href;
   let { cookie, token } = await enterWith(url);
@@ -338,7 +338,7 @@ export async function startHome({ teacher: handlers, agents, hosts = {}, times, 
     async restart(signal, whileDown = () => {}) {
       await run.stop(signal);
       await whileDown();
-      run = launch(h, { env: all, args: ['--port', new URL(base).port] });
+      run = launch(h, { env: all, args: ['--port', new URL(base).port], program });
       url = await run.printed();
       // 印出來的那個代碼留給測試用
       const [opened] = await until(() => run.opened().length && run.opened(), '瀏覽器被打開');

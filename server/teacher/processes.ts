@@ -9,7 +9,8 @@ import { runRegistration, type RunRegistration } from '../../shared/schemas/regi
 /** 程序的開始時間；程序不在時 null。 */
 export function processStart(pid: number): string | null {
   try {
-    return execFileSync('/bin/ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', env: { LC_ALL: 'C' }, stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+    const options = { encoding: 'utf8' as const, env: { LC_ALL: 'C' }, stdio: ['ignore' as const, 'pipe' as const, 'ignore' as const] };
+    return execFileSync('/bin/ps', ['-o', 'lstart=', '-p', String(pid)], options).trim() || null;
   } catch {
     return null; // ps 找不到這個程序時結束碼是 1
   }

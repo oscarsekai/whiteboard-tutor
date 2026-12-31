@@ -8,6 +8,7 @@ import { openTeachers, TeacherFailure, type LessonForTeacher } from '../server/t
 import { lockedCommand } from '../server/teacher/local.ts';
 import { spawnLocked } from '../server/teacher/lock/index.ts';
 import { createRun } from '../server/teacher/processes.ts';
+import { agentById } from '../server/teacher/sources/index.ts';
 import { readTimes } from '../server/classroom/settings.ts';
 import { checkNextCommand } from '../server/classroom/turn.ts';
 
@@ -17,11 +18,6 @@ const teachers = openTeachers(root, {
   hasImageKey: () => false, checkCommand: checkNextCommand, checkMs: times.check, modelsMs: times.models, voiceMs: times.voice,
 });
 const home = os.homedir();
-const PERSONAL: Record<string, string[]> = {
-  claude: ['.claude/CLAUDE.md', '.claude/settings.json', '.claude/history.jsonl', '.claude.json'],
-  codex: ['.codex/AGENTS.md', '.codex/config.toml', '.codex/history.jsonl'],
-  agy: ['.gemini/GEMINI.md', '.gemini/antigravity-cli/settings.json', '.gemini/antigravity-cli/history.jsonl'],
-};
 
 function picture(): Buffer {
   const canvas = createCanvas(400, 240);
@@ -105,7 +101,7 @@ async function personalFiles(id: string): Promise<string[]> {
   try {
     const { run: _r, ...where } = lockedCommand(root, { id, kind: 'agent', name: id, model: '', effort: '', maxChars: null }, run.dir);
     const readable: string[] = [];
-    for (const f of PERSONAL[id].filter((x) => fs.existsSync(path.join(home, x)))) {
+    for (const f of (agentById(id)?.personalFiles ?? []).filter((x) => fs.existsSync(path.join(home, x)))) {
       const child = await spawnLocked({ ...where, links: [], command: '/bin/sh', args: ['-c', 'head -c 1 "$1" >/dev/null 2>&1 && echo READABLE', 'sh', path.join(home, f)] });
       let out = '';
       child.stdout?.on('data', (d) => (out += d));

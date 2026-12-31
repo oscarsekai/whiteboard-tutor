@@ -5,7 +5,8 @@ import path from 'node:path';
 /** macOS 上同一批使用者檔案的另一個路徑。 */
 export const MAC_DATA = '/System/Volumes/Data';
 
-export const inside = (child: string, parent: string): boolean => child === parent || child.startsWith(parent.endsWith(path.sep) ? parent : parent + path.sep);
+export const inside = (child: string, parent: string): boolean =>
+  child === parent || child.startsWith(parent.endsWith(path.sep) ? parent : parent + path.sep);
 
 /** 真正的位置：解析符號連結，大小寫照磁碟上的，同一個檔案只有一種寫法。不存在時丟錯。 */
 export function realPlace(p: string): string {

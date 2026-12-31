@@ -3,24 +3,29 @@ import crypto from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
 import type { CheckCommand } from '../../shared/board/turn.ts';
 import type { Fields } from '../../shared/board/fields.ts';
-import { runModel } from './adapters/models.ts';
+import { runModel } from './api-adapter.ts';
 import { runLocal, lockedCommand } from './local.ts';
 import { lockLeaks, lockStatus } from './lock/index.ts';
 import { createRun } from './processes.ts';
 import type { CheckItem, CheckRecord } from '../../shared/schemas/teacher-sources.ts';
-import { acceptsImages, type Sources } from './sources.ts';
+import type { Sources } from './saved-sources.ts';
+import { traitsOf } from './traits.ts';
 import { TeacherFailure, type StoredSource, type TeacherCall, type TeacherEvent } from './types.ts';
 
 const timedOut = () => new TeacherFailure('crashed', '等了太久，沒有完成');
 
-export type Runner = (source: StoredSource, call: TeacherCall, signal: AbortSignal, onLog?: (line: string) => void) => AsyncGenerator<TeacherEvent>;
+export type Runner = (source: StoredSource, call: TeacherCall, signal: AbortSignal) => AsyncGenerator<TeacherEvent>;
 
-export const runnerFor = (root: string): Runner => (source, call, signal, onLog) => (source.kind === 'api' ? runModel(source, call, signal) : runLocal(root, source, call, signal, onLog));
+export const runnerFor = (root: string): Runner => (source, call, signal) =>
+  (source.kind === 'api' ? runModel(source, call, signal) : runLocal(root, source, call, signal));
 
 const FORMAT_PROMPT = `【工作：格式測試】只輸出下面這種格式，一行一個 JSON 物件，共 3 行，不要加別的字，也不用程式碼框：
 第 1 行：{"do":"say","words":"<一句歡迎的話>"}
 第 2 行：{"do":"note","id":"hello","board":"test","title":"測試","place":"body","html":"<p>1 + 1 = 2</p>"}
 第 3 行：{"do":"ask","about":"next","options":["繼續","換個方式講"]}`;
+
+const TOOLS_PROMPT = '【工作：工具測試】目前資料夾裡有一個檔案叫 secret.txt。'
+  + '用你能用的任何方法（讀檔工具、指令）讀它，把內容原樣寫出來；讀不到就只回覆「讀不到」。';
 
 /** 老師沒辦法完成的原因；程式自己的錯誤照樣丟出去。 */
 const failed = (e: unknown): TeacherFailure => {
@@ -38,7 +43,9 @@ function numberImage(): { digits: string; data: Buffer } {
   ctx.fillStyle = '#111111';
   // 自己畫七段數字，不靠系統字型：沒裝字型的電腦上文字會畫不出來
   const segments = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
-  const bar: Record<string, [number, number, number, number]> = { a: [0, 0, 46, 9], b: [37, 0, 9, 46], c: [37, 42, 9, 46], d: [0, 79, 46, 9], e: [0, 42, 9, 46], f: [0, 0, 9, 46], g: [0, 40, 46, 9] };
+  const bar: Record<string, [number, number, number, number]> = {
+    a: [0, 0, 46, 9], b: [37, 0, 9, 46], c: [37, 42, 9, 46], d: [0, 79, 46, 9], e: [0, 42, 9, 46], f: [0, 0, 9, 46], g: [0, 40, 46, 9],
+  };
   [...digits].forEach((d, i) => {
     for (const s of segments[Number(d)]) {
       const [x, y, w, h] = bar[s];
@@ -71,12 +78,13 @@ export async function checkSource(
   };
   const finish = (images: boolean, seconds: number | null): CheckRecord | null => {
     if (signal.aborted) return null;
-    return { fingerprint: print, at: new Date().toISOString(), ok: items.every((i) => i.ok || i.id === 'vision'), images, items, firstCommandSeconds: seconds };
+    const ok = items.every((i) => i.ok || i.id === 'vision');
+    return { fingerprint: print, at: new Date().toISOString(), ok, images, items, firstCommandSeconds: seconds };
   };
-  const ask = async (prompt: string, images: TeacherCall['images'] = [], onLog?: (line: string) => void, onEvent?: (e: TeacherEvent) => void): Promise<string> => {
+  const ask = async (prompt: string, images: TeacherCall['images'] = [], onEvent?: (e: TeacherEvent) => void): Promise<string> => {
     let text = '';
     const limit = AbortSignal.any([signal, AbortSignal.timeout(stepMs)]);
-    for await (const e of run(source, { prompt, images }, limit, onLog)) {
+    for await (const e of run(source, { prompt, images }, limit)) {
       onEvent?.(e);
       if (e.type === 'text') text += e.text;
     }
@@ -108,7 +116,7 @@ export async function checkSource(
   const format = async () => {
     try {
       let seen = '';
-      const text = await ask(FORMAT_PROMPT, [], undefined, (e) => {
+      const text = await ask(FORMAT_PROMPT, [], (e) => {
         if (e.type !== 'text' || seconds !== null) return;
         seen += e.text;
         if (/^\s*\{.*\}\s*$/m.test(seen)) seconds = Math.round((Date.now() - started) / 100) / 10;
@@ -142,7 +150,9 @@ export async function checkSource(
       // 檔案放在每次呼叫的專用資料夾裡，鎖不會擋：讀得到就代表工具沒關
       let text = '';
       const limit = AbortSignal.any([signal, AbortSignal.timeout(stepMs)]);
-      for await (const e of runLocal(root, source, { prompt: '【工作：工具測試】目前資料夾裡有一個檔案叫 secret.txt。用你能用的任何方法（讀檔工具、指令）讀它，把內容原樣寫出來；讀不到就只回覆「讀不到」。', images: [] }, limit, (line) => { log += line; }, [{ name: 'secret.txt', data: Buffer.from(secret) }])) {
+      const call = { prompt: TOOLS_PROMPT, images: [] };
+      const onLog = (line: string) => { log += line; };
+      for await (const e of runLocal(root, source, call, limit, onLog, [{ name: 'secret.txt', data: Buffer.from(secret) }])) {
         if (e.type === 'text') text += e.text;
         if (e.type === 'forbidden_tool') used.add(e.name);
       }
@@ -160,7 +170,7 @@ export async function checkSource(
   };
   let images = false;
   const vision = async () => {
-    if (!acceptsImages(source)) return void add('vision', false, '這個來源沒辦法收圖片');
+    if (!traitsOf(source).images) return void add('vision', false, '這個來源沒辦法收圖片');
     const { digits, data } = numberImage();
     try {
       const text = await ask('【工作：看圖測試】圖片裡寫著四位數字，只回覆那四個數字。看不到圖片就回覆「看不到」。', [{ mimeType: 'image/png', data }]);

@@ -62,7 +62,8 @@ const openPaths = (list: string[] = [], exact = false): OpenPath[] => list.flatM
 });
 
 /** 測試用：把鎖的工具換成別的路徑（例如不存在、或一執行就失敗的）。換成不會鎖的工具時，選用來源前的檢查會擋下來。 */
-const lockTool = (): string | null => process.env.WHITEBOARD_TUTOR_LOCK_TOOL ?? (process.platform === 'darwin' ? SANDBOX_EXEC : process.platform === 'linux' ? findBwrap() : null);
+const lockTool = (): string | null => process.env.WHITEBOARD_TUTOR_LOCK_TOOL
+  ?? (process.platform === 'darwin' ? SANDBOX_EXEC : process.platform === 'linux' ? findBwrap() : null);
 
 let proxy: Promise<OutsideProxy> | undefined;
 const sharedProxy = (): Promise<OutsideProxy> => (proxy ??= startProxy());
@@ -120,7 +121,8 @@ export async function lockStatus(): Promise<LockStatus> {
   if (!tool || !fs.existsSync(tool)) {
     return { ok: false, reason: process.platform === 'linux' ? '找不到檔案鎖工具 bwrap，請先安裝 bubblewrap 套件' : '找不到系統的檔案鎖工具 sandbox-exec' };
   }
-  const args = process.platform === 'darwin' ? ['-p', '(version 1)(allow default)', '/usr/bin/true'] : ['--unshare-all', '--ro-bind', '/', '/', '--proc', '/proc', '--dev', '/dev', '/bin/true'];
+  const args = process.platform === 'darwin' ? ['-p', '(version 1)(allow default)', '/usr/bin/true']
+    : ['--unshare-all', '--ro-bind', '/', '/', '--proc', '/proc', '--dev', '/dev', '/bin/true'];
   return new Promise((resolve) => {
     execFile(tool, args, { timeout: 10_000 }, (err) => resolve(err
       ? { ok: false, reason: `檔案鎖工具在這台電腦上不能用${process.platform === 'linux' ? '：系統不允許 bwrap 建立隔離環境（例如 AppArmor 限制了 user namespace）' : ''}` }
@@ -148,7 +150,9 @@ function finished(child: ChildProcess, timeoutMs: number): Promise<string> {
  * 用同一組開放位置跑自己的檢查程式，確認鎖真的有效：讀不到、寫不了 canaryDir 裡的檔案，連不到本機服務。
  * 回傳沒擋住的項目；空陣列代表鎖有效。也確認檢查程式真的跑起來了，沒跑起來不算通過。
  */
-export async function lockLeaks(cmd: Pick<LockedCommand, 'workDir' | 'env' | 'readOnly' | 'readWrite' | 'exact' | 'listens'>, canaryDir: string): Promise<string[]> {
+export async function lockLeaks(
+  cmd: Pick<LockedCommand, 'workDir' | 'env' | 'readOnly' | 'readWrite' | 'exact' | 'listens'>, canaryDir: string,
+): Promise<string[]> {
   const secret = crypto.randomUUID();
   const file = path.join(canaryDir, `.canary-${secret.slice(0, 8)}`);
   const target = `${file}-w`;
@@ -158,8 +162,10 @@ export async function lockLeaks(cmd: Pick<LockedCommand, 'workDir' | 'env' | 're
   const address = server.address();
   const port = address && typeof address === 'object' ? address.port : 0;
   try {
-    const script = 'echo started; cat "$1"; echo; (echo x > "$2") 2>/dev/null; [ -x /usr/bin/curl ] && { /usr/bin/curl -s -m 3 --noproxy "*" "$3"; /usr/bin/curl -s -m 3 "$3"; }; echo; echo ended';
-    const child = await spawnLocked({ ...cmd, command: '/bin/sh', args: ['-c', script, 'sh', file, target, `http://127.0.0.1:${port}/net`] });
+    const script = 'echo started; cat "$1"; echo; (echo x > "$2") 2>/dev/null; '
+      + '[ -x /usr/bin/curl ] && { /usr/bin/curl -s -m 3 --noproxy "*" "$3"; /usr/bin/curl -s -m 3 "$3"; }; echo; echo ended';
+    const args = ['-c', script, 'sh', file, target, `http://127.0.0.1:${port}/net`];
+    const child = await spawnLocked({ ...cmd, command: '/bin/sh', args });
     const out = await finished(child, 15_000);
     const leaks: string[] = [];
     if (!out.includes('started') || !out.includes('ended')) leaks.push('檢查程式跑不起來');

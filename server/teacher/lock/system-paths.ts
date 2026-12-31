@@ -33,7 +33,8 @@ export const MAC_SERVICES = [
 
 export const LINUX_READ_PATHS = [
   '/usr', '/bin', '/sbin', '/lib', '/lib64', '/lib32', '/nix/store', '/snap',
-  '/home/linuxbrew/.linuxbrew/bin', '/home/linuxbrew/.linuxbrew/lib', '/home/linuxbrew/.linuxbrew/opt', '/home/linuxbrew/.linuxbrew/Cellar', '/home/linuxbrew/.linuxbrew/share',
+  '/home/linuxbrew/.linuxbrew/bin', '/home/linuxbrew/.linuxbrew/lib', '/home/linuxbrew/.linuxbrew/opt',
+  '/home/linuxbrew/.linuxbrew/Cellar', '/home/linuxbrew/.linuxbrew/share',
   '/etc/ssl', '/etc/pki', '/etc/ca-certificates', '/etc/ca-certificates.conf', '/etc/crypto-policies', '/etc/alternatives',
   '/etc/ld.so.cache', '/etc/ld.so.conf', '/etc/ld.so.conf.d', '/etc/passwd', '/etc/group', '/etc/nsswitch.conf', '/etc/hosts',
   '/etc/localtime', '/etc/timezone', '/etc/protocols', '/etc/services', '/etc/fonts',

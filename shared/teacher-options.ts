@@ -1,5 +1,5 @@
 // 老師設定裡 server 與網頁都要用的固定文字與選項。
-import type { ApiProvider, CheckItemId, ModelOption, SourceView } from './lesson.ts';
+import type { CheckItemId, ModelOption, SourceView } from './lesson.ts';
 
 /** 測試的每一項叫什麼。 */
 export const CHECK_NAMES = {
@@ -24,12 +24,6 @@ export const API_CHECK_PROBLEM = { ...CHECK_PROBLEM, login: 'API key 不對，�
 export const checkProblem = (kind: SourceView['kind'], code: string): string => {
   const texts: Record<string, string> = kind === 'api' ? API_CHECK_PROBLEM : CHECK_PROBLEM;
   return texts[code] ?? '';
-};
-
-/** 這一家 API 可以選的思考強度；空的代表不支援。 */
-export const API_EFFORTS: Record<ApiProvider, string[]> = {
-  anthropic: ['low', 'medium', 'high'], openai: ['low', 'medium', 'high'], google: ['low', 'medium', 'high'],
-  openrouter: [], compatible: [],
 };
 
 /** 用它自己的預設模型時叫什麼。 */
