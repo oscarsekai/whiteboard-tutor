@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { choices, commands, events, say, VALID_BLUEPRINT, write } from './helpers.mjs';
-import { closeBrowser, gate, openUpdates, plainTurn, until, withHome } from './home-helpers.mjs';
+import { choices, commands, events, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { closeBrowser, gate, openUpdates, plainTurn, until, withHome } from '../home-helpers.mjs';
 
 after(closeBrowser);
 
@@ -103,9 +103,11 @@ test('T20 備課依序出現檢查老師與三個步驟，秒數一直增加；�
     const next = openUpdates(home, await home.start('彩虹第二堂'));
     await until(() => next.updates.some((u) => u.type === 'command'), '第二堂開始');
     next.close();
-    assert.deepEqual(next.updates.filter((u) => u.lesson?.progress).filter((u) => u.lesson.progress.checking || u.lesson.progress.step === 'check'), []);
+    assert.deepEqual(next.updates.filter((u) => u.lesson?.progress)
+      .filter((u) => u.lesson.progress.checking || u.lesson.progress.step === 'check'), []);
   });
 });
+
 let home0;
 
 test('T21 備課中回首頁，寫完再回來，按繼續上課從第一條開始播；答完接著下一回合', async () => {
@@ -151,7 +153,9 @@ test('T21 備課中回首頁，寫完再回來，按繼續上課從第一條開�
 
 test('T23 老師寫完第一條後停住，第一條已經播出來', async () => {
   const [hold, end] = [gate(), gate()];
-  await withHome({ teacher: { async turn(call) { call.commands([write('one', '<p>先寫這塊</p>', 'board', '白板')]); await hold.wait(); call.commands([choices()]); await end.wait(); } } }, async (home) => {
+  await withHome(
+    { teacher: { async turn(call) { call.commands([write('one', '<p>先寫這塊</p>', 'board', '白板')]); await hold.wait();
+      call.commands([choices()]); await end.wait(); } } }, async (home) => {
     const id = await home.start('潮汐');
     const page = await home.page(`/lessons/${id}`);
     await item(page, 'one').waitFor();
@@ -163,7 +167,8 @@ test('T23 老師寫完第一條後停住，第一條已經播出來', async () =
     await until(() => commands(home.lessonDir(id)).length === 2, '選項寫好了');
     await page.waitForTimeout(400);
     assert.equal(await page.locator('.wb-choice').count(), 0, '老師還沒寫完這一回合，選項先不開放');
-    assert.equal((await home.api('POST', `/api/lessons/${id}/events`, { kind: 'answer', turn: 1, optionIndex: 0 })).json.error.code, 'bad_status');
+    assert.equal((await home.api('POST', `/api/lessons/${id}/events`, { kind: 'answer', turn: 1, optionIndex: 0 })).json.error.code,
+      'bad_status');
     end.open();
     await page.locator('.wb-choice').first().click();
     await until(() => home.teacher.of('turn').length === 2, '選了就接下一回合');
@@ -219,7 +224,8 @@ test('T10b 選完口吻立刻開課也用新的那位；上課中再換，下一
   await page.getByRole('dialog').getByRole('button', { name: /修理師傅/ }).click();
   await startButton(page).click();
   await page.getByText('雷雨').first().waitFor();
-  const [{ id }] = await until(async () => { const { lessons } = (await home.api('GET', '/api/lessons')).json; return lessons.length && lessons; }, '課程建立');
+  const [{ id }] = await until(
+    async () => { const { lessons } = (await home.api('GET', '/api/lessons')).json; return lessons.length && lessons; }, '課程建立');
   assert.equal((await home.whenStatus(id, 'ready')).tutor, 'fixer');
 
   const board = await home.page(`/lessons/${id}`);
@@ -260,7 +266,8 @@ test('T21b 播放器卸下後整個拿掉：回首頁再打開，白板只有一
     await topic(page).fill('');
     await topic(page).pressSequentially('a b');
     assert.equal(await topic(page).inputValue(), 'a b');
-    const untouched = await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })));
+    const untouched = await page.evaluate(() =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })));
     assert.equal(untouched, true, '白板的快速鍵不能還留在頁面上');
     await page.getByRole('link', { name: /^接著上 / }).click();
     await page.getByRole('button', { name: '繼續上課' }).click();

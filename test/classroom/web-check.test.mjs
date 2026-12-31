@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
-import { choices, plan, say, VALID_BLUEPRINT, write } from './helpers.mjs';
-import { addModel, closeBrowser, gate, plainTurn, until, withHome, withModel } from './home-helpers.mjs';
+import { choices, plan, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { addModel, closeBrowser, gate, plainTurn, until, withHome, withModel } from '../home-helpers.mjs';
 
 after(closeBrowser);
 
@@ -59,8 +59,10 @@ const shows = (text) => async (page, where) => {
 
 test('T89 上網紀錄裡有教案列的網址：沒有警告，來源清單只列對得上的', () => withHome({
   teacher: checked(
-    ['https://redis.io/docs/', 'https://made-up.example/never', 'https://zh.wikipedia.org/wiki/彩虹，中文條目', 'https://en.wikipedia.org/wiki/Set_(mathematics)', '/tmp/notes.pdf'],
-    { found: ['http://www.redis.io/docs', 'https://zh.wikipedia.org/wiki/%E5%BD%A9%E8%99%B9?utm_source=x'], opened: ['https://en.wikipedia.org/wiki/Set_(mathematics)#History'] },
+    ['https://redis.io/docs/', 'https://made-up.example/never', 'https://zh.wikipedia.org/wiki/彩虹，中文條目',
+      'https://en.wikipedia.org/wiki/Set_(mathematics)', '/tmp/notes.pdf'],
+    { found: ['http://www.redis.io/docs', 'https://zh.wikipedia.org/wiki/%E5%BD%A9%E8%99%B9?utm_source=x'],
+      opened: ['https://en.wikipedia.org/wiki/Set_(mathematics)#History'] },
   ),
 }, async (home) => {
   const id = await home.start('Redis');
@@ -78,13 +80,19 @@ test('T89 上網紀錄裡有教案列的網址：沒有警告，來源清單只�
 
 test('T89 寫法不同的同一頁認得出來；不同頁不會當成同一頁；只看「查證來源」列的，寫著打不開的不算', () => withHome({
   teacher: { plan(call) {
-    browse(call, { found: ['https://redis.io/docs/', 'https://redis.io/search?q=a%20b&utm_source=openai', 'https://redis.io/list?flag', 'https://video.example/watch?v=abcDEF', 'https://app.example/#/one', 'https://closed.example/'] });
-    call.say(planWith('https://redis.io/docs/——官方文件', 'https://REDIS.io/docs', 'https://redis.io/search?q=a%20b', 'https://redis.io/list?flag…', 'https://video.example/watch?v=ABCdef', 'https://app.example/#/two')
+    browse(call, { found: [
+      'https://redis.io/docs/', 'https://redis.io/search?q=a%20b&utm_source=openai', 'https://redis.io/list?flag',
+      'https://video.example/watch?v=abcDEF', 'https://app.example/#/one', 'https://closed.example/',
+    ] });
+    call.say(planWith(
+      'https://redis.io/docs/——官方文件', 'https://REDIS.io/docs', 'https://redis.io/search?q=a%20b', 'https://redis.io/list?flag…',
+      'https://video.example/watch?v=ABCdef', 'https://app.example/#/two')
       .replace('- 資料在記憶體', '- 資料在記憶體\n- 打不開：https://closed.example/'));
   } },
 }, async (home) => {
   const id = await home.start('Redis');
-  assert.deepEqual((await home.whenStatus(id, 'ready')).webSources, ['https://redis.io/docs/', 'https://redis.io/search?q=a%20b', 'https://redis.io/list?flag']);
+  assert.deepEqual((await home.whenStatus(id, 'ready')).webSources,
+    ['https://redis.io/docs/', 'https://redis.io/search?q=a%20b', 'https://redis.io/list?flag']);
 }));
 
 const NOT_CHECKED = {
@@ -99,10 +107,13 @@ for (const [why, teacher] of Object.entries(NOT_CHECKED)) {
     await everywhere(home, id, shows(NONE));
   }));
 }
+
 test('T90 Antigravity 的搜尋紀錄只有搜尋字、沒有網址：對不上，顯示沒有上網查證', () => withHome({
   agents: ['agy'],
   teacher: { plan(call) { // 1.6.2 真的紀錄長這樣
-    call.event({ event: 'step_update', step_update: { step_index: 2, state: 'DONE', step_type: 'tool', tool_name: 'search_web', duration_seconds: 4.5, tool_info: { name: 'search_web', parameters: { query: 'Redis 為什麼快' } } } });
+    call.event({ event: 'step_update',
+      step_update: { step_index: 2, state: 'DONE', step_type: 'tool', tool_name: 'search_web', duration_seconds: 4.5,
+        tool_info: { name: 'search_web', parameters: { query: 'Redis 為什麼快' } } } });
     call.say(VALID_BLUEPRINT);
   } },
 }, async (home) => {
@@ -110,6 +121,7 @@ test('T90 Antigravity 的搜尋紀錄只有搜尋字、沒有網址：對不上�
   const l = await home.whenStatus(id, 'ready');
   assert.deepEqual([l.verified, l.webSources], ['none', []]);
 }));
+
 test('T90 用不能查的來源：都顯示沒有上網查證；換成能查的來源接著上也不變', () => withModel({}, async (home, service) => {
   const model = await addModel(home, service);
   await home.api('PUT', '/api/teachers/default', { id: model.id });
@@ -131,7 +143,8 @@ test('T90 網頁備課失敗、改在終端機寫教案：沒有這堂課的上�
   await everywhere(home, id, async (page, where) => assert.equal(await page.locator('.wb-check > *').count(), 0, where));
 }));
 
-test('T91 換成不能查的來源、沒寫就換回來：標示不變；寫過一回合再換回來：一直是部分沒有查證', () => withModel({ teacher: checked(['https://redis.io/docs/'], { found: ['https://redis.io/docs/'] }) }, async (home, service) => {
+test('T91 換成不能查的來源、沒寫就換回來：標示不變；寫過一回合再換回來：一直是部分沒有查證', () =>
+  withModel({ teacher: checked(['https://redis.io/docs/'], { found: ['https://redis.io/docs/'] }) }, async (home, service) => {
   const model = await addModel(home, service);
   const id = await home.start('Redis');
   await home.whenStatus(id, 'ready');
@@ -159,20 +172,26 @@ test('T91 換成不能查的來源、沒寫就換回來：標示不變；寫過�
 const PHONE_MAX_WIDTH = 640; // 這個寬度以下，側欄從收起開始
 /** 上方每個看得到的東西的位置，與白板標題的位置。 */
 const layout = (page) => page.evaluate(() => {
-  const box = (el) => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top, bottom, name: el.textContent }; };
-  const bars = [...document.querySelectorAll('.wb-side-btn, .wb-top-left :is(a, button), .wb-top-right > *')].filter((el) => el.offsetWidth).map(box);
+  const box = (el) => { const { left, right, top, bottom } = el.getBoundingClientRect();
+    return { left, right, top, bottom, name: el.textContent }; };
+  const bars = [...document.querySelectorAll('.wb-side-btn, .wb-top-left :is(a, button), .wb-top-right > *')].filter((el) => el.offsetWidth)
+    .map(box);
   return { bars, title: box(document.querySelector('.wb-space-title')), width: innerWidth };
 });
 function assertClear({ bars, title, width }, where) {
   for (const b of bars) {
     assert.ok(b.left >= 0 && b.right <= width + 0.5, `${where}：「${b.name}」超出畫面`);
     assert.ok(b.bottom <= title.top + 0.5, `${where}：「${b.name}」蓋到白板標題（${b.bottom} > ${title.top}）`);
-    for (const o of bars) if (o !== b && !o.name.includes(b.name) && !b.name.includes(o.name)) assert.ok(b.right <= o.left + 0.5 || o.right <= b.left + 0.5 || b.bottom <= o.top + 0.5 || o.bottom <= b.top + 0.5, `${where}：「${b.name}」和「${o.name}」疊在一起`);
+    for (const o of bars) if (o !== b && !o.name.includes(b.name) && !b.name.includes(o.name)) assert.ok(b.right <= o.left + 0.5
+      || o.right <= b.left + 0.5 || b.bottom <= o.top + 0.5 || o.bottom <= b.top + 0.5, `${where}：「${b.name}」和「${o.name}」疊在一起`);
   }
 }
+
 test('T93 上課頁上方的按鈕在任何寬度都不蓋住白板標題，也不互相疊到；按鈕後來才多出來也一樣', async () => {
   const hold = gate();
-  await withHome({ teacher: { async turn(call) { call.commands(plainTurn(1).slice(0, 2)); await hold.wait(); call.commands(plainTurn(1).slice(2)); } } }, async (home) => {
+  await withHome(
+    { teacher: { async turn(call) { call.commands(plainTurn(1).slice(0, 2)); await hold.wait(); call.commands(plainTurn(1).slice(2)); } } },
+      async (home) => {
     const id = await home.start('季風');
     const page = await home.page(`/lessons/${id}`, { width: 880, height: 1000 });
     await page.locator('.wb-item').first().waitFor();
@@ -199,7 +218,8 @@ test('T93 上課頁上方的按鈕在任何寬度都不蓋住白板標題，也�
 });
 
 test('T93 板書比較長時縮窄視窗，按鈕也不蓋住標題；學習者自己稍微捲過也一樣', () => withHome({
-  teacher: { turn: (call) => call.commands([say('看'), write('long', Array.from({ length: 10 }, (_, i) => `<p>第 ${i} 行</p>`).join(''), 'board', '白板'), choices()]) },
+  teacher: { turn: (call) =>
+    call.commands([say('看'), write('long', Array.from({ length: 10 }, (_, i) => `<p>第 ${i} 行</p>`).join(''), 'board', '白板'), choices()]) },
 }, async (home) => {
   const id = await home.start('季風');
   await home.whenStatus(id, 'ready');

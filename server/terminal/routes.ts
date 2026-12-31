@@ -1,5 +1,4 @@
 // 白板頁的每一個網址。
-import fs from 'node:fs';
 import type http from 'node:http';
 import { FRAME_PATH } from '../../shared/board/interactive.ts';
 import { MATERIAL_MAX_BYTES } from '../../shared/rules.ts';
@@ -10,9 +9,9 @@ import { learnerBlueprint } from '../library/blueprint.ts';
 import { LessonError } from '../library/errors.ts';
 import { builtInTutor } from '../library/preferences.ts';
 import { readLessonHead } from '../library/store.ts';
-import { fontAt } from '../page/fonts.ts';
-import { frameCsp, newNonce, pageCsp } from '../page/limits.ts';
-import { buildPage, framePage } from '../page/page.ts';
+import { fontReply, framed, pictureReply, type Reply } from '../http/files.ts';
+import { newNonce, pageCsp } from '../page/limits.ts';
+import { buildPage } from '../page/page.ts';
 import type { Feed } from './feed.ts';
 import { addMaterialFile, addMaterialUrl } from './materials.ts';
 import { readJson, readUpload, whyRefused } from './requests.ts';
@@ -23,12 +22,12 @@ function send(res: http.ServerResponse, status: number, body: object): void {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(JSON.stringify(body));
 }
-function sendFile(res: http.ServerResponse, file: string, type: string, cache: string): void {
-  res.writeHead(200, { 'content-type': type, 'cache-control': cache });
-  res.end(fs.readFileSync(file));
+function sendFile(res: http.ServerResponse, { headers, body }: Reply): void {
+  res.writeHead(200, headers);
+  res.end(body);
 }
-function sendPage(res: http.ServerResponse, html: string): void {
-  res.writeHead(200, { 'content-type': HTML, 'cache-control': 'no-store' });
+function sendPage(res: http.ServerResponse, html: string, headers: Record<string, string> = {}): void {
+  res.writeHead(200, { 'content-type': HTML, 'cache-control': 'no-store', ...headers });
   res.end(html);
 }
 
@@ -43,9 +42,9 @@ export function lessonRoutes(dir: string, feed: Feed) {
 
   const routes: Record<string, (r: Request) => void | Promise<void>> = {
     'GET /': ({ res, nonce }) => sendPage(res, buildPage({ mode: 'live', data: { head: headForTerminal() }, nonce })),
-    [`GET ${FRAME_PATH}`]({ res, nonce }) {
-      res.setHeader('content-security-policy', frameCsp(nonce));
-      sendPage(res, framePage(nonce));
+    [`GET ${FRAME_PATH}`]({ res }) {
+      const { html, headers } = framed();
+      sendPage(res, html, headers);
     },
     'GET /stream': ({ req, res }) => feed.connect(req, res),
     'GET /lesson': ({ res }) => send(res, 200, { head: headForTerminal(), blueprint: learnerBlueprint(dir) }),
@@ -80,7 +79,7 @@ export function lessonRoutes(dir: string, feed: Feed) {
     const name = decodeURIComponent(url.pathname.slice('/assets/'.length));
     const picture = feed.picture(name);
     if (!picture) return send(res, 404, { error: 'not found' });
-    sendFile(res, picture.file, picture.mimeType, 'no-store');
+    sendFile(res, pictureReply(picture));
   }
 
   function handle(r: Request): void | Promise<void> {
@@ -88,8 +87,8 @@ export function lessonRoutes(dir: string, feed: Feed) {
     const { pathname } = r.url;
     const route = `${method} ${pathname}`;
     if (Object.hasOwn(routes, route)) return routes[route](r);
-    const font = method === 'GET' ? fontAt(pathname) : undefined;
-    if (font) return sendFile(r.res, font, 'font/woff2', 'max-age=86400');
+    const font = method === 'GET' ? fontReply(pathname) : null;
+    if (font) return sendFile(r.res, font);
     if (method === 'GET' && pathname.startsWith('/assets/')) return sendPicture(r);
     send(r.res, 404, { error: 'not found' });
   }

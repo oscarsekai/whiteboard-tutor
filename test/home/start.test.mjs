@@ -6,10 +6,10 @@ import http from 'node:http';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
-import { processStart } from '../server/teacher/processes.ts';
-import { freshCopy, makeHome, skillDir, tempDir } from './helpers.mjs';
-import { closeBrowser, enter, entry, freePort, launch, raw, startHome, until } from './home-helpers.mjs';
-import { DEFAULT_PORT, occupy, withDefaultPort } from './server-helpers.mjs';
+import { processStart } from '../../server/teacher/processes.ts';
+import { freshCopy, makeHome, skillDir, tempDir } from '../helpers.mjs';
+import { closeBrowser, enter, entry, freePort, launch, raw, startHome, until } from '../home-helpers.mjs';
+import { DEFAULT_PORT, occupy, withDefaultPort } from '../server-helpers.mjs';
 
 after(closeBrowser);
 
@@ -38,7 +38,8 @@ test('T1、T3 第一次啟動自動打開首頁，印出的網址在另一個瀏
     await until(() => /Ctrl\+C.*\n.*Ctrl\+C.*\n/.test(first.output()), '啟動的訊息印完');
     assertBoth(first.output(), /^正在準備網頁，第一次會久一點…$/, /^Getting the pages ready\. The first time takes a little longer…$/);
     assertBoth(first.output(), /^白板家教：http:\S+$/, /^Whiteboard Tutor is running at the address above\.$/);
-    assertBoth(first.output(), /^這個網址只能用一次；要在別的瀏覽器打開，再執行一次 npm start。$/, /^This address works only once\. To open it in another browser, run npm start again\.$/);
+    assertBoth(first.output(), /^這個網址只能用一次；要在別的瀏覽器打開，再執行一次 npm start。$/,
+      /^This address works only once\. To open it in another browser, run npm start again\.$/);
     assertBoth(first.output(), /^要關掉時在這裡按 Ctrl\+C。$/, /^To stop it, press Ctrl\+C here\.$/);
     assert.equal(fs.existsSync(abandoned), false, '清掉中斷的建置');
     for (const url of [opened, printed]) {
@@ -61,7 +62,9 @@ test('T1、T3 第一次啟動自動打開首頁，印出的網址在另一個瀏
     fs.appendFileSync(path.join(project, 'server', 'home', 'app.ts'), '\n// 更新過\n');
     const updated = start();
     assert.equal(await updated.exited, 0);
-    assertBoth(updated.output(), /^提醒：正在跑的是舊版程式/, new RegExp(`^Note: an older version is still running\\. Stop it first \\(process ${first.child.pid}, press Ctrl\\+C in its terminal\\), then run npm start again\\.$`));
+    assertBoth(updated.output(), /^提醒：正在跑的是舊版程式/,
+      new RegExp(['^Note: an older version is still running\\. Stop it first ',
+        `\\(process ${first.child.pid}, press Ctrl\\+C in its terminal\\), then run npm start again\\.$`].join('')));
     assert.equal((await until(() => updated.opened().length && updated.opened(), '一樣打開')).length, 1);
   } finally {
     await browser.close();
@@ -76,7 +79,8 @@ test('T2 預設 port 被占用時換一個，印出的網址打得開', () => wi
   try {
     const url = await run.printed();
     assert.notEqual(new URL(url).port, String(DEFAULT_PORT));
-    assertBoth(run.output(), /^port 4317 被別的程式占用/, new RegExp(`^Port 4317 is used by another program\\. Using ${new URL(url).port} instead\\.$`));
+    assertBoth(run.output(), /^port 4317 被別的程式占用/,
+      new RegExp(`^Port 4317 is used by another program\\. Using ${new URL(url).port} instead\\.$`));
     assert.equal((await raw(url, url)).status, 200);
   } finally {
     await run.stop();
@@ -106,13 +110,15 @@ test('T4 Node 太舊時說明需要的版本，結束碼非 0', () => {
   fs.writeFileSync(fake, "Object.defineProperty(process, 'versions', { value: Object.assign({}, process.versions, { node: '22.9.0' }) });");
   const r = spawnSync(process.execPath, ['-r', fake, entry], { encoding: 'utf8', env: { ...makeHome().env, BROWSER: 'none' } });
   assert.notEqual(r.status, 0);
-  assertBoth(r.stderr, /需要 Node\.js 24 以上，現在是 22\.9\.0/, /^Whiteboard Tutor needs Node\.js 24 or later\. This is 22\.9\.0\. Update Node\.js, then try again\.$/);
+  assertBoth(r.stderr, /需要 Node\.js 24 以上，現在是 22\.9\.0/,
+    /^Whiteboard Tutor needs Node\.js 24 or later\. This is 22\.9\.0\. Update Node\.js, then try again\.$/);
 });
 
 test('還沒跑過 npm install：說要先執行它，不丟原始的錯誤，結束碼非 0', async () => {
   const run = launch(makeHome(), { program: path.join(freshCopy({ installed: false }), 'bin', 'home.cjs') });
   assert.equal(await run.exited, 1);
-  assertBoth(run.output(), /^沒辦法啟動：找不到需要的套件，請先在這個資料夾執行 npm install。$/, /^Can’t start: some packages are missing\. Run npm install in this folder first\.$/);
+  assertBoth(run.output(), /^沒辦法啟動：找不到需要的套件，請先在這個資料夾執行 npm install。$/,
+    /^Can’t start: some packages are missing\. Run npm install in this folder first\.$/);
   assert.doesNotMatch(run.output(), /Cannot find|node:internal/);
 });
 
@@ -133,10 +139,12 @@ test('--port 填錯、打不開瀏覽器、在跑的首頁沒有回應：中英�
   const broken = http.createServer((req, res) => res.writeHead(500).end());
   await new Promise((r) => broken.listen(0, '127.0.0.1', r));
   try {
-    fs.writeFileSync(path.join(h.home, 'home-server.json'), JSON.stringify({ pid: process.pid, start: processStart(process.pid), port: broken.address().port, version: 'x' }));
+    fs.writeFileSync(path.join(h.home, 'home-server.json'),
+      JSON.stringify({ pid: process.pid, start: processStart(process.pid), port: broken.address().port, version: 'x' }));
     const again = launch(h);
     assert.equal(await again.exited, 1);
-    assertBoth(again.output(), new RegExp(`^沒辦法啟動：首頁（程序 ${process.pid}）沒有回應，請先關掉它再試一次$`), new RegExp(`^Can’t start: the home page \\(process ${process.pid}\\) isn’t responding\\. Stop it first, then try again\\.$`));
+    assertBoth(again.output(), new RegExp(`^沒辦法啟動：首頁（程序 ${process.pid}）沒有回應，請先關掉它再試一次$`),
+      new RegExp(`^Can’t start: the home page \\(process ${process.pid}\\) isn’t responding\\. Stop it first, then try again\\.$`));
   } finally {
     broken.closeAllConnections();
     broken.close();
@@ -156,10 +164,12 @@ test('T5、設計 T55 沒有 cookie、假造的 cookie、用過的代碼都進�
     const id = await home.start('只有我能看的主題');
     const used = home.run.output().match(/http:\S+/)[0];
     const [name, value] = home.cookie().split('=');
-    const forged = [undefined, `${name}=${'a'.repeat(48)}.${'b'.repeat(64)}`, `${name}=${value.slice(0, -1)}${value.endsWith('0') ? '1' : '0'}`, `${name}=${other.cookie().split('=')[1]}`];
+    const forged = [undefined, `${name}=${'a'.repeat(48)}.${'b'.repeat(64)}`,
+      `${name}=${value.slice(0, -1)}${value.endsWith('0') ? '1' : '0'}`, `${name}=${other.cookie().split('=')[1]}`];
     for (const cookie of forged) {
       const headers = cookie ? { cookie } : {};
-      for (const target of ['/', `/lessons/${id}`, '/api/lessons', `/api/lessons/${id}`, `/api/lessons/${id}/stream`, '/api/preferences', '/api/teachers', used]) {
+      for (const target of ['/', `/lessons/${id}`, '/api/lessons', `/api/lessons/${id}`, `/api/lessons/${id}/stream`, '/api/preferences',
+        '/api/teachers', used]) {
         const res = await raw(home.base, target, { headers });
         assert.equal(res.status, 401, `${target} ${cookie}`);
         assert.match(res.text, /在白板家教的資料夾裡執行 npm start，會自動用預設瀏覽器打開首頁。如果你用的是別的瀏覽器，把終端機印出的網址貼過來。/);
@@ -212,7 +222,9 @@ test('T6 其他網站的 Origin 或 Host 被拒絕，課程資料沒有改變', 
   try {
     const { host, port } = new URL(home.base);
     const before = (await home.api('GET', '/api/preferences')).json.tutor;
-    const wrong = [{ origin: 'https://evil.example' }, { origin: 'null' }, { origin: `http://localhost:${port}` }, { origin: `http://127.0.0.1:1` }, { host: 'evil.example' }, { host: `localhost:${port}` }, { host: `evil.example:${port}`, origin: `http://evil.example:${port}` }];
+    const wrong = [
+      { origin: 'https://evil.example' }, { origin: 'null' }, { origin: `http://localhost:${port}` }, { origin: `http://127.0.0.1:1` },
+      { host: 'evil.example' }, { host: `localhost:${port}` }, { host: `evil.example:${port}`, origin: `http://evil.example:${port}` }];
     for (const headers of wrong) {
       const send = (method, target, body) => raw(home.base, target, { method, body, headers: { ...home.headers(), ...headers } });
       assert.equal((await send('POST', '/api/lessons', { topic: '別人開的', mode: 'topic' })).status, 403, JSON.stringify(headers));
@@ -220,11 +232,13 @@ test('T6 其他網站的 Origin 或 Host 被拒絕，課程資料沒有改變', 
       assert.equal((await send('GET', '/api/lessons')).status, 403);
     }
     // 表單送得出來的格式也不收
-    const form = await raw(home.base, '/api/lessons', { method: 'POST', headers: { ...home.headers(), 'content-type': 'text/plain' }, body: { topic: '別人開的', mode: 'topic' } });
+    const form = await raw(home.base, '/api/lessons',
+      { method: 'POST', headers: { ...home.headers(), 'content-type': 'text/plain' }, body: { topic: '別人開的', mode: 'topic' } });
     assert.equal(form.status, 415);
     assert.deepEqual((await home.api('GET', '/api/lessons')).json, { unreadable: 0, lessons: [] });
     assert.equal((await home.api('GET', '/api/preferences')).json.tutor, before);
-    const ok = await raw(home.base, '/api/preferences', { method: 'PUT', body: { tutor: 'fixer' }, headers: { ...home.headers(), origin: `http://${host}` } });
+    const ok = await raw(home.base, '/api/preferences',
+      { method: 'PUT', body: { tutor: 'fixer' }, headers: { ...home.headers(), origin: `http://${host}` } });
     assert.equal(ok.json.tutor, 'fixer');
   } finally {
     await home.close();

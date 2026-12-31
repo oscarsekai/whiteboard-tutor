@@ -1,6 +1,7 @@
 // 收請求：從哪裡來的、內容多大、是不是 JSON。
 import type http from 'node:http';
 import { MATERIAL_TOO_BIG } from '../../shared/rules.ts';
+import { originProblem, WRONG_ORIGIN } from '../http/origin.ts';
 import { LessonError } from '../library/errors.ts';
 
 const BODY_MAX = 1_000_000;
@@ -42,13 +43,11 @@ export function readUpload(req: http.IncomingMessage, limit: number): Promise<Bu
   });
 }
 
-/**
- * 這個請求為什麼不能收；可以收時 null。別的網站也能叫瀏覽器送請求到這台電腦，所以只認自己的網址：
- * Host 不對是網域名稱被改指到本機，Origin 不對是別的網頁送的。互動圖的隔離框什麼都不連，它的 Origin（null）不用放行。
- */
+/** 這個請求為什麼不能收；可以收時 null。 */
 export function whyRefused(req: http.IncomingMessage): string | null {
-  const { host, origin } = req.headers;
   const port = req.socket.localPort;
-  if (!['localhost', '127.0.0.1', '[::1]'].some((name) => host === `${name}:${port}`)) return `請用 http://localhost:${port}/ 打開`;
-  return origin === undefined || origin === `http://${host}` ? null : '不接受其他網站送來的請求';
+  const { host, origin } = req.headers;
+  const problem = originProblem({ host, origin }, ['localhost', '127.0.0.1', '[::1]'].map((name) => `${name}:${port}`));
+  if (problem === 'wrong_host') return `請用 http://localhost:${port}/ 打開`;
+  return problem && WRONG_ORIGIN;
 }

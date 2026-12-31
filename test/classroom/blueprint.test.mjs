@@ -1,11 +1,11 @@
-// 首頁的教案與課程格式：下課前看得到哪幾段、不合格時重寫、複習包、不支援的課。首頁 server 的 HTTP，後面是假的 AI。
+// 教案與課程格式：下課前看得到哪幾段、不合格時重寫、複習包、不支援的課。首頁 server 的 HTTP，後面是假的 AI。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { choices, commands, plan, PLAN_PARTS, question, say, VALID_BLUEPRINT, write } from './helpers.mjs';
-import { asked, attach, plainTurn, until, withHome } from './home-helpers.mjs';
-import { STATIC_SVG } from './interactive-helpers.mjs';
+import { choices, commands, plan, PLAN_PARTS, question, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { asked, attach, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { STATIC_SVG } from '../interactive-helpers.mjs';
 
 const TITLES = Object.keys(PLAN_PARTS);
 const post = (home, id, event) => home.api('POST', `/api/lessons/${id}/events`, event);
@@ -21,7 +21,8 @@ const MARKED = plan({
 const marksIn = (text) => [...'甲乙丙丁戊己庚辛'].filter((m) => text.includes(`記號${m}`)).join('');
 const MARKS = '甲乙丙丁戊己庚辛';
 
-test('設計 T43、T45、T46、T47 三種目的：下課前、下課後、再繼續上看得到哪幾段；下載的複習包跟畫面一樣', () => withHome({ teacher: { plan: (call) => call.say(MARKED) } }, async (home) => {
+test('設計 T43、T45、T46、T47 三種目的：下課前、下課後、再繼續上看得到哪幾段；下載的複習包跟畫面一樣', () =>
+  withHome({ teacher: { plan: (call) => call.say(MARKED) } }, async (home) => {
   const seen = { topic: MARKS, homework: '甲乙丙丁戊己庚', exam: '' };
   for (const [mode, before] of Object.entries(seen)) {
     const id = await home.start(`課 ${mode}`, { mode, materialIds: [attach(home, { kind: 'text', name: '講義.txt', text: '內容' })] });
@@ -30,7 +31,8 @@ test('設計 T43、T45、T46、T47 三種目的：下課前、下課後、再繼
     assert.equal(marksIn(now), before, `${mode} 下課前`);
     if (mode !== 'exam') assert.deepEqual(titlesIn(now), TITLES, `${mode} 八個標題照順序`);
     if (mode === 'homework') assert.match(now, /## 完整解答\n\n下課後就看得到解答$/);
-    if (mode === 'exam') assert.equal(now, '## 學完能做到什麼\n看得懂快取（第一行）\n\n## 查證來源\n- https://example.com/docs\n- 講義.txt\n- 未上網查證\n\n下課後就看得到完整教案');
+    if (mode === 'exam') assert.equal(now,
+      '## 學完能做到什麼\n看得懂快取（第一行）\n\n## 查證來源\n- https://example.com/docs\n- 講義.txt\n- 未上網查證\n\n下課後就看得到完整教案');
 
     await post(home, id, { kind: 'end' });
     await home.whenStatus(id, 'done');
@@ -91,14 +93,17 @@ test('設計 T44 教案不合格：請老師照問題重寫；連續三次都不
   await home.whenStatus(id, 'ready');
 }));
 
-test('設計 T44 AI 寫教案前先說了一句話：那句不存、也不用重寫', () => withHome({ teacher: { plan: (call) => call.say(`我會先查資料，再整理成教案。\n${VALID_BLUEPRINT}`) } }, async (home) => {
+test('設計 T44 AI 寫教案前先說了一句話：那句不存、也不用重寫', () =>
+  withHome({ teacher: { plan: (call) => call.say(`我會先查資料，再整理成教案。\n${VALID_BLUEPRINT}`) } }, async (home) => {
   const id = await home.start('季風');
   await home.whenStatus(id, 'ready');
   assert.equal(home.teacher.of('plan').length, 1);
   assert.equal(await planOf(home, id), VALID_BLUEPRINT);
 }));
 
-test('設計 T44 上課中補教案寫得不合格：原本的教案不變，課照上', () => withHome({ teacher: { revise_plan: (call) => call.say(BAD.順序錯[0]), plan: (call) => call.say(asked(call).includes('不合格') ? BAD.順序錯[0] : VALID_BLUEPRINT) } }, async (home) => {
+test('設計 T44 上課中補教案寫得不合格：原本的教案不變，課照上', () =>
+  withHome({ teacher: { revise_plan: (call) => call.say(BAD.順序錯[0]), plan: (call) =>
+    call.say(asked(call).includes('不合格') ? BAD.順序錯[0] : VALID_BLUEPRINT) } }, async (home) => {
   const id = await home.start('季風');
   await home.whenStatus(id, 'ready');
   assert.equal((await home.api('POST', '/api/materials', { kind: 'url', url: 'https://example.com/a', lessonId: id })).status, 201);
@@ -108,7 +113,8 @@ test('設計 T44 上課中補教案寫得不合格：原本的教案不變，課
   assert.equal(await planOf(home, id), VALID_BLUEPRINT);
 }));
 
-test('藏答案的課，老師多寫的標題裡有答案：停下來的原因不顯示那個標題', () => withHome({ teacher: { plan: (call) => call.say(`${VALID_BLUEPRINT}\n## 答案是 42\n如上\n`) } }, async (home) => {
+test('藏答案的課，老師多寫的標題裡有答案：停下來的原因不顯示那個標題', () =>
+  withHome({ teacher: { plan: (call) => call.say(`${VALID_BLUEPRINT}\n## 答案是 42\n如上\n`) } }, async (home) => {
   const id = await home.start('作業', { mode: 'homework' });
   assert.match((await home.whenStatus(id, 'not_ready')).error.detail, /多了別的段落，只能有/);
   assert.ok(!(await home.api('GET', `/api/lessons/${id}`)).text.includes('答案是 42'));
@@ -116,8 +122,10 @@ test('藏答案的課，老師多寫的標題裡有答案：停下來的原因�
 
 // ---- 不支援的課與接著上 ----
 const headFile = (home, id) => path.join(home.lessonDir(id), 'lesson.json');
-const editHead = (home, id, change) => fs.writeFileSync(headFile(home, id), JSON.stringify(change(JSON.parse(fs.readFileSync(headFile(home, id), 'utf8')))));
-const filesOf = (dir) => fs.readdirSync(dir, { recursive: true }).sort().filter((f) => fs.statSync(path.join(dir, f)).isFile()).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]);
+const editHead = (home, id, change) =>
+  fs.writeFileSync(headFile(home, id), JSON.stringify(change(JSON.parse(fs.readFileSync(headFile(home, id), 'utf8')))));
+const filesOf = (dir) => fs.readdirSync(dir, { recursive: true }).sort().filter((f) => fs.statSync(path.join(dir, f)).isFile())
+  .map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]);
 
 test('設計 T53 沒有格式版本、版本比程式新的課：算進讀不出來的堂數，打開說明不支援，檔案都不變；其他課照常', () => withHome({}, async (home) => {
   const [old, newer, fine] = [await home.start('沒有版本'), await home.start('比較新'), await home.start('正常的')];
@@ -129,9 +137,12 @@ test('設計 T53 沒有格式版本、版本比程式新的課：算進讀不出
   const list = (await home.api('GET', '/api/lessons')).json;
   assert.deepEqual([list.unreadable, list.lessons.map((l) => l.id)], [2, [fine]]);
   for (const id of [old, newer]) {
-    for (const [method, target, body] of [['GET', ''], ['GET', '/stream'], ['GET', '/review'], ['POST', '/events', { kind: 'ask', type: 'chat', text: '嗨' }], ['PATCH', '', { title: '改名' }], ['PATCH', '', { tutor: 'chef' }], ['PUT', '/seen', { seen: 1 }], ['DELETE', '']]) {
+    for (const [method, target, body] of [['GET', ''], ['GET', '/stream'], ['GET', '/review'],
+      ['POST', '/events', { kind: 'ask', type: 'chat', text: '嗨' }], ['PATCH', '', { title: '改名' }], ['PATCH', '', { tutor: 'chef' }],
+        ['PUT', '/seen', { seen: 1 }], ['DELETE', '']]) {
       const res = await home.api(method, `/api/lessons/${id}${target}`, body);
-      assert.deepEqual([res.status, res.json?.error.code, res.json?.error.message], [409, 'unsupported_format', '這堂課的格式不支援'], `${method} ${target}`);
+      assert.deepEqual([res.status, res.json?.error.code, res.json?.error.message], [409, 'unsupported_format', '這堂課的格式不支援'],
+        `${method} ${target}`);
     }
   }
   assert.deepEqual([old, newer].map((id) => filesOf(home.lessonDir(id))), before);
@@ -154,17 +165,20 @@ test('設計 T53 記著不存在的老師編號：預設與課程都用文老師
   assert.equal((await home.lesson(next)).tutor, 'steady');
 }));
 
-test('設計 T49 上到一半的課，存檔不符合題目的規則（考題沒有題目、題目後面還有圖）：照樣接著上，原本的一條都沒變', () => withHome({ teacher: { turn: (call) => call.commands(plainTurn(3)) } }, async (home) => {
+test('設計 T49 上到一半的課，存檔不符合題目的規則（考題沒有題目、題目後面還有圖）：照樣接著上，原本的一條都沒變', () =>
+  withHome({ teacher: { turn: (call) => call.commands(plainTurn(3)) } }, async (home) => {
   const { dir } = JSON.parse(home.h.run(['new', '--title', '上到一半']).stdout);
   const id = path.basename(dir);
   assert.equal(home.h.run(['plan', dir, '-'], { input: VALID_BLUEPRINT }).status, 0);
   const svg = STATIC_SVG.replace('<rect', '<g data-layer="底"><rect').replace('</svg>', '</g></svg>');
   const turns = [
     [say('開場'), write('t1', '<p>第一塊</p>', 'board', '白板'), choices(['甲', '乙'], 'quiz')],
-    [question('q', '<p>題目</p>', 'board'), { do: 'show', id: 'fig', board: 'board', as: 'sketch', svg, walk: [{ layer: '底', words: '看這裡' }] }, choices(['甲', '乙'], 'quiz')],
+    [question('q', '<p>題目</p>', 'board'),
+      { do: 'show', id: 'fig', board: 'board', as: 'sketch', svg, walk: [{ layer: '底', words: '看這裡' }] }, choices(['甲', '乙'], 'quiz')],
   ];
   const file = path.join(dir, 'commands.jsonl');
-  fs.writeFileSync(file, turns.flatMap((cmds, i) => cmds.map((c, n) => `${JSON.stringify({ ...c, turn: i + 1, n, closing: false })}\n`)).join(''));
+  fs.writeFileSync(file, turns.flatMap((cmds, i) => cmds.map((c, n) => `${JSON.stringify({ ...c, turn: i + 1, n, closing: false })}\n`))
+    .join(''));
   const before = fs.readFileSync(file, 'utf8');
   assert.equal((await post(home, id, { kind: 'answer', turn: 2, optionIndex: 1 })).status, 200);
   assert.equal((await home.whenStatus(id, 'ready')).turns, 3);

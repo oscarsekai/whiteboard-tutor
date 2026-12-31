@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { choices, commands, say, write } from './helpers.mjs';
-import { asked, closeBrowser, until, withHome } from './home-helpers.mjs';
-import { fakeImageService, PNG_BASE64 } from './fake-image.mjs';
+import { choices, commands, say, write } from '../helpers.mjs';
+import { asked, closeBrowser, until, withHome } from '../home-helpers.mjs';
+import { fakeImageService, PNG_BASE64 } from '../fake-image.mjs';
 
 after(closeBrowser);
 
 const KEY = 'test-key-AQ.fake-picture';
 const picture = { do: 'show', id: 'pic', as: 'picture', describe: 'A sketch of 季風', caption: '風從海上來', board: 'board' };
-const diagram = { ...picture, as: 'sketch', describe: undefined, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect x="20" y="20" width="300" height="200" fill="none" stroke="#2563a8"/></svg>' };
+const diagram = { ...picture, as: 'sketch', describe: undefined,
+  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">'
+    + '<rect x="20" y="20" width="300" height="200" fill="none" stroke="#2563a8"/></svg>' };
 const withPicture = () => {
   let n = 0;
   return (call) => call.commands([say('看圖'), write(`t${++n}`, `<p>第 ${n} 塊</p>`, 'board', '白板'), ...(n === 1 ? [picture] : []), choices()]);
@@ -28,7 +30,8 @@ async function withPictures(service, options, fn) {
   }
 }
 
-test('T92 有 key：server 生圖並補上，重新打開與複習包都有；老師碰不到 key', () => withPictures({ delay: 4000 }, { env: { GEMINI_API_KEY: KEY }, teacher: { turn: withPicture() } }, async (home, fake) => {
+test('T92 有 key：server 生圖並補上，重新打開與複習包都有；老師碰不到 key', () =>
+  withPictures({ delay: 4000 }, { env: { GEMINI_API_KEY: KEY }, teacher: { turn: withPicture() } }, async (home, fake) => {
   const page = await home.page(); // 先開好瀏覽器，才來得及看到「正在畫」
   const id = await home.start('季風');
   await page.goto(`${home.base}lessons/${encodeURIComponent(id)}?cps=1000&wcps=1000`);
@@ -48,7 +51,8 @@ test('T92 有 key：server 生圖並補上，重新打開與複習包都有；�
   assert.equal(fake.requests.length, 1, '同一張只畫一次');
 }));
 
-test('T92 沒有 key：老師收到改畫 SVG 的規則；還是用了插圖時請它重寫成 SVG，不呼叫生圖服務', () => withPictures({}, { teacher: { turn: withPicture(), fix: (call) => call.commands([diagram]) } }, async (home, fake) => {
+test('T92 沒有 key：老師收到改畫 SVG 的規則；還是用了插圖時請它重寫成 SVG，不呼叫生圖服務', () =>
+  withPictures({}, { teacher: { turn: withPicture(), fix: (call) => call.commands([diagram]) } }, async (home, fake) => {
   const id = await home.start('季風');
   await home.whenStatus(id, 'ready');
   assert.match(home.teacher.of('turn')[0].prompt, /這堂課沒有 key，不能用 as:"picture"，場景改用 as:"sketch" 畫 SVG/);
@@ -60,7 +64,8 @@ test('T92 沒有 key：老師收到改畫 SVG 的規則；還是用了插圖時�
   assert.equal(fake.requests.length, 0);
 }));
 
-test('T92 生圖失敗：顯示插圖沒畫成，課照上', () => withPictures({ status: 500 }, { env: { GEMINI_API_KEY: KEY }, teacher: { turn: withPicture() } }, async (home) => {
+test('T92 生圖失敗：顯示插圖沒畫成，課照上', () =>
+  withPictures({ status: 500 }, { env: { GEMINI_API_KEY: KEY }, teacher: { turn: withPicture() } }, async (home) => {
   const id = await home.start('季風');
   const page = await home.page(`/lessons/${id}`);
   await seen(page).getByText('插圖沒畫成').waitFor();
@@ -70,7 +75,8 @@ test('T92 生圖失敗：顯示插圖沒畫成，課照上', () => withPictures(
   assert.ok(!fs.readFileSync(path.join(home.lessonDir(id), 'assets.json'), 'utf8').includes(KEY));
 }));
 
-test('T92 圖還沒畫好就關掉首頁：重開後直接下載複習包，圖也補得上', () => withPictures({ delay: 60_000 }, { env: { GEMINI_API_KEY: KEY }, teacher: { turn: withPicture() } }, async (home, fake) => {
+test('T92 圖還沒畫好就關掉首頁：重開後直接下載複習包，圖也補得上', () =>
+  withPictures({ delay: 60_000 }, { env: { GEMINI_API_KEY: KEY }, teacher: { turn: withPicture() } }, async (home, fake) => {
   const id = await home.start('季風');
   await home.whenStatus(id, 'ready');
   await home.api('POST', `/api/lessons/${id}/events`, { kind: 'end' });

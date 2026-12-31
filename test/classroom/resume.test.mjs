@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { choices, events, say, write } from './helpers.mjs';
-import { asked, closeBrowser, plainTurn, until, withHome } from './home-helpers.mjs';
+import { choices, events, say, write } from '../helpers.mjs';
+import { asked, closeBrowser, plainTurn, until, withHome } from '../home-helpers.mjs';
 
 after(closeBrowser);
 
@@ -14,7 +14,9 @@ const button = (page, name) => page.getByRole('button', { name });
 /** 第一回合兩塊板書，之後照常。 */
 const twoBlocks = () => {
   let n = 0;
-  return { turn: (call) => call.commands(++n === 1 ? [say('開場'), write('a', '<p>第一塊</p>', 'board', '白板'), write('b', '<p>第二塊</p>', 'board'), choices()] : plainTurn(n)) };
+  return { turn: (call) =>
+    call.commands(++n === 1 ? [say('開場'), write('a', '<p>第一塊</p>', 'board', '白板'), write('b', '<p>第二塊</p>', 'board'), choices()]
+      : plainTurn(n)) };
 };
 const seenIs = (home, id, n) => until(async () => (await home.lesson(id)).seen === n, `看到第 ${n} 條`);
 /** 等一段時間，確定沒有自己動起來。 */
@@ -74,7 +76,8 @@ test('T63 從頭重播：從第一條開始播、看得到當時選的；課程�
   await home.api('PUT', `/api/lessons/${id}/seen`, { seen: 5 });
   const snapshot = async () => {
     const dir = home.lessonDir(id);
-    return { files: fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isFile()).sort().map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]), listed: (await home.api('GET', '/api/lessons')).json };
+    return { files: fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isFile()).sort()
+      .map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]), listed: (await home.api('GET', '/api/lessons')).json };
   };
   const page = await home.page(`/lessons/${id}`);
   await item(page, 'b').waitFor();

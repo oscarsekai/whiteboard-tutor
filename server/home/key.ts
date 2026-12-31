@@ -64,7 +64,8 @@ export function openKey(root: string) {
     useCode: (code: string): boolean => codes.delete(code),
     /** 證明自己讀得到鑰匙，但不把鑰匙送出去：那個 port 上也可能是別的程式。 */
     proof: (port: number, at = Date.now()): { at: number; proof: string } => ({ at, proof: sign(`enter:${port}:${at}`) }),
-    proofOk: (port: number, given: { at: number; proof: string }): boolean => Math.abs(Date.now() - given.at) < PROOF_MS && sameText(given.proof, sign(`enter:${port}:${given.at}`)),
+    proofOk: (port: number, given: { at: number; proof: string }): boolean =>
+      Math.abs(Date.now() - given.at) < PROOF_MS && sameText(given.proof, sign(`enter:${port}:${given.at}`)),
   };
 }
 export type HomeKey = ReturnType<typeof openKey>;

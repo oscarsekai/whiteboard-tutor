@@ -14,7 +14,6 @@ import { lessonRoutes } from './routes.ts';
 
 const DEFAULT_PORT = 4317;
 const POLL_MS = 80;
-const PING_MS = 15_000;
 
 /** 用預設的 port；被占用就由系統挑。指定的 port 被占用就丟錯。 */
 async function openPort(servers: [http.Server, http.Server], port: number | undefined): Promise<number> {
@@ -53,14 +52,14 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
     closeAll();
     throw e;
   }
-  const timers = [setInterval(feed.poll, POLL_MS), setInterval(feed.ping, PING_MS)];
+  const polling = setInterval(feed.poll, POLL_MS);
 
   let stopping = false;
   const shutdown = async (): Promise<void> => {
     if (stopping) return;
     stopping = true;
     let failed = false;
-    timers.forEach((t) => clearInterval(t));
+    clearInterval(polling);
     try {
       await feed.finish();
       await terminalWrite(dir, () => terminalReview(dir)).catch((e) => {

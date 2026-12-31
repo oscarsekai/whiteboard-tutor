@@ -1,4 +1,4 @@
-// 手機寬度與只用鍵盤：T93、T94。首頁、紀錄欄與上課頁上方的按鈕另外在 home-page、home-records-page、home-verify。
+// 手機寬度與只用鍵盤：T93、T94。首頁、紀錄欄與上課頁上方的按鈕另外在 home-page、home-records-page、classroom/web-check。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { choices, question, say, VALID_BLUEPRINT, write } from './helpers.mjs';

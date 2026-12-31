@@ -6,11 +6,18 @@
 - `server/`：後端。
   - `server/files/`：不分哪一種檔的工具：讀自己的存檔、原子寫入、寫入鎖、程序還在不在。
   - `server/library/`：課程庫，只有它能碰課程資料夾；教材、插圖檔、自訂老師、偏好設定、終端機白板 server 的登記也在這裡。
-  - `server/classroom/`：上課流程，收事件、檢查回合、生圖、推給網頁。
+  - `server/classroom/`：上課流程；`index.ts` 只把下面幾塊接起來。
+    - `queue.ts`：排隊，同時最多兩堂在寫、同一堂課一次只做一件事。
+    - `run/`：執行一次，把一堂課往前寫一步。逾時、檢查 AI、補教案、重寫只看這裡，對外只給進度與一個結果。
+    - `push.ts`、`snapshot.ts`：推送，開著的網頁看到的課程狀態、新指令、插圖。
+    - `actions/`：課程動作（開課、發問、附教材、換 AI、接手…）。課程狀態怎麼變只在這裡決定。
+    - `readable.ts`：AI 能不能帶這些教材的判斷表；`slow-check.ts`：要等幾分鐘的看圖測試。
+    - 其他是終端機的事件與回合、生圖。
   - `server/teacher/`：老師，在檔案鎖裡執行 AI。
   - `server/page/`：把播放器打包成白板頁（`page.ts` 的合併清單）、首頁前端的成品、字型、內容安全限制；播放器本身在 `player/`。
   - `server/review/`：單檔複習包。
-  - `server/home/`：首頁 server：啟動、進門鑰匙、HTTP。只轉呼叫課程庫、老師、上課流程，不放上課邏輯。
+  - `server/http/`：首頁與終端機共用的來源檢查、推送的傳送方式、送檔案。
+  - `server/home/`：首頁 server：啟動、進門鑰匙、HTTP（`app.ts` 照順序接起來）。只轉呼叫課程庫、老師、上課流程，不放上課邏輯。
   - `server/terminal/`：終端機上課的白板 server。
 - `shared/`：server 和瀏覽器共用的規則與型別，不能用 Node 的功能。
   - `shared/board/`：白板指令與教案的規則，都是純函式；檢查程式語法要用 Node，由 `server/classroom/syntax.ts` 傳進去。函數圖的算式與座標在 `shared/board/plot/`。
@@ -26,7 +33,7 @@
   - `live.js`、`review.js`：白板頁與複習包各自的外掛。
 - `web/`：首頁前端，React，照 feature 分資料夾。成品在 `web/dist/<版本>/`，程式一改就會重新建置。
 - `SKILL.md`、`references/`：老師的規則。
-- `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`。
+- `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`，「執行一次」用記憶體裡的假 AI 測（`test/classroom/run-once.test.mjs`）。
 
 改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
 
@@ -34,7 +41,7 @@
 
 - 首頁的 cookie 只能看課程；改資料和 `/api/teachers*` 還要帶網頁權杖（標頭 `x-whiteboard-page`，每次啟動換新）。寫腳本直接打 API 時要兩個都帶。
 - 送給學習者的教案一律經過 `learnerBlueprint`，停下來的原因經過 `withoutAnswer`；繞過去會讓學習者在下課前看到答案。
-- 會停掉或重新叫老師的動作要包在 `flow.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；放在外面做完後，要重新確認開始前看到的狀態還成立。
+- 會停掉或重新叫老師的動作要包在 `queue.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；上課中一律走 `slow-check.ts` 的 `during`：排隊內先查、排隊外等、回到排隊內再查一次才寫入。
 - 改課程的教案、指令、事件、課程資料只有兩種方式：網頁用課程庫的 `write`，終端機用 `server/library/writes.ts` 的 `terminalWrite`（子命令用 `terminalWriteSync`）。要先查什麼、怎麼拿寫入鎖都包在裡面，拿到的 `LessonWriter` 才能改檔案。`writeAnyway` 不查終端機，只給它的說明列的那幾件事用。網頁上課的狀態（`library.update`）與插圖不拿鎖，各只有一個程序會寫。
 - 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`，格式在 `shared/schemas/`；檢查過仍用原本那份資料，不認得的欄位要留著。
 - agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/agents/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。

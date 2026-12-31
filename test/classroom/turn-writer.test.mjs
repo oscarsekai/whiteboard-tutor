@@ -1,9 +1,9 @@
 // 網頁上課時老師寫錯白板指令：請它重寫、跳過、補題目，課照上。首頁 server 的 HTTP，後面是假的 AI。
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { choices, commands, question, say, write } from './helpers.mjs';
-import { asked, until, withHome } from './home-helpers.mjs';
-import { STATIC_SVG } from './interactive-helpers.mjs';
+import { choices, commands, question, say, write } from '../helpers.mjs';
+import { asked, until, withHome } from '../home-helpers.mjs';
+import { STATIC_SVG } from '../interactive-helpers.mjs';
 
 const DEFAULT_ASK = ['繼續', '換個方式講'];
 const saved = (home, id) => commands(home.lessonDir(id));
@@ -48,7 +48,8 @@ const WRONG = {
 };
 
 test('設計 T40 填錯的指令：請老師重寫那一條並說出可以用的值；重寫兩次還是錯就跳過，其他照播', () => withHome({}, async (home) => {
-  const cases = Object.fromEntries(Object.entries(WRONG).map(([name, [bad]]) => [name, { turn: [first, bad, say('照常講'), choices()], fix: [bad] }]));
+  const cases = Object.fromEntries(Object.entries(WRONG)
+    .map(([name, [bad]]) => [name, { turn: [first, bad, say('照常講'), choices()], fix: [bad] }]));
   const got = await teach(home, cases);
   for (const [name, [, problem]] of Object.entries(WRONG)) {
     const { cmds, fixes } = got[name];
@@ -59,7 +60,8 @@ test('設計 T40 填錯的指令：請老師重寫那一條並說出可以用的
 }));
 
 test('設計 T40 重寫對了就接在原本的位置；存檔帶回合、第幾條與是不是收尾', () => withHome({}, async (home) => {
-  const { 改好: { cmds, fixes } } = await teach(home, { 改好: { turn: [first, WRONG.放哪裡[0], choices()], fix: [write('x', '<p>改好的</p>', 'board')] } });
+  const { 改好: { cmds, fixes } } = await teach(home,
+    { 改好: { turn: [first, WRONG.放哪裡[0], choices()], fix: [write('x', '<p>改好的</p>', 'board')] } });
   assert.deepEqual(cmds, [first, write('x', '<p>改好的</p>', 'board'), choices()].map((c, n) => ({ ...c, turn: 1, n, closing: false })));
   assert.equal(fixes.length, 1);
 }));
@@ -73,7 +75,8 @@ test('設計 T42 少了題目：請老師補一條，補好了放在 ask 前面�
   const got = await teach(home, {
     老師補好: { turn: [first, say('想一想'), quiz], fix: [question('q', '<p>哪一個比較快？</p>', 'board')] },
     最後一段講稿: { turn: [first, say('前一句'), say('a < b 對嗎？'), toWrite({ task: '寫出理由' })], fix: [say('不是題目')] },
-    邊畫邊講的也算: { turn: [say('先看圖'), { do: 'show', id: 'fig', board: 'board', title: '白板', as: 'sketch', svg: layered, walk }, quiz], fix: [say('不是題目')] },
+    邊畫邊講的也算: { turn: [say('先看圖'), { do: 'show', id: 'fig', board: 'board', title: '白板', as: 'sketch', svg: layered, walk }, quiz],
+      fix: [say('不是題目')] },
     沒有講稿用要寫什麼: { turn: [first, toWrite({ task: '寫出理由' })], fix: [say('不是題目')] },
     沒有講稿的考題: { turn: [first, quiz], fix: [say('不是題目')] },
     沒有講稿的自己寫: { turn: [first, toWrite()], fix: [say('不是題目')] },
@@ -184,7 +187,8 @@ test('設計 T66 帶標題的那條寫成跳脫字元、又被跳過：後面的
   for (const name of Object.keys(bad)) {
     const id = await home.start(name);
     await home.whenStatus(id, 'ready');
-    assert.deepEqual(saved(home, id).map((c) => [c.id, c.board, c.title]), [['a', 'board', '白板'], ['c', '新板', name === '解不開的跳脫' ? String.raw`面積 \(x\)` : '名人 "A"'], [undefined, undefined, undefined]], name);
+    assert.deepEqual(saved(home, id).map((c) => [c.id, c.board, c.title]),
+      [['a', 'board', '白板'], ['c', '新板', name === '解不開的跳脫' ? String.raw`面積 \(x\)` : '名人 "A"'], [undefined, undefined, undefined]], name);
   }
 }));
 
@@ -205,19 +209,23 @@ test('設計 T68 超過張數、字數、尺寸，或沒有生圖 key：請老�
   assert.match(got.圖太小.fixes[0], /W 在 240–680、H 在 180–480/);
   assert.match(got.選項不對.fixes[0], /about 是 next 時 options 要 2–3 個/);
   for (const name of ['沒有生圖', '講太長', '圖太小']) assert.deepEqual(brief(got[name].cmds), ['a', ['繼續', '換個例子']], name);
-  for (const name of ['選項不對', '沒有選項']) assert.deepEqual([got[name].cmds.length, got[name].cmds.at(-1).about, got[name].cmds.at(-1).options], [2, 'next', DEFAULT_ASK], name);
+  for (const name of ['選項不對', '沒有選項']) assert.deepEqual([got[name].cmds.length, got[name].cmds.at(-1).about, got[name].cmds.at(-1).options],
+    [2, 'next', DEFAULT_ASK], name);
   assert.equal(got.沒有選項.fixes.length, 0);
 }));
 
-test('設計 T68 有生圖 key：一回合第二張插圖不收', () => withHome({ env: { GEMINI_API_KEY: 'fake-key', WHITEBOARD_TUTOR_IMAGE_ENDPOINT: 'http://127.0.0.1:9' } }, async (home) => {
+test('設計 T68 有生圖 key：一回合第二張插圖不收', () =>
+  withHome({ env: { GEMINI_API_KEY: 'fake-key', WHITEBOARD_TUTOR_IMAGE_ENDPOINT: 'http://127.0.0.1:9' } }, async (home) => {
   const picture = (id) => ({ do: 'show', id, board: 'board', as: 'picture', describe: '一座山' });
-  const { 兩張: { cmds, fixes } } = await teach(home, { 兩張: { turn: [first, picture('p1'), picture('p2'), choices()], fix: [picture('p2')] } });
+  const { 兩張: { cmds, fixes } } = await teach(home,
+    { 兩張: { turn: [first, picture('p1'), picture('p2'), choices()], fix: [picture('p2')] } });
   assert.match(fixes[0], /一回合最多 1 張 picture/);
   assert.deepEqual(brief(cmds), ['a', 'p1', ['繼續', '換個例子']]);
 }));
 
 test('收尾回合：題目與 ask 不收，也不會補選項', () => withHome({ teacher: {
-  final: (call) => call.commands([say('今天學到這些'), write('summary', '<p>重點整理</p>', 'board'), question('q', '<p>再考一題</p>', 'board'), choices()]),
+  final: (call) =>
+    call.commands([say('今天學到這些'), write('summary', '<p>重點整理</p>', 'board'), question('q', '<p>再考一題</p>', 'board'), choices()]),
   fix: (call) => call.commands([choices()]),
 } }, async (home) => {
   const id = await home.start('收尾');

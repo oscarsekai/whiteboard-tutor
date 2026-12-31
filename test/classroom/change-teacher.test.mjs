@@ -1,11 +1,13 @@
-// 每堂課換老師（API）：T46、T47、T50、T53、T98。畫面在 home-change-teacher-page.test.mjs。
+// 每堂課換老師（API）：T46、T47、T50、T53、T98。畫面在 test/home-change-teacher-page.test.mjs。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { commands, VALID_BLUEPRINT } from './helpers.mjs';
-import { addModel, asked, attach, COMMAND_TEACHER, contract, fakeComputer, gate, plainTurn, sees, until, withHome, withModel } from './home-helpers.mjs';
+import { commands, VALID_BLUEPRINT } from '../helpers.mjs';
+import { addModel, asked, attach, COMMAND_TEACHER, contract, fakeComputer, gate, plainTurn, sees, until, withHome,
+  withModel } from '../home-helpers.mjs';
 
-const change = (home, id, sourceId, more = {}) => home.api('PATCH', `/api/lessons/${id}`, { teacher: { sourceId, ...more.teacher }, ...(more.confirmed ? { confirmed: true } : {}) });
+const change = (home, id, sourceId, more = {}) =>
+  home.api('PATCH', `/api/lessons/${id}`, { teacher: { sourceId, ...more.teacher }, ...(more.confirmed ? { confirmed: true } : {}) });
 const post = (home, id, event) => home.api('POST', `/api/lessons/${id}/events`, event);
 const defaultId = async (home) => (await home.api('GET', '/api/teachers')).json.defaultId;
 
@@ -15,7 +17,8 @@ contract('T46 在甲課換老師：甲課下一回合由新來源回答，前面
   await home.whenStatus(b, 'ready');
   const res = await change(home, a, 'codex', { teacher: { model: 'codex-test', effort: 'high' } });
   assert.equal(res.status, 200, res.text);
-  assert.deepEqual([res.json.teacher.sourceId, res.json.teacher.name, res.json.teacher.model, res.json.teacher.effort], ['codex', 'Codex', 'codex-test', 'high']);
+  assert.deepEqual([res.json.teacher.sourceId, res.json.teacher.name, res.json.teacher.model, res.json.teacher.effort],
+    ['codex', 'Codex', 'codex-test', 'high']);
   for (const id of [a, b]) {
     await post(home, id, { kind: 'answer', turn: 1, optionIndex: 0 });
     await home.whenStatus(id, 'ready');
@@ -31,7 +34,9 @@ contract('T46 在甲課換老師：甲課下一回合由新來源回答，前面
 contract('T47 換成看不懂圖、不能上網的來源：先說明哪些讀不到，確認才換；換過去之後照常上課', () => withModel({}, async (home, service) => {
   sees(home, ['claude']);
   const mine = await addModel(home, service);
-  const materialIds = [attach(home, { kind: 'images', name: '圖.png' }), attach(home, { kind: 'url', name: 'https://example.com/a', url: 'https://example.com/a' }), attach(home, { kind: 'text', name: '講義.txt', text: '光走直線' })];
+  const materialIds = [attach(home, { kind: 'images', name: '圖.png' }),
+    attach(home, { kind: 'url',
+      name: 'https://example.com/a', url: 'https://example.com/a' }), attach(home, { kind: 'text', name: '講義.txt', text: '光走直線' })];
   const id = await home.start('光', { materialIds });
   await home.whenStatus(id, 'ready');
   assert.equal(home.teacher.of('plan')[0].images.length, 1);
@@ -177,10 +182,13 @@ contract('T50 上到一半的課：自己填的腳本內容變了，下一回合
   const pc = fakeComputer();
   const dir = path.dirname(pc.plant('開放/readme.txt'));
   const log = path.join(dir, 'steps.txt');
-  const script = pc.plant('開放/teacher.sh', COMMAND_TEACHER.replace('prompt=$(cat)', `prompt=$(cat)\ncase "$prompt" in *格式測試*) echo 檢查 >> '${log}' ;; *) echo 上課 >> '${log}' ;; esac`));
+  const script = pc.plant('開放/teacher.sh',
+    COMMAND_TEACHER.replace('prompt=$(cat)',
+      `prompt=$(cat)\ncase "$prompt" in *格式測試*) echo 檢查 >> '${log}' ;; *) echo 上課 >> '${log}' ;; esac`));
   const steps = () => fs.readFileSync(log, 'utf8').trim().split('\n');
   await withHome({ h: pc.h, agents: [] }, async (home) => {
-    const mine = (await home.api('POST', '/api/teachers', { kind: 'command', command: { file: '/bin/sh', args: [script], folders: [dir] } })).json;
+    const mine = (
+      await home.api('POST', '/api/teachers', { kind: 'command', command: { file: '/bin/sh', args: [script], folders: [dir] } })).json;
     await home.api('PUT', '/api/teachers/default', { id: mine.id });
     const id = await home.start('光');
     await home.whenStatus(id, 'ready');

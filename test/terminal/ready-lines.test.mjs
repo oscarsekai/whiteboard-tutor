@@ -1,8 +1,8 @@
 // serve 說明插圖用哪一種、material 事件不能從 POST /event 寫入。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeHome, newLesson, events, sleep } from './helpers.mjs';
-import { startServer, postEvent } from './server-helpers.mjs';
+import { makeHome, newLesson, events, sleep } from '../helpers.mjs';
+import { startServer, postEvent } from '../server-helpers.mjs';
 
 /** 等 serve 印出第二行。 */
 async function secondLine(s) {
@@ -33,7 +33,8 @@ test('T74 POST /event 帶 type: "material" → 400 拒收、不寫事件', async
   const s = await startServer(h, dir);
   try {
     const before = events(dir).length;
-    const r = await postEvent(s.url, { name: 'learner_said', type: 'material', text: '', material: { kind: 'url', url: 'https://example.com/a' } });
+    const r = await postEvent(s.url,
+      { name: 'learner_said', type: 'material', text: '', material: { kind: 'url', url: 'https://example.com/a' } });
     assert.equal(r.status, 400);
     assert.match(r.json.error, /material/);
     assert.equal(events(dir).length, before);
