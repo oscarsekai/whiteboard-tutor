@@ -1,41 +1,12 @@
 // 一整回合的檢查，與網頁上課時逐條的檢查。只有純函式：沒有副作用、不丟錯，問題用文字回傳；
 // 歷史紀錄由呼叫端讀好傳進來。
 import type { BoardCommand } from '../lesson.ts';
-import { DEFAULT_LANGUAGE, isPicture, nonEmpty, type Language } from '../rules.ts';
+import { DEFAULT_LANGUAGE, nonEmpty, type Language } from '../rules.ts';
 import { applyToState, commandProblems, stateOf, WORD_LIMITS, type BoardState } from './commands.ts';
+import { fieldsOf, type Fields } from './fields.ts';
+import type { SyntaxProblem } from './figures/figure.ts';
 import { hasEnded, turnFor } from './history.ts';
-import { INTERACTIVE, isInteractive, isPlaceholder } from './interactive.ts';
-import type { SyntaxProblem } from './interactive-check.ts';
-import { fieldsOf, PICTURE, type Fields } from './show.ts';
-
-/** 互動圖的數量：都算 id；占位算進這回合，換成完整的互動圖才算進這堂課。 */
-function interactiveCountProblems(history: Fields[], cmds: (Fields | null)[], turn: number): string[] {
-  const ids = (list: (Fields | null)[]) => new Set(list.filter(isInteractive).map((c) => c?.id));
-  const incoming = ids(cmds);
-  if (!incoming.size) return [];
-  const p: string[] = [];
-  const mine = ids([...history.filter((c) => c.turn === turn), ...cmds]);
-  if (mine.size > INTERACTIVE.perTurn) p.push(`一回合最多 ${INTERACTIVE.perTurn} 個互動圖（這回合用了 ${[...mine].join('、')}）`);
-  const before = ids(history.filter((c) => !isPlaceholder(c)));
-  if (new Set([...before, ...incoming]).size > INTERACTIVE.perLesson) {
-    p.push(`一堂課最多 ${INTERACTIVE.perLesson} 個互動圖（已經用了 ${[...before].join('、')}），改寫這幾個可以`);
-  }
-  return p;
-}
-
-/** 插圖的數量與 key；這回合前面已經送出的也算。 */
-function pictureCountProblems(history: Fields[], cmds: (Fields | null)[], hasImageKey: boolean, turn: number): string[] {
-  const pics = cmds.filter(isPicture).length;
-  if (!pics) return [];
-  const p: string[] = [];
-  const sent = history.filter((c) => c.turn === turn && isPicture(c)).length;
-  // 沒有 key 時插圖一定生不出來：先擋下來，白板頁才不會出現「插圖沒畫成」
-  if (!hasImageKey) p.push('沒有生圖 key，不能用 picture：改用 as:"sketch" 畫 SVG 場景（見 whiteboard-dsl.md）');
-  if (sent + pics > PICTURE.perTurn) p.push(`一回合最多 ${PICTURE.perTurn} 張 picture（這回合 ${sent + pics} 張）`);
-  const before = history.filter(isPicture).length;
-  if (before + pics > PICTURE.perLesson) p.push(`一堂課最多 ${PICTURE.perLesson} 張 picture（已經有 ${before} 張）`);
-  return p;
-}
+import { isFigure, quotaProblems, REPLACEMENTS_TEXT } from './show.ts';
 
 /** 這個結尾要先有題目；next 可有可無。 */
 export const needsQuestion = (c: Fields | null | undefined): boolean => c?.do === 'ask' && (c.about === 'quiz' || c.about === 'write');
@@ -48,13 +19,11 @@ export type CheckCommand = (o: NextCommand, c: unknown) => string[];
 
 /** 逐條檢查，回傳這一條的問題。整回合才看得出來的（有沒有 ask、ask 之前有沒有題目）由呼叫端處理。 */
 export function nextCommandProblems(o: NextCommand & { syntaxProblem: SyntaxProblem }, c: unknown): string[] {
-  const { history, turn } = o;
+  const { language = DEFAULT_LANGUAGE, ...rest } = o;
   const one = [Array.isArray(c) ? null : fieldsOf(c)];
-  const context = { part: false, closing: o.closing, limits: WORD_LIMITS[o.language ?? DEFAULT_LANGUAGE], syntaxProblem: o.syntaxProblem };
   return [
-    ...commandProblems(c, stateOf(history, turn), context),
-    ...pictureCountProblems(history, one, o.hasImageKey, turn),
-    ...interactiveCountProblems(history, one, turn),
+    ...commandProblems(c, stateOf(o.history, o.turn), { ...rest, part: false, limits: WORD_LIMITS[language] }),
+    ...quotaProblems(one, o).flatMap(({ problems }) => problems),
   ];
 }
 
@@ -105,20 +74,23 @@ export function turnProblems(lesson: TurnLesson, given: unknown[], { final, part
   const turn = turnFor(history, final);
   const state = stateOf(history, turn);
   const cmds = given.map(fieldsOf);
+  const before: Fields[] = [...history]; // 這一批前面幾條也算，補上回合
   cmds.forEach((c, i) => {
-    const context = { part, closing: final, limits: WORD_LIMITS[DEFAULT_LANGUAGE], syntaxProblem };
+    const context = { history: before, turn, part, closing: final, hasImageKey, limits: WORD_LIMITS[DEFAULT_LANGUAGE], syntaxProblem };
     problems.push(...commandProblems(given[i], state, context).map((msg) => `第 ${i + 1} 條（${c?.do ?? '?'}）：${msg}`));
     // 格式錯的指令已經列進問題；能定位的仍記進狀態，後面的檢查才看得到它
     if (c && nonEmpty(c.id) && nonEmpty(c.board)) applyToState(state, c, true);
+    if (c) before.push({ ...c, turn });
   });
-  // 張數要整回合一起算，算完再說是哪幾條
-  const linesOf = (test: (c: Fields | null) => boolean) => `第 ${cmds.flatMap((c, i) => (test(c) ? [i + 1] : [])).join('、')} 條（show）：`;
-  problems.push(...pictureCountProblems(history, cmds, hasImageKey, turn).map((msg) => linesOf(isPicture) + msg));
-  problems.push(...interactiveCountProblems(history, cmds, turn).map((msg) => linesOf(isInteractive) + msg));
+  // 數量要整回合一起算，算完再說是哪幾條
+  for (const { as, problems: found } of quotaProblems(cmds, { history, turn, hasImageKey })) {
+    const lines = cmds.flatMap((c, i) => (isFigure(as)(c) ? [i + 1] : []));
+    problems.push(...found.map((msg) => `第 ${lines.join('、')} 條（show）：${msg}`));
+  }
   // 前段送的占位，要在同一回合收尾前換上完整的圖
   if (!part && !final) {
     for (const [id, block] of state.blocks) {
-      if (block.placeholder) problems.push(`占位 ${id} 還沒換上：後段要用同一個 id 送完整的 play 或 sketch`);
+      if (block.placeholder) problems.push(`占位 ${id} 還沒換上：後段要用同一個 id 送完整的 ${REPLACEMENTS_TEXT}`);
     }
   }
   return [...problems, ...endingProblems(cmds, state, { final, part })];

@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
 import type { CheckCommand } from '../../shared/board/turn.ts';
-import type { Fields } from '../../shared/board/show.ts';
+import type { Fields } from '../../shared/board/fields.ts';
 import { runModel } from './adapters/models.ts';
 import { runLocal, lockedCommand } from './local.ts';
 import { lockLeaks, lockStatus } from './lock/index.ts';

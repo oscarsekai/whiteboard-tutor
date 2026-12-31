@@ -1,13 +1,12 @@
-// 互動圖：送出時的檢查、`POST /event` 與播放器共用的規則。
+// 互動圖：送出時的檢查（figures/play）、`POST /event` 與播放器共用的規則。
 // 只有常數與純函式：沒有副作用、不丟錯；檢查類的函式用回傳的原因字串表示不合格。
 import { nonEmpty } from '../rules.ts';
 
 type Command = { [field: string]: unknown };
 
-/** 各種上限：長度算字元、height 是畫布像素的範圍、perTurn 與 perLesson 算不同的 id。 */
-export const INTERACTIVE = {
-  htmlMax: 20_000, height: [240, 480], stepsMax: 4, valuesMax: 2000, stateMax: 200, perTurn: 1, perLesson: 3,
-};
+/** 數值轉成 JSON、狀態句最多幾個字元。 */
+const VALUES_MAX = 2000;
+const STATE_MAX = 200;
 
 /** 白板頁的隔離框放在本機 server 的這個位置。 */
 export const FRAME_PATH = '/frame';
@@ -29,7 +28,7 @@ export function valuesProblem(values: unknown): string | null {
   if (!list.length) return '至少要有一項數值';
   if (!list.every((v) => typeof v === 'string' || typeof v === 'boolean' || Number.isFinite(v))) return '每一項只能是數字、字串或布林值';
   const size = codePoints(JSON.stringify(values));
-  if (size > INTERACTIVE.valuesMax) return `轉成 JSON 最多 ${INTERACTIVE.valuesMax} 個字元（${size} 個）`;
+  if (size > VALUES_MAX) return `轉成 JSON 最多 ${VALUES_MAX} 個字元（${size} 個）`;
   return null;
 }
 
@@ -37,7 +36,7 @@ export function valuesProblem(values: unknown): string | null {
 export function stateProblem(state: unknown): string | null {
   if (!nonEmpty(state)) return '要是非空字串';
   const size = codePoints(state.trim());
-  return size > INTERACTIVE.stateMax ? `最多 ${INTERACTIVE.stateMax} 個字元（${size} 個）` : null;
+  return size > STATE_MAX ? `最多 ${STATE_MAX} 個字元（${size} 個）` : null;
 }
 
 /** 老師的最後位置：把每一步的 set 依序累加。沒有 walk 時是空物件。 */

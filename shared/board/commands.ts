@@ -2,9 +2,10 @@
 // 錯誤文字會送回去讓 AI 照著改，改一個字都會影響它改得對不對。
 import { ASK_KINDS, asksToWrite, charCount, isQuestionNote, nonEmpty, type Language } from '../rules.ts';
 import { matchBoard, parseBoard, type BoardElement } from './board.ts';
+import { fieldsOf, wordsProblems, type Fields, type WordLimits } from './fields.ts';
+import type { FigureContext } from './figures/figure.ts';
 import { isPlaceholder } from './interactive.ts';
-import type { SyntaxProblem } from './interactive-check.ts';
-import { fieldsOf, FIGURES, showProblems, wordsProblems, type Fields, type WordLimits } from './show.ts';
+import { FIGURE_NAMES, showProblems } from './show.ts';
 
 const COMMANDS = ['say', 'note', 'show', 'mark', 'rest', 'ask'];
 const PLACES = ['body', 'question', 'recap'];
@@ -117,10 +118,11 @@ const restProblems = ({ seconds }: Fields): string[] => {
   return ok ? [] : [`seconds 要是 0 到 ${REST_MAX} 的數字，收到 ${JSON.stringify(seconds)}`];
 };
 
-export interface CommandContext { part: boolean; closing: boolean; limits: WordLimits; syntaxProblem: SyntaxProblem }
+export interface CommandContext extends Omit<FigureContext, 'prev'> { closing: boolean }
 
 /** 一條指令哪裡不合格；state 是排在它前面的。 */
-export function commandProblems(given: unknown, state: BoardState, { part, closing, limits, syntaxProblem }: CommandContext): string[] {
+export function commandProblems(given: unknown, state: BoardState, { closing, ...context }: CommandContext): string[] {
+  const { limits } = context;
   const c = Array.isArray(given) ? null : fieldsOf(given);
   if (!c) return ['要是一個 JSON 物件'];
   switch (c.do) {
@@ -129,8 +131,9 @@ export function commandProblems(given: unknown, state: BoardState, { part, closi
     case 'note':
       return noteProblems(c, state, closing);
     case 'show': {
-      if (typeof c.as !== 'string' || !FIGURES.includes(c.as)) return [oneOf('as', FIGURES, c.as)];
-      const show = showProblems(c, { limits, part, prev: state.blocks.get(c.id), syntaxProblem });
+      const { as } = c;
+      if (typeof as !== 'string' || !FIGURE_NAMES.includes(as)) return [oneOf('as', FIGURE_NAMES, as)];
+      const show = showProblems({ ...c, as }, { ...context, prev: state.blocks.get(c.id) });
       return [...placedProblems(c, state), ...questionOrderProblems(c, state, closing), ...show];
     }
     case 'mark':
