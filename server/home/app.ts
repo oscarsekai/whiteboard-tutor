@@ -7,7 +7,7 @@ import { getCookie, setCookie } from 'hono/cookie';
 import { streamSSE } from 'hono/streaming';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { z } from 'zod';
-import { FlowProblem, type Classroom } from '../classroom/flow.ts';
+import { FlowProblem, type Classroom } from '../classroom/index.ts';
 import type { Library } from '../library/index.ts';
 import { LessonError, UnsupportedLesson } from '../library/errors.ts';
 import { preferredLanguage, savePreferences } from '../library/preferences.ts';

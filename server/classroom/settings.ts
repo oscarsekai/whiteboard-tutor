@@ -19,13 +19,17 @@ export interface Times {
   material: number;
 }
 
-const DEFAULTS: Times = { stall: 90_000, quiet: 300_000, prepare: 900_000, turn: 600_000, check: 120_000, models: 15_000, voice: 60_000, material: 86_400_000 };
+const DEFAULTS: Times = {
+  stall: 90_000, quiet: 300_000, prepare: 900_000, turn: 600_000, check: 120_000, models: 15_000, voice: 60_000, material: 86_400_000,
+};
+const NAMES = ['stall', 'quiet', 'prepare', 'turn', 'check', 'models', 'voice', 'material'] as const;
 
 export function readTimes(): Times {
   const times = { ...DEFAULTS };
   for (const item of (process.env.WHITEBOARD_TUTOR_TIMES ?? '').split(',')) {
     const [name, value] = item.split('=');
-    for (const key of ['stall', 'quiet', 'prepare', 'turn', 'check', 'models', 'voice', 'material'] as const) if (key === name && Number(value) > 0) times[key] = Number(value);
+    const key = NAMES.find((n) => n === name);
+    if (key && Number(value) > 0) times[key] = Number(value);
   }
   return times;
 }

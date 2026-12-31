@@ -1,10 +1,10 @@
 // 寫一回合：老師寫好一條就檢查並存一條；不合格的先擱著，等這次輸出結束再請老師只重寫那一條。
-import type { LessonWriter } from '../library/store.ts';
-import type { BoardCommand, Language } from '../../shared/lesson.ts';
-import { asksToWrite, escapeHtml, isQuestionNote, nonEmpty } from '../../shared/rules.ts';
-import { nextInTurn } from '../../shared/board/history.ts';
-import { needsQuestion } from '../../shared/board/turn.ts';
-import { checkNextCommand } from './turn.ts';
+import type { LessonWriter } from '../../library/store.ts';
+import type { BoardCommand, Language } from '../../../shared/lesson.ts';
+import { asksToWrite, escapeHtml, isQuestionNote, nonEmpty } from '../../../shared/rules.ts';
+import { nextInTurn } from '../../../shared/board/history.ts';
+import { needsQuestion } from '../../../shared/board/turn.ts';
+import { checkNextCommand } from '../turn.ts';
 
 /** 同一條最多重寫幾次、一回合合計最多幾次；補題目也算進合計。 */
 const FIX_PER_LINE = 2;
@@ -15,9 +15,11 @@ const TEXTS: Record<Language, { next: string[]; write: string; quiz: string }> =
   en: { next: ['Continue', 'Explain it another way'], write: 'Write down your thinking', quiz: 'Pick an answer' },
 };
 
+const NO_QUESTION = '這回合還沒有題目。只輸出一條 place 是 question 的 note，把題目寫在這回合最後那塊白板上；原本的 ask 不用再寫';
+
 export interface TurnWriterOptions {
   /** 拿到這堂課的寫入鎖再做 act。 */
-  write(act: (w: LessonWriter) => void): Promise<void>;
+  write(act: (w: Pick<LessonWriter, 'commands'>) => void): Promise<void>;
   /** 課名；整堂課還沒有白板、又要由程式補題目時，拿來當白板的標題。 */
   title: string;
   language: Language;
@@ -81,14 +83,22 @@ export function createTurnWriter(o: TurnWriterOptions) {
     });
   }
 
+  /** 新白板沒寫標題，而帶著標題的那一條被跳過了：補上。 */
+  function withLostTitle(c: Fields): Fields {
+    const { board } = c;
+    if (typeof board !== 'string' || c.title !== undefined || o.commands.some((old) => old.board === board)) return c;
+    const title = titles.get(board);
+    return title === undefined ? c : { ...c, title };
+  }
+
   async function accept(line: string): Promise<Outcome> {
     const written = parseLine(line);
     if (!written) return { ok: false, problems: ['不是合法的 JSON 物件，一條指令要在同一行寫完'] };
-    const title = typeof written.board === 'string' && written.title === undefined && !o.commands.some((c) => c.board === written.board) ? titles.get(written.board) : undefined;
-    const c = title === undefined ? written : { ...written, title };
-    const problems: string[] = checkNextCommand({ history: o.commands, hasImageKey: o.hasImageKey, turn: o.turn, closing: o.closing, language: o.language }, c);
+    const c = withLostTitle(written);
+    const { commands: history, hasImageKey, turn, closing, language } = o;
+    const problems: string[] = checkNextCommand({ history, hasImageKey, turn, closing, language }, c);
     if (problems.length) return { ok: false, problems };
-    if (needsQuestion(c) && !hasQuestion()) return { ok: false, problems: ['這回合還沒有題目。只輸出一條 place 是 question 的 note，把題目寫在這回合最後那塊白板上；原本的 ask 不用再寫'], missing: c };
+    if (needsQuestion(c) && !hasQuestion()) return { ok: false, problems: [NO_QUESTION], missing: c };
     // 沒有內容可以選的不留：存下來就收不回，重試時會變成空白板加選項
     if (c.do === 'ask' && !hasContent()) rejected += `${line}\n`;
     else await append(c);
@@ -98,14 +108,22 @@ export function createTurnWriter(o: TurnWriterOptions) {
   /** 老師沒寫題目時由程式做一塊，讓學習者照常作答。 */
   function questionFor(ask: Fields): Fields {
     const turn = mine();
-    const said = turn.flatMap((c) => (c.do === 'say' ? [c.words] : Array.isArray(c.walk) ? c.walk.map((s: { words?: unknown }) => s.words) : [])).at(-1);
+    const wordsOf = (c: BoardCommand): unknown[] => {
+      if (c.do === 'say') return [c.words];
+      return Array.isArray(c.walk) ? c.walk.map((s: { words?: unknown }) => s.words) : [];
+    };
+    const said = turn.flatMap(wordsOf).at(-1);
     const text = [said, ask.task].find(nonEmpty) ?? TEXTS[o.language][asksToWrite(ask) ? 'write' : 'quiz'];
-    const used = (list: BoardCommand[]) => (list.findLast((c) => c.board !== undefined && c.place !== 'recap') ?? list.findLast((c) => c.board !== undefined))?.board;
+    const used = (list: BoardCommand[]) => {
+      const placed = list.filter((c) => c.board !== undefined);
+      return (placed.findLast((c) => c.place !== 'recap') ?? placed.at(-1))?.board;
+    };
     const board = used(turn) ?? used(o.commands);
     const taken = new Set(o.commands.map((c) => c.id));
     let id = `question-${o.turn}`;
     for (let n = 2; taken.has(id); n++) id = `question-${o.turn}-${n}`;
-    return { do: 'note', id, ...(board === undefined ? { board: 'board-1', title: o.title } : { board }), place: 'question', html: `<p>${escapeHtml(String(text))}</p>` };
+    const where = board === undefined ? { board: 'board-1', title: o.title } : { board };
+    return { do: 'note', id, ...where, place: 'question', html: `<p>${escapeHtml(String(text))}</p>` };
   }
 
   /** 先請老師補一次；補不成就用程式做的。之後 ask 就能存了。 */
@@ -149,7 +167,8 @@ export function createTurnWriter(o: TurnWriterOptions) {
         let result = await accept(line);
         // 引用的東西跳過了，重寫這一條也沒有用
         const fixable = !pointsToDropped(original);
-        for (let tries = 0; fixable && !result.ok && !result.missing && tries < FIX_PER_LINE && fixes < FIX_PER_TURN && !o.signal.aborted; tries++) {
+        for (let tries = 0; fixable && tries < FIX_PER_LINE && fixes < FIX_PER_TURN; tries++) {
+          if (result.ok || result.missing || o.signal.aborted) break;
           fixes += 1;
           line = (await o.fix(line, result.problems)) || line;
           result = await accept(line);

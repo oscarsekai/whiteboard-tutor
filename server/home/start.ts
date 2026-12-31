@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { createAdaptorServer } from '@hono/node-server';
 import { enterCodes } from '../../shared/schemas/home-requests.ts';
-import { openClassroom } from '../classroom/flow.ts';
+import { openClassroom } from '../classroom/index.ts';
 import { readApiKey } from '../classroom/image-key.ts';
 import { readTimes } from '../classroom/settings.ts';
 import { checkNextCommand } from '../classroom/turn.ts';
