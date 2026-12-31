@@ -7,7 +7,7 @@ import type { LessonEvent } from '../../shared/schemas/records.ts';
 import { learnerBlueprint } from '../library/blueprint.ts';
 import { LessonError } from '../library/errors.ts';
 import { readWebCheck } from '../library/home-record.ts';
-import { pictureFile, readPictures } from '../library/pictures.ts';
+import { pictureFile, pictureOf, readPictures } from '../library/pictures.ts';
 import { saveReview } from '../library/review-file.ts';
 import { readCommands, readEvents, readLessonHead } from '../library/store.ts';
 import { newNonce } from '../page/limits.ts';
@@ -31,8 +31,10 @@ function embedded(dir: string, file: string, mimeType: string | undefined): { st
   }
 }
 /** 已生好的插圖用 data URI 內嵌（複習包仍是單一檔案、不連 server）；沒生成的照失敗顯示。 */
-const embeddedAssets = (dir: string) => Object.fromEntries(Object.entries(readPictures(dir)).map(([key, { status, file, mimeType }]) =>
-  [key, status === 'ready' && file && !file.includes('/') ? embedded(dir, file, mimeType) : { status: 'failed' }]));
+const embeddedAssets = (dir: string) => Object.fromEntries(Object.entries(readPictures(dir)).map(([key, entry]) => {
+  const { status, file, mimeType } = pictureOf(entry) ?? {};
+  return [key, status === 'ready' && file && !file.includes('/') ? embedded(dir, file, mimeType) : { status: 'failed' }];
+}));
 
 /** 複習包裡放什麼。課程讀不出來時丟錯。 */
 function reviewData(dir: string) {

@@ -53,7 +53,7 @@ export function openFeed(dir: string) {
       res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', connection: 'keep-alive' });
       const stream = openStream((text) => res.write(text));
       for (const data of commands) stream.send({ event: 'replay', data });
-      for (const [key, entry] of Object.entries(illustrator.assets)) stream.send({ event: 'asset', data: { key, ...entry } });
+      for (const [key, entry] of illustrator.known()) stream.send({ event: 'asset', data: { key, ...entry } });
       stream.send({ event: 'replay_done', data: replayState() });
       clients.set(res, stream);
       req.on('close', () => {

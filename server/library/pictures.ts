@@ -2,16 +2,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { savedPicture, type SavedPicture } from '../../shared/schemas/pictures.ts';
+import { pictureStatusOnly, savedPicture, type SavedPicture } from '../../shared/schemas/pictures.ts';
 import { fits, readSaved, writeFileAtomic } from '../files/index.ts';
 import { FILES } from './names.ts';
 
-export type Pictures = Record<string, SavedPicture>;
+/** 每張插圖存著的原樣，看不懂的也在裡面：存回去時不能弄丟。要用哪一張時經過 pictureOf。 */
+export type Pictures = Record<string, unknown>;
 
-/** 每張插圖的狀態；還沒有插圖時是空物件。看不懂的那幾張當成沒有。檔案壞掉（不是合法 JSON）時丟錯，不拿空物件蓋掉它。 */
-export function readPictures(dir: string): Pictures {
-  const saved = readSaved(path.join(dir, FILES.assets), (text) => z.record(z.string(), z.unknown()).safeParse(JSON.parse(text)).data);
-  return Object.fromEntries(Object.entries(saved ?? {}).flatMap(([key, entry]) => (fits(savedPicture, entry) ? [[key, entry]] : [])));
+/** 每張插圖存著的原樣；還沒有插圖時是空物件。檔案壞掉（不是合法 JSON）時丟錯，不拿空物件蓋掉它。 */
+export const readPictures = (dir: string): Pictures =>
+  readSaved(path.join(dir, FILES.assets), (text) => z.record(z.string(), z.unknown()).safeParse(JSON.parse(text)).data) ?? {};
+
+/** 一張插圖的狀態；其他欄位看不懂時只有狀態，連狀態都看不懂、還沒有這一張時 null。 */
+export function pictureOf(entry: unknown): SavedPicture | null {
+  if (fits(savedPicture, entry)) return entry;
+  return pictureStatusOnly.safeParse(entry).data ?? null;
 }
 
 export const savePictures = (dir: string, pictures: Pictures): void =>

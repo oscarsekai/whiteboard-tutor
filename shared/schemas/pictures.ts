@@ -1,12 +1,15 @@
 // 插圖的狀態（assets.json），與生圖服務的回應。
 import { z } from 'zod';
 
+const pictureStatus = z.enum(['pending', 'ready', 'failed']);
 /** 一張插圖：ready 時 file 是圖檔名，failed 時 reason 是原因。 */
 export const savedPicture = z.looseObject({
-  status: z.enum(['pending', 'ready', 'failed']),
+  status: pictureStatus,
   file: z.string().optional(), mimeType: z.string().optional(), reason: z.string().optional(),
 });
 export type SavedPicture = z.infer<typeof savedPicture>;
+/** 其他欄位的型別不對時，只看狀態。 */
+export const pictureStatusOnly = z.object({ status: pictureStatus });
 
 const picturePart = z.looseObject({ inlineData: z.looseObject({ data: z.string().min(1), mimeType: z.string().optional() }) });
 /** 生圖成功的回應；一張圖以外的部分（例如說明文字）略過。 */

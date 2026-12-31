@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { isPicture, lessonLanguage, pictureKey, type Language } from '../../shared/rules.ts';
 import type { SavedPicture } from '../../shared/schemas/pictures.ts';
 import type { BoardCommand } from '../../shared/schemas/records.ts';
-import { pictureFile, readPictures, savePictureFile, savePictures } from '../library/pictures.ts';
+import { pictureFile, pictureOf, readPictures, savePictureFile, savePictures } from '../library/pictures.ts';
 import { readLessonHead } from '../library/store.ts';
 import { IMAGE_TIMEOUT_MS, requestImage } from './adapters/image.ts';
 import { readApiKey } from './image-key.ts';
@@ -43,6 +43,11 @@ export function createIllustrator(dir: string, onChange: (key: string, entry: Sa
   const running = new Map<string, Promise<void>>();
   const assets = readPictures(dir);
   let stopped = false;
+  /** 看得懂狀態的每一張。 */
+  const known = (): [key: string, SavedPicture][] => Object.entries(assets).flatMap(([key, entry]) => {
+    const picture = pictureOf(entry);
+    return picture ? [[key, picture]] : [];
+  });
   const save = (key: string, entry: SavedPicture): void => {
     if (stopped) return;
     assets[key] = entry;
@@ -72,10 +77,10 @@ export function createIllustrator(dir: string, onChange: (key: string, entry: Sa
   }
 
   return {
-    assets,
+    known,
     /** 畫好的那張圖在哪；名稱不在清單裡時 null。 */
     find(name: string): { file: string; mimeType: string } | null {
-      const entry = Object.values(assets).find((a) => a.status === 'ready' && a.file === name);
+      const [, entry] = known().find(([, a]) => a.status === 'ready' && a.file === name) ?? [];
       return entry?.file ? { file: pictureFile(dir, entry.file), mimeType: entry.mimeType || 'application/octet-stream' } : null;
     },
     /** 沒有在生圖時照檔案重讀：另一個程序（終端機那邊的白板 server）可能畫了新的。 */
@@ -88,7 +93,7 @@ export function createIllustrator(dir: string, onChange: (key: string, entry: Sa
     see(cmd: BoardCommand): void {
       if (!isPicture(cmd)) return;
       const key = pictureKey(cmd);
-      const st = assets[key]?.status;
+      const st = pictureOf(assets[key])?.status;
       if (running.has(key) || st === 'ready' || st === 'failed') return;
       running.set(key, generate(cmd).finally(() => running.delete(key)));
     },

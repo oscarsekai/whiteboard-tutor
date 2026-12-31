@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fakeImageService } from '../fake-image.mjs';
 import { choices, makeHome, newLesson, sendTurn, until, write } from '../helpers.mjs';
 import { plainTurn } from '../fake-teacher.mjs';
 import { withHome } from '../home-helpers.mjs';
+import { startServer } from '../server-helpers.mjs';
 
 const lessonWith = (home, title) => {
   const dir = newLesson(home.h, title);
@@ -160,3 +162,33 @@ test('T51 插圖狀態不是合法 JSON：說是哪個檔讀不出來，不會�
   assert.ok(stderr.startsWith(`存檔讀不出來：${file}\n`), stderr);
   assert.equal(fs.readFileSync(file, 'utf8'), '{壞掉');
 }));
+
+test('插圖狀態裡看不懂的那幾張：不重畫、存檔後原樣留著，複習包照沒畫成顯示', async () => {
+  const h = makeHome();
+  const service = await fakeImageService();
+  Object.assign(h.env, { WHITEBOARD_TUTOR_IMAGE_ENDPOINT: service.url, GEMINI_API_KEY: 'test-key' });
+  const dir = newLesson(h, '看不懂的插圖');
+  const picture = (id) => ({ do: 'show', id, board: 'board', as: 'picture', describe: id, caption: id });
+  sendTurn(h, dir, [write('a', '<p>板書</p>', 'board', '白板'), picture('odd-file'), choices()]);
+  sendTurn(h, dir, [picture('odd-reason'), choices()]);
+  sendTurn(h, dir, [picture('new'), choices()]);
+  const file = path.join(dir, 'assets.json');
+  const odd = {
+    'odd-file-t1': { status: 'ready', file: 5, later: 1 }, 'odd-reason-t2': { status: 'failed', reason: { code: 1 } },
+    unused: { status: 'later' }, empty: null,
+  };
+  fs.writeFileSync(file, JSON.stringify(odd));
+  const saved = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+  const server = await startServer(h, dir);
+  try {
+    await until(() => saved()['new-t3']?.status === 'ready', '新的那張畫好了');
+  } finally {
+    await server.stop();
+    await service.close();
+  }
+  const { 'new-t3': _drawn, ...rest } = saved();
+  assert.deepEqual(rest, odd);
+  assert.equal(service.requests.length, 1, '只畫新的那張');
+  const review = fs.readFileSync(path.join(dir, 'review.html'), 'utf8');
+  for (const key of Object.keys(odd)) assert.ok(review.includes(`"${key}":{"status":"failed"}`), key);
+});

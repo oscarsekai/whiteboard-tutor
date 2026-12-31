@@ -82,7 +82,7 @@ export function openPush({ library, teachers, live, opening }: PushOptions) {
       f.commands.slice(sent.total).forEach((command, i) => tell(id, { type: 'command', index: sent.total + i + 1, command }));
       sent.total = f.commands.length;
       resumePictures(f);
-      for (const [key, entry] of Object.entries(pictures(id).assets)) tell(id, { type: 'asset', key, entry });
+      for (const [key, entry] of pictures(id).known()) tell(id, { type: 'asset', key, entry });
       changed(id);
     }
   }
@@ -117,7 +117,7 @@ export function openPush({ library, teachers, live, opening }: PushOptions) {
       f.commands.forEach((command, i) => { if (i + 1 > from) send({ type: 'command', index: i + 1, command }); });
       // 終端機那邊在上課時插圖由它的 server 生，這裡只讀狀態
       resumePictures(f);
-      for (const [key, entry] of Object.entries(pictures(id).assets)) send({ type: 'asset', key, entry });
+      for (const [key, entry] of pictures(id).known()) send({ type: 'asset', key, entry });
       send({ type: 'state', lesson });
       const set = listeners.get(id) ?? new Set();
       if (!set.size) pushed.set(id, { mark: markOf(f), total: f.commands.length });
