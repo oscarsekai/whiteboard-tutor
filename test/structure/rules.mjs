@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { figureTableProblems, ownMarkupProblems } from './figures.mjs';
-import { CODE, cssImports, importsOf, parse, repoFiles, resolveImport, walk } from './files.mjs';
+import { CODE, cssImports, htmlPackages, importsOf, parse, repoFiles, resolveImport, TYPED, walk } from './files.mjs';
 import { areaOf, kindOf, MAY_IMPORT, packageProblem } from './tables.mjs';
 
 const MAX_LINES = 300;
@@ -108,7 +108,7 @@ function lessonProblems(file, program) {
 function anyProblems(file, program, comments) {
   if (!/^(server|shared|player|bin)\//.test(file)) return [];
   const found = comments.filter((c) => TURNED_OFF.test(c.value)).map((c) => `關掉檢查：${c.value.trim().slice(0, 60)}`);
-  if (!/\.tsx?$/.test(file)) found.push(...comments.filter((c) => anyInComment(c.value)).map(() => '註解裡的型別用了 any'));
+  if (!TYPED.test(file)) found.push(...comments.filter((c) => anyInComment(c.value)).map(() => '註解裡的型別用了 any'));
   walk(program, (n) => { if (n.type === 'TSAnyKeyword') found.push('用了 any'); });
   return found.map((detail) => ({ rule: '型別檢查', file, detail }));
 }
@@ -141,7 +141,9 @@ export function problemsIn(root) {
     startsPrograms: programStarter(new Map(files.map((f) => [f.file, f.imports]))),
   };
   const inTree = [...all.flatMap(fileKindProblems), ...figureTableProblems(files)];
-  return [...inTree, ...files.flatMap(({ file, code, imports, program, comments }) => [
+  const pages = all.filter((f) => f.endsWith('.html') && areaOf(f)).flatMap((file) =>
+    importProblems(file, htmlPackages(fs.readFileSync(path.join(root, file), 'utf8')), context));
+  return [...inTree, ...pages, ...files.flatMap(({ file, code, imports, program, comments }) => [
     ...sizeProblems(file, code),
     ...(imports ? importProblems(file, imports, context) : []),
     ...(program ? [...lessonProblems(file, program), ...anyProblems(file, program, comments), ...ownMarkupProblems(file, program)] : []),

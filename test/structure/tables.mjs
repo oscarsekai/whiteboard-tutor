@@ -14,7 +14,7 @@ export const MAY_IMPORT = {
   'server/review': ['server/library', 'server/page', 'server/files', 'shared'],
   'server/teacher': ['server/files', 'shared'],
   'server/classroom': ['server/library', 'server/teacher', 'server/review', 'server/files', 'shared'],
-  'server/http': ['server/library', 'server/page', 'server/files', 'shared'],
+  'server/http': ['server/page'],
   'server/home': [...without('server/terminal'), 'shared'],
   'server/terminal': [...without('server/home', 'server/teacher'), 'shared'],
   web: ['shared', 'player'],
@@ -48,6 +48,8 @@ export function kindOf(file) {
 const AI_SDK = /^(@ai-sdk|@openrouter|@anthropic-ai|@openai)\/|^openai$|^@google\/(genai|generative-ai)$/;
 const FRONTEND = /^(react|react-dom|@tanstack\/.*|@vitejs\/.*)$/;
 const WEB = ['react', 'react-dom', '@tanstack/react-query', '@tanstack/react-router'];
+/** 套件表的例外：首頁的範本用 <link> 直接拿白板的字型與數學式的樣式。 */
+const LINKED = { 'web/index.html': ['@fontsource/iansui', 'katex'] };
 const packageName = (to) => to.split('/').slice(0, to.startsWith('@') ? 2 : 1).join('/');
 
 /** 這個檔用這個套件（或 Node 內建模組）哪裡不對；可以用就 null。installed 是 package.json 寫的套件。 */
@@ -59,7 +61,7 @@ export function packageProblem(file, to, installed) {
   if (area === 'shared') return file.startsWith('shared/schemas/') && name === 'zod' ? null : 'shared 不能用套件與 Node 的功能';
   if (area === 'player') return ['katex', 'svg2roughjs'].includes(name) ? null : 'player 只能用 katex 與 svg2roughjs';
   if (area === 'web') {
-    if (WEB.includes(name)) return null;
+    if (WEB.includes(name) || LINKED[file]?.includes(name)) return null;
     const config = file === 'web/vite.config.ts' && (node || name === 'vite' || name === '@vitejs/plugin-react');
     return config ? null : 'web 只能用 React 與 TanStack 的查詢、路由';
   }

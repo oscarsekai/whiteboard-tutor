@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseSync } from 'vite';
 
-export const CODE = /\.(ts|tsx|js|mjs|cjs)$/;
+export const CODE = /\.([cm]?[jt]s|[jt]sx)$/;
+/** 有 TypeScript 型別的程式檔；其他的型別寫在註解裡。 */
+export const TYPED = /\.([cm]?ts|tsx)$/;
 
 /** repo 裡的全部檔案，含還沒加進 git 的；.gitignore 排除的、已經刪掉的不算。 */
 export function repoFiles(root) {
@@ -36,6 +38,10 @@ const onlyTypes = (n) => [n.importKind, n.exportKind].includes('type')
   || (n.specifiers?.length > 0 && n.specifiers.every((s) => [s.importKind, s.exportKind].includes('type')));
 const isImportMetaUrl = (n) => n?.type === 'MemberExpression' && n.object.type === 'MetaProperty' && n.property.name === 'url';
 
+/** import.meta.glob('…')：一次引用很多個檔，看不出是誰。 */
+const isGlob = ({ callee }) => callee.object?.type === 'MetaProperty'
+  && /^glob/.test(callee.property.name ?? textOf(callee.property) ?? '');
+
 const isCreateRequire = (n) => n?.type === 'CallExpression' && (n.callee.name ?? n.callee.property?.name) === 'createRequire';
 
 /** 這個節點引用了誰：{ to, typeOnly }；不是引用就 null。to 是 null 代表寫成算出來的，看不出是誰。requires 是當 require 用的名字。 */
@@ -47,6 +53,7 @@ function importOf(n, requires) {
   if (n.type === 'TSImportType') return { to: textOf(n.source ?? n.argument?.literal ?? n.argument), typeOnly: true };
   if (n.type === 'TSExternalModuleReference') return { to: textOf(n.expression), typeOnly: false };
   if (n.type === 'CallExpression') {
+    if (isGlob(n)) return { to: null, typeOnly: false };
     const used = n.callee.type === 'MemberExpression' ? n.callee.object : n.callee;
     const loads = requires.has(used.name) || isCreateRequire(used) || n.callee.property?.name === 'getBuiltinModule';
     return loads ? { to: textOf(n.arguments[0]), typeOnly: false } : null;
@@ -73,6 +80,10 @@ export function importsOf(program) {
 /** 樣式檔裡的 @import。 */
 export const cssImports = (code) => [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)/g)]
   .map((m) => ({ to: m[1], typeOnly: false }));
+
+const LINKED_PACKAGE = /<(?:link|script)\b[^>]*?\b(?:href|src)\s*=\s*["']?[^"'\s>]*node_modules\/([^"'\s>]+)/g;
+/** 網頁範本裡用 <link>、<script> 直接拿的套件。 */
+export const htmlPackages = (code) => [...code.matchAll(LINKED_PACKAGE)].map((m) => ({ to: m[1], typeOnly: false }));
 
 const ALIASES = [['@shared/', 'shared/'], ['@player/', 'player/'], ['@/', 'web/src/']];
 

@@ -81,6 +81,22 @@ test('引用表的每一列：不准的引用都擋得住，各種寫法都算',
   ]);
 });
 
+test('import.meta.glob 看不出引用了誰，一律擋；import.meta 的其他用法可以', () => {
+  assertCaught([
+    ['web/src/a.ts', "import.meta.glob('./pages/*.tsx');", /看不出是誰/],
+    ['web/src/b.ts', "import.meta.glob(['./*.ts', '!./a.ts']);", /看不出是誰/],
+    ['web/src/c.ts', "import.meta.glob('./*.ts', { base: '../../server/home' });", /看不出是誰/],
+    ['web/src/d.ts', "import.meta['glob']('./*.ts');", /看不出是誰/],
+  ]);
+  assertFine([['web/src/a.ts', 'use(import.meta.url); import.meta.resolve?.(x); import.meta.hot.accept();']]);
+});
+
+test('.mts、.cts、.jsx、.cjs 也查大小與引用', () => {
+  const kinds = ['mts', 'cts', 'jsx', 'cjs'];
+  assertCaught(kinds.map((kind) => [`web/src/a.${kind}`, "import('../../server/home/app.ts');", /web 不能引用 server\/home/]));
+  assertCaught(kinds.map((kind) => [`test/long.${kind}`, 'a();\n'.repeat(301), /301 行/]));
+});
+
 test('套件表的每一列：不准的套件與內建模組都擋得住', () => {
   assertCaught([
     ['shared/a.ts', "import 'node:path';", /shared 不能用/], ['shared/b.ts', "import 'zod';", /shared 不能用/],
@@ -89,6 +105,8 @@ test('套件表的每一列：不准的套件與內建模組都擋得住', () =>
     ['server/teacher/a.ts', "import '@ai-sdk/openai';", /adapter/], ['server/home/c.ts', "import 'left-pad';", /沒有這個套件/],
     ['bin/a.ts', "import '@ai-sdk/openai';", /adapter/], ['web/src/a.tsx', "import 'zod';", /web 只能用/],
     ['web/src/b.tsx', "import 'node:path';", /web 只能用/], ['web/vite.config.ts', "import 'hono';", /web 只能用/],
+    ['web/index.html', '<link rel="stylesheet" href="../node_modules/left-pad/a.css">', /web 只能用/],
+    ['web/other.html', '<link href="../node_modules/katex/dist/katex.min.css">', /web 只能用/],
     ['web/src/c.tsx', "import { z } from '@shared/schemas/a.ts';", /只能從 shared\/schemas 拿型別/],
     ['player/b.ts', "import { type A, b } from '../shared/schemas/a.ts';", /只能從 shared\/schemas 拿型別/],
   ]);
@@ -97,6 +115,7 @@ test('套件表的每一列：不准的套件與內建模組都擋得住', () =>
     ['player/a.ts', "import 'katex'; import type { A } from '../shared/schemas/a.ts';"],
     ['server/teacher/a.ts', "import 'ai'; import 'node:child_process';"], ['server/home/a.ts', "import 'hono/cookie'; import 'zod';"],
     ['web/vite.config.ts', "import 'vite'; import 'node:path'; import '@vitejs/plugin-react';"],
+    ['web/index.html', '<link href="../node_modules/@fontsource/iansui/400.css"><link href="../node_modules/katex/a.css">'],
     ['web/src/a.tsx', "import 'react'; import 'react-dom/client'; import { type A } from '@shared/schemas/a.ts';"],
   ]);
 });
