@@ -1,4 +1,4 @@
-// 九種 AI 來源的對照表，一種一個資料夾；外面只透過這裡用到它們。順序就是選單的順序，沒選過時用第一個偵測到的 agent。
+// 九種老師來源的對照表，一種一個資料夾；外面只透過這裡用到它們。順序就是選單的順序，沒選過時用第一個偵測到的 agent。
 import type { ApiProvider } from '../../../shared/providers.ts';
 import { agy } from './agy/index.ts';
 import { anthropic } from './anthropic/adapter.ts';

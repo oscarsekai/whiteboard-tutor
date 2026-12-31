@@ -27,8 +27,8 @@ export const localSource = (s: StoredSource): LocalSource | undefined =>
 export function traitsOf(s: StoredSource): Traits {
   const local = localSource(s);
   if (local) {
-    const { efforts, maxChars, images, searches, opensUrls, wholeTurn } = local;
-    return { efforts, maxChars: s.maxChars || (maxChars ?? UNKNOWN_MAX_CHARS), images, search: searches, openUrls: opensUrls, wholeTurn };
+    const { efforts, maxChars, images, search, openUrls, wholeTurn } = local;
+    return { efforts, maxChars: s.maxChars || (maxChars ?? UNKNOWN_MAX_CHARS), images, search, openUrls, wholeTurn };
   }
   const provider = s.api?.provider;
   return {

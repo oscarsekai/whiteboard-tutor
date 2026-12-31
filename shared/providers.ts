@@ -6,6 +6,7 @@ interface Provider {
   efforts: string[];
 }
 
+/** 每一家的名稱與思考強度。錯誤：無。副作用：無。 */
 export const PROVIDERS = {
   anthropic: { name: 'Anthropic', efforts: ['low', 'medium', 'high'] },
   openai: { name: 'OpenAI', efforts: ['low', 'medium', 'high'] },
@@ -17,4 +18,5 @@ export const PROVIDERS = {
 export type ApiProvider = keyof typeof PROVIDERS;
 /** 是不是認得的供應商。錯誤：無。副作用：無。 */
 export const isProvider = (id: string): id is ApiProvider => Object.hasOwn(PROVIDERS, id);
+/** 全部供應商，照選單的順序。錯誤：無。副作用：無。 */
 export const PROVIDER_IDS = Object.keys(PROVIDERS).filter(isProvider);

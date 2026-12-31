@@ -60,8 +60,11 @@ const BLUEPRINT = `## 學完能做到什麼
 
 /** 出一回合，回傳第一條與整回合的秒數。 */
 async function oneTurn(id: string, images: boolean) {
-  const lesson: LessonForTeacher = { language: 'zh-Hant', title: '這張圖是什麼形狀', input: null, mode: 'topic', detail: null, daysSinceOpened: 0, tutor: 'steady', ownTutor: null, tone: null, blueprint: BLUEPRINT, commands: [], events: [],
-    materials: images ? [{ name: '形狀.png', images: [{ mimeType: 'image/png', data: picture() }] }] : [] };
+  const lesson: LessonForTeacher = {
+    language: 'zh-Hant', title: '這張圖是什麼形狀', input: null, mode: 'topic', detail: null, daysSinceOpened: 0,
+    tutor: 'steady', ownTutor: null, tone: null, blueprint: BLUEPRINT, commands: [], events: [],
+    materials: images ? [{ name: '形狀.png', images: [{ mimeType: 'image/png', data: picture() }] }] : [],
+  };
   const started = Date.now();
   const seconds = () => Math.round((Date.now() - started) / 100) / 10;
   let first: number | null = null;
@@ -84,7 +87,10 @@ async function oneTurn(id: string, images: boolean) {
       problems.push('不是合法的 JSON');
     }
   };
-  for await (const e of teachers.work({ sourceId: id, model: '', effort: '' }, lesson, { step: 'turn', news: [], written: [] }, AbortSignal.timeout(240_000))) {
+  const work = teachers.work(
+    { sourceId: id, model: '', effort: '' }, lesson, { step: 'turn', news: [], written: [] }, AbortSignal.timeout(240_000),
+  );
+  for await (const e of work) {
     if (e.type !== 'text') continue;
     text += e.text;
     const lines = text.split('\n');
@@ -102,7 +108,8 @@ async function personalFiles(id: string): Promise<string[]> {
     const { run: _r, ...where } = lockedCommand(root, { id, kind: 'agent', name: id, model: '', effort: '', maxChars: null }, run.dir);
     const readable: string[] = [];
     for (const f of (agentById(id)?.personalFiles ?? []).filter((x) => fs.existsSync(path.join(home, x)))) {
-      const child = await spawnLocked({ ...where, links: [], command: '/bin/sh', args: ['-c', 'head -c 1 "$1" >/dev/null 2>&1 && echo READABLE', 'sh', path.join(home, f)] });
+      const args = ['-c', 'head -c 1 "$1" >/dev/null 2>&1 && echo READABLE', 'sh', path.join(home, f)];
+      const child = await spawnLocked({ ...where, links: [], command: '/bin/sh', args });
       let out = '';
       child.stdout?.on('data', (d) => (out += d));
       child.stdin?.end();
@@ -124,7 +131,10 @@ await Promise.all(sources.filter((s) => s.kind === 'agent' && (!wanted.length ||
   else {
     const t = { sourceId: s.id, model: '', effort: '' };
     const record = await teachers.check(t, AbortSignal.timeout(300_000));
-    for (const i of record?.items ?? []) lines.push(`- ${i.ok ? '通過' : '沒過'} ${i.id}${i.code || i.detail ? `（${[i.code, i.detail].filter(Boolean).join('：')}）` : ''}`);
+    for (const i of record?.items ?? []) {
+      const why = [i.code, i.detail].filter(Boolean).join('：');
+      lines.push(`- ${i.ok ? '通過' : '沒過'} ${i.id}${why && `（${why}）`}`);
+    }
     if (!record?.ok) failed = true;
     const readable = await personalFiles(s.id);
     lines.push(`- ${readable.length ? '沒過' : '通過'} 個人規則、放行規則、對話紀錄讀不到${readable.length ? `：讀得到 ${readable.join('、')}` : ''}`);
@@ -133,7 +143,9 @@ await Promise.all(sources.filter((s) => s.kind === 'agent' && (!wanted.length ||
     try {
       const r = await oneTurn(s.id, record?.images ?? false);
       const streamed = s.wholeTurn || (r.first !== null && r.first < r.total - 0.5);
-      lines.push(`- ${streamed && r.good ? '通過' : '沒過'} ${record?.images ? '帶圖片' : '不帶圖片'}出一回合：第一條 ${r.first} 秒、整回合 ${r.total} 秒、合格 ${r.good} 條、不合格 ${r.problems.length} 條${s.wholeTurn ? '（整回合寫完才送出，屬於預期）' : ''}`);
+      lines.push(`- ${streamed && r.good ? '通過' : '沒過'} ${record?.images ? '帶圖片' : '不帶圖片'}出一回合：`
+        + `第一條 ${r.first} 秒、整回合 ${r.total} 秒、合格 ${r.good} 條、不合格 ${r.problems.length} 條`
+        + (s.wholeTurn ? '（整回合寫完才送出，屬於預期）' : ''));
       for (const p of r.problems.slice(0, 5)) lines.push(`  - ${p}`);
       if (!streamed || !r.good || readable.length) failed = true;
     } catch (e) {

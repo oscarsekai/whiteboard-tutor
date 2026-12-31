@@ -116,7 +116,6 @@ export function openSources(root: string) {
         passed: now.flatMap(({ model, effort, record }) => (record.ok ? [{ model, effort }] : [])),
       };
     },
-    fingerprint,
     /** record.fingerprint 是開始測之前的樣子：測的途中設定變了，結果就對不上，不會被當成新設定的結果。 */
     saveCheck(s: StoredSource, record: CheckRecord): void {
       const d = load();

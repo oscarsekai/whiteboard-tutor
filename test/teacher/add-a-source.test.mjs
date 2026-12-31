@@ -20,7 +20,7 @@ import type { Agent } from '../source.ts';
 
 export const nova: Agent = {
   id: 'nova', name: 'Nova', command: 'nova', efforts: ['low', 'high'], maxChars: 90_000,
-  images: false, searches: true, opensUrls: false, wholeTurn: false, hasLog: true, listens: false,
+  images: false, search: true, openUrls: false, wholeTurn: false, hasLog: true, listens: false,
   personalFiles: ['.nova/rules.md'],
   models: { args: ['models'], read: (output) => (output.trim() === 'ok' ? [presetModel()] : null) },
   login(home) {

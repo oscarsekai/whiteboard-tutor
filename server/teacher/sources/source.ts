@@ -40,9 +40,9 @@ export interface LocalSource {
   maxChars: number | null;
   /** 有沒有辦法把圖片交給它；看不看得懂另外測。 */
   images: boolean;
-  searches: boolean;
+  search: boolean;
   /** 有沒有打開指定網頁的工具；只能搜尋的不算。 */
-  opensUrls: boolean;
+  openUrls: boolean;
   /** 整回合寫完才一次送出。 */
   wholeTurn: boolean;
   /** 輸出是事件紀錄；不是的話，標準輸出就是結果。 */

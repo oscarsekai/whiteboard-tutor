@@ -4,6 +4,7 @@ import type { CheckRecord, SourceInput } from '../../shared/schemas/teacher-sour
 import { ownModel } from '../../shared/teacher-options.ts';
 import { runnerFor } from './check.ts';
 import { openChecking } from './checking.ts';
+import { fingerprint } from './fingerprint.ts';
 import { openHeld } from './held.ts';
 import { lockStatus, type LockStatus } from './lock/index.ts';
 import { openModels } from './models.ts';
@@ -28,7 +29,7 @@ export function openTeachers(root: string, options: TeacherOptions) {
   let lock: Promise<LockStatus> | undefined;
   const lockNow = (): Promise<LockStatus> => (lock ??= lockStatus());
   const { checkOf, find, hold, saveCheck } = openHeld(sources);
-  const { isTesting, measure, settled } = openChecking(root, sources, { stepMs: options.checkMs, checkCommand: options.checkCommand });
+  const { isTesting, measure, settled } = openChecking(root, { stepMs: options.checkMs, checkCommand: options.checkCommand });
   /** 首頁關掉時中止還在測的。 */
   const closing = new AbortController();
   const askModels = openModels(root, options.modelsMs, closing.signal);
@@ -121,7 +122,7 @@ export function openTeachers(root: string, options: TeacherOptions) {
         if (closing.signal.aborted) return view(saved);
         if (!record) continue; // 別人先開始的那次停掉了，重新測
         // 只改名字這類不影響測試的，沒通過也存得下來，而且是已存設定的新結果
-        if (input && !record.ok && sources.fingerprint(s) !== sources.fingerprint(saved)) return view(s, record);
+        if (input && !record.ok && fingerprint(s) !== fingerprint(saved)) return view(s, record);
         if (input) sources.put(id, input);
         sources.saveCheck(s, record);
         return view(sources.get(id) ?? s);

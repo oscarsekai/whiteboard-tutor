@@ -1,6 +1,7 @@
 // 正在寫的課用的來源。中途刪掉時，那一回合照樣用它寫完。
 import type { LessonTeacher } from '../../shared/lesson.ts';
 import type { CheckRecord } from '../../shared/schemas/teacher-sources.ts';
+import { fingerprint } from './fingerprint.ts';
 import type { Sources } from './saved-sources.ts';
 import type { StoredSource } from './types.ts';
 
@@ -16,7 +17,7 @@ export function openHeld(sources: Sources) {
     /** 已經測過、設定也沒變的結果。 */
     checkOf(s: StoredSource): CheckRecord | null {
       const kept = held.get(s.id);
-      const record = sources.check(s) ?? kept?.records.get(sources.fingerprint(s)) ?? null;
+      const record = sources.check(s) ?? kept?.records.get(fingerprint(s)) ?? null;
       if (record) kept?.records.set(record.fingerprint, record);
       return record;
     },

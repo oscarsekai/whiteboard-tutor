@@ -3,7 +3,10 @@ import type { LanguageModel, streamText, ToolSet } from 'ai';
 
 export interface ConnectOptions { key: string; baseURL: string; model: string; effort: string }
 
-/** tools 是給它的上網工具。能不能搜尋、打不打得開網址，由這裡給了哪些工具推出，見 api-adapter.ts 的 webTools。 */
+/**
+ * tools 是給它的上網工具。能不能搜尋、打不打得開網址，由這裡給了哪些工具推出（上一層 api-adapter.ts 的 webTools）：
+ * 名稱含 fetch 或 url_context 的算打開網頁，其他都算搜尋。名稱不是這樣的新工具，要一起改那邊的判斷。
+ */
 export interface Connection {
   model: LanguageModel;
   tools?: ToolSet;

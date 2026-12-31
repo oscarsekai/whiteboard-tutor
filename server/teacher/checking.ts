@@ -1,21 +1,21 @@
 // 同一個來源同時只測一次，後來的等同一份結果；等的人都走了才停。
 import type { CheckRecord } from '../../shared/schemas/teacher-sources.ts';
 import { checkSource, type CheckOptions } from './check.ts';
-import type { Sources } from './saved-sources.ts';
+import { fingerprint } from './fingerprint.ts';
 import type { StoredSource } from './types.ts';
 
-export function openChecking(root: string, sources: Sources, options: Omit<CheckOptions, 'signal'>) {
+export function openChecking(root: string, options: Omit<CheckOptions, 'signal'>) {
   const checking = new Map<string, { sourceId: string; stop: AbortController; waiting: number; done: Promise<CheckRecord | null> }>();
   return {
     isTesting: (sourceId: string): boolean => [...checking.values()].some((job) => job.sourceId === sourceId),
     /** 測一次，不存。中止時，或別人先開始的那次停掉時 null。 */
     async measure(s: StoredSource, signal: AbortSignal): Promise<CheckRecord | null> {
       if (signal.aborted) return null;
-      const key = sources.fingerprint(s);
+      const key = fingerprint(s);
       let job = checking.get(key);
       if (!job) {
         const stop = new AbortController();
-        const done = checkSource(root, sources, s, { ...options, signal: stop.signal }).finally(() => checking.delete(key));
+        const done = checkSource(root, s, { ...options, signal: stop.signal }).finally(() => checking.delete(key));
         job = { sourceId: s.id, stop, waiting: 0, done };
         checking.set(key, job);
       }

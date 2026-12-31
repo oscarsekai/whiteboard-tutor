@@ -2,7 +2,8 @@
 import path from 'node:path';
 import { urlsIn } from '../../../../shared/urls.ts';
 import { isJson, obj, parseJson, str } from '../common/json.ts';
-import { keychains, mac } from '../common/keychains.ts';
+import { keychains } from '../common/keychains.ts';
+import { mac } from '../common/platform.ts';
 import type { Agent, Parsed } from '../source.ts';
 import { agyModels } from './models.ts';
 
@@ -30,7 +31,7 @@ function parse(line: string): Parsed {
 
 export const agy: Agent = {
   id: 'agy', name: 'Antigravity', command: 'agy', efforts: ['low', 'medium', 'high'], maxChars: 400_000,
-  images: false, searches: true, opensUrls: false, wholeTurn: false, hasLog: true, listens: true,
+  images: false, search: true, openUrls: false, wholeTurn: false, hasLog: true, listens: true,
   personalFiles: ['.gemini/GEMINI.md', '.gemini/antigravity-cli/settings.json', '.gemini/antigravity-cli/history.jsonl'],
   models: { args: ['models'], read: agyModels },
   login(home) {

@@ -14,7 +14,7 @@
     - `readable.ts`：AI 能不能帶這些教材的判斷表；`slow-check.ts`：要等幾分鐘的看圖測試。
     - 其他是終端機的事件與回合、生圖。
   - `server/teacher/`：老師，在檔案鎖裡執行 AI。
-    - `sources/`：九種 AI 來源，一種一個資料夾，`index.ts` 是對照表；agent 與指令要寫哪些東西看 `source.ts`，模型 API 看 `common/api-adapter.ts`。只宣告，不能自己啟動程式或碰檔案鎖；SDK 只能在檔名含 `adapter` 的檔用。
+    - `sources/`：九種老師來源，一種一個資料夾，`index.ts` 是對照表；agent 與指令要寫哪些東西看 `source.ts`，模型 API 看 `common/api-adapter.ts`。只宣告，不能自己啟動程式或碰檔案鎖；SDK 只能在檔名含 `adapter` 的檔用。
     - `traits.ts` 查一個來源能做什麼；`programs.ts` 找程式、`folders.ts` 檢查位置、`local.ts` 在鎖裡執行、`api-adapter.ts` 呼叫模型 API、`lock/` 是檔案鎖。
     - `saved-sources.ts` 是設定檔，`draft.ts` 檢查學習者填的，`fingerprint.ts` 是設定摘要：算法與欄位順序不能改，改了每個人測過的 AI 都要重測。
     - `check.ts` 測一個來源，`prompt.ts` 組送給 AI 的文字。
@@ -53,7 +53,7 @@
 
 其他檔不用改；`test/player/figures/add-a-figure.test.mjs` 照這樣加了一種，可以當範例。圖上要顯示自己的字時，中英文寫在 `player/texts.ts`。
 
-## 加一種 AI 來源
+## 加一種老師來源
 
 相容 OpenAI 的 API：
 

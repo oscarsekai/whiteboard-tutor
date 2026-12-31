@@ -1,6 +1,5 @@
 {
  "太長的行": {
-  "bin/check-teachers.ts": 5,
   "test/browser.mjs": 10,
   "test/cli-baseline.test.mjs": 1,
   "test/english-fixes.test.mjs": 3,

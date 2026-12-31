@@ -33,6 +33,8 @@ export function bwrapArgs(rules: LockRules, socketPath: string): string[] {
   for (const e of rules.readWrite) args.push('--bind', e.path, e.path);
   for (const l of rules.links) args.push('--bind', l.to, l.at);
   args.push('--ro-bind', process.execPath, '/.wb/node', '--ro-bind', RELAY, '/.wb/relay.mts', '--bind', socketPath, '/.wb/proxy.sock');
-  args.push('--chdir', rules.workDir, '--', '/.wb/node', '/.wb/relay.mts', '/.wb/proxy.sock', String(RELAY_PORT), '--');
+  // 24.3 以前的 Node 執行 TypeScript 會在 stderr 印警告，會混進老師程式的錯誤訊息
+  const relay = ['/.wb/node', '--disable-warning=ExperimentalWarning', '/.wb/relay.mts'];
+  args.push('--chdir', rules.workDir, '--', ...relay, '/.wb/proxy.sock', String(RELAY_PORT), '--');
   return args;
 }

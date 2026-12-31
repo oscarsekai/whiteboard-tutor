@@ -3,7 +3,8 @@ import path from 'node:path';
 import { urlsIn } from '../../../../shared/urls.ts';
 import type { TeacherEvent } from '../../types.ts';
 import { list, obj, parseJson, str, type Json } from '../common/json.ts';
-import { keychains, mac } from '../common/keychains.ts';
+import { keychains } from '../common/keychains.ts';
+import { mac } from '../common/platform.ts';
 import type { Agent, Parsed } from '../source.ts';
 import { claudeModels } from './models.ts';
 
@@ -32,7 +33,7 @@ function toolResult(block: Json, tools: Tools): TeacherEvent {
 
 export const claude: Agent = {
   id: 'claude', name: 'Claude Code', command: 'claude', efforts: ['low', 'medium', 'high', 'xhigh', 'max'], maxChars: 180_000,
-  images: true, searches: true, opensUrls: true, wholeTurn: false, hasLog: true, listens: false,
+  images: true, search: true, openUrls: true, wholeTurn: false, hasLog: true, listens: false,
   personalFiles: ['.claude/CLAUDE.md', '.claude/settings.json', '.claude/history.jsonl', '.claude.json'],
   models: {
     args: [...LOCKED_DOWN, ...STREAM],

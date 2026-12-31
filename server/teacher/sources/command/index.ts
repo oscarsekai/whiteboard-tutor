@@ -3,7 +3,7 @@ import type { Command } from '../source.ts';
 
 export const command: Command = {
   name: '自己填的指令', efforts: [], maxChars: null,
-  images: false, searches: false, opensUrls: false, wholeTurn: false, hasLog: false,
+  images: false, search: false, openUrls: false, wholeTurn: false, hasLog: false,
   program: ({ file }) => file,
   folders: ({ folders }) => folders,
   launch: ({ ownArgs, prompt }) => ({ args: ownArgs, stdin: prompt }),

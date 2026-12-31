@@ -4,11 +4,11 @@ import { createCanvas } from '@napi-rs/canvas';
 import type { CheckCommand } from '../../shared/board/turn.ts';
 import type { Fields } from '../../shared/board/fields.ts';
 import { runModel } from './api-adapter.ts';
+import { fingerprint } from './fingerprint.ts';
 import { runLocal, lockedCommand } from './local.ts';
 import { lockLeaks, lockStatus } from './lock/index.ts';
 import { createRun } from './processes.ts';
 import type { CheckItem, CheckRecord } from '../../shared/schemas/teacher-sources.ts';
-import type { Sources } from './saved-sources.ts';
 import { traitsOf } from './traits.ts';
 import { TeacherFailure, type StoredSource, type TeacherCall, type TeacherEvent } from './types.ts';
 
@@ -65,10 +65,10 @@ export interface CheckOptions {
 
 /** 測一個來源，結果由外面決定要不要存。signal 中止時丟掉結果、回傳 null。 */
 export async function checkSource(
-  root: string, sources: Sources, source: StoredSource, { signal, stepMs, checkCommand }: CheckOptions,
+  root: string, source: StoredSource, { signal, stepMs, checkCommand }: CheckOptions,
 ): Promise<CheckRecord | null> {
   const run = runnerFor(root);
-  const print = sources.fingerprint(source);
+  const print = fingerprint(source);
   const local = source.kind !== 'api';
   const items: CheckItem[] = [];
   const add = (id: CheckItem['id'], ok: boolean, detail = '') => items.push({ id, ok, code: null, detail });
