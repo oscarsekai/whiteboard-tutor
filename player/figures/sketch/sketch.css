@@ -1,0 +1,4 @@
+/* 手繪化的結構圖：填色淡一點、字用白板的手寫字型 */
+.wb-rough path[stroke="none"] { fill-opacity: .45; }
+.wb-rough text { font-family: var(--hand); }
+.wb-rough-src { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }

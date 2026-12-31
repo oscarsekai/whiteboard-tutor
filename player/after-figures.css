@@ -1,0 +1,11 @@
+/* 圖以外、排在圖後面的樣式，順序就是誰蓋過誰；前半在 player.css。 */
+@import './ink/marks.css';
+@import './side/controls.css';
+@import './side/drawer.css';
+@import './side/corners.css';
+@import './dock/dock.css';
+@import './dock/writing.css';
+@import './dock/material.css';
+@import './small.css';
+@import './view/ask.css';
+@import './side/blueprint.css';

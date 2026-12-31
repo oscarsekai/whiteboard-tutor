@@ -1,5 +1,5 @@
 // 終端機上課的白板頁：連 server 收白板指令、送事件。
-import '@player/player.css';
+import '@player/styles.ts';
 import '../page.css';
 import { createPlayer } from '@player/core.ts';
 import type { BoardCommand } from '@shared/lesson.ts';

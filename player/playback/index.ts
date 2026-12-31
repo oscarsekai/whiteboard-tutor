@@ -67,9 +67,9 @@ export function createPlayback({ ink, view, dock, live, signal, cps, pace, chose
     const karaoke = ticker(ms, dock.karaoke(String(cmd.words ?? '')));
     if (paused) karaoke.pause();
     run.motions.add(karaoke);
-    // 跳過互動圖的講解時，老師的操作直接到最後位置；手動步進按鍵是看下一步，不算跳過
-    if (cmd.operates) {
-      const finish = (): void => { if (!pace().manual) ink.finishWidget(cmd.operates); };
+    // 跳過逐步講解時，圖直接到最後一步的樣子（互動圖是老師的最後位置）；手動步進按鍵是看下一步，不算跳過
+    if (cmd.explains) {
+      const finish = (): void => { if (!pace().manual) ink.finishWalk(cmd.explains); };
       run.motions.add({ finished: Promise.resolve(), pause() {}, play() {}, finish });
     }
     const done = stay(run, ms).then(() => {
@@ -91,8 +91,8 @@ export function createPlayback({ ink, view, dock, live, signal, cps, pace, chose
     if (!drawn) return;
     if (onBoard(cmd) && !rewritesNotes) view.follow(drawn.el, { turn: cmd.turn, marks: drawn.marks });
     if (drawn.ready) await drawn.ready; // 手繪版換好再進場
-    // 等手繪版的時候可能被跳過，所以現在才看還有哪幾層沒講到
-    const later = new Set(queue.filter((q) => q.do === 'reveal' && q.id === cmd.id).map((q) => q.layer));
+    // 等手繪版的時候可能被跳過，所以現在才看還有哪幾步沒講到
+    const later = queue.filter((q) => q.do === 'step' && q.id === cmd.id).map((q) => ({ ...Object(q.step) }));
     const motions = drawn.animate({ later, ms: speech?.ms ?? null });
     for (const m of motions) {
       run.motions.add(m);
@@ -182,7 +182,7 @@ export function createPlayback({ ink, view, dock, live, signal, cps, pace, chose
     enqueue(cmds: BoardCommand[]): void {
       if (signal.aborted) return;
       for (const cmd of cmds) {
-        const steps = expandWalk(cmd);
+        const steps = expandWalk(cmd, ink.canWalk);
         endings.add(steps[steps.length - 1]);
         queue.push(...steps);
       }
@@ -214,6 +214,8 @@ export function createPlayback({ ink, view, dock, live, signal, cps, pace, chose
         const follows = onBoard(c) && !isRecapRewrite(c);
         if (follows) last = c;
         applySilently(c);
+        // 存檔裡只有整張圖：講過的每一步也要套上去，圖才是講完的樣子
+        for (const step of expandWalk(c, ink.canWalk)) if (step !== c && changesBoard(step)) ink.apply(step);
         // 最後一回合寫入、標記過的也記下來：還原後才展開的選項面板要避開它們，跟邊播邊畫時一樣
         if (follows && c.turn === turn) touched.push(elOf(c));
       }

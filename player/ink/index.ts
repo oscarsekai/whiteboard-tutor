@@ -5,15 +5,16 @@ import { isPlaceholder } from '../../shared/board/interactive.ts';
 import type { BoardCommand, Target } from '../../shared/lesson.ts';
 import { isQuestionNote, nonEmpty } from '../../shared/rules.ts';
 import { h } from '../dom.ts';
+import type { FigureStage, PictureState } from '../figures/figure.ts';
 import type { View } from '../view/index.ts';
-import { createFigures, type FiguresOptions, type PictureState } from './figures.ts';
+import { createFigures } from './figures.ts';
 import type { Drawn, Item } from './item.ts';
 import { drawMark } from './marks.ts';
 import { buildBoard, typewriter } from './text.ts';
 
-export interface InkOptions extends Omit<FiguresOptions, 'targetOf' | 'onWidgetWheel'> {
+export interface InkOptions extends Omit<FigureStage, 'targetOf' | 'onWidgetWheel'> {
   view: View;
-  /** 中止時停掉互動圖。 */
+  /** 中止時停掉每張圖還在跑的東西。 */
   signal: AbortSignal;
   /** 板書每秒寫幾個字。 */
   wcps: number;
@@ -45,14 +46,14 @@ export function createInk({ view, signal, wcps, isEnded, ...options }: InkOption
     const title = cmd.title ?? dropped.find((c) => c.board === cmd.board)?.title ?? cmd.board;
     const column = !note ? 'visual' : cmd.place === 'recap' ? 'notes' : 'main';
     view.put(el, { board: String(cmd.board), title: String(title), column, turn: cmd.turn });
-    const it: Item = { el, cmd, root: null, circles: [], widget: null, question: null };
+    const it: Item = { el, cmd, root: null, circles: [] };
     items.set(String(cmd.id), it);
     return it;
   }
   /** 這條指令要畫在哪一塊：沒有就新放一塊到白板上，有就清空那一塊，原本的標記一起移除；都還沒有內容。 */
   function itemFor(cmd: BoardCommand): Item {
     const it = items.get(String(cmd.id)) ?? newItem(cmd);
-    figures.clearWidget(it);
+    figures.clear(it);
     it.el.replaceChildren();
     it.circles = [];
     it.cmd = cmd;
@@ -76,8 +77,7 @@ export function createInk({ view, signal, wcps, isEnded, ...options }: InkOption
           return null;
         }
         return figures.draw(itemFor(cmd), silent);
-      case 'reveal': return on ? figures.drawLayer(on, cmd.layer) : null;
-      case 'adjust': return on ? figures.operate(on, cmd.set, silent) : null;
+      case 'step': return on ? figures.step(on, { ...Object(cmd.step) }, silent) : null;
       case 'mark': return on ? drawMark(on, cmd, speed()) : null;
       default: return null;
     }
@@ -98,7 +98,7 @@ export function createInk({ view, signal, wcps, isEnded, ...options }: InkOption
   for (const face of document.fonts) {
     face.loaded.then(() => { if (!signal.aborted) relayout(); }, () => {}); // 載入失敗時文字沒有變
   }
-  signal.addEventListener('abort', () => { for (const it of items.values()) figures.clearWidget(it); });
+  signal.addEventListener('abort', () => { for (const it of items.values()) figures.clear(it); });
 
   // ---- 對外的功能 ----
   /** 直接畫成最終的樣子，沒有進場動畫；會改到登記表。 */
@@ -108,7 +108,7 @@ export function createInk({ view, signal, wcps, isEnded, ...options }: InkOption
     /** 把一條指令畫上白板，會改到登記表。沒東西可畫時回傳 null。 */
     draw: (cmd: BoardCommand): Drawn | null => place(cmd, false),
     /** 插圖的狀態變了：記下來，白板上正在顯示這張圖時換上去。 */
-    setAsset: (key: string, state: PictureState): void => figures.setPicture(key, state, items.values()),
+    setAsset: (key: string, state: PictureState): void => figures.setPicture(key, state, [...items.values()]),
     /** 收掉還沒做好的互動圖占位（下課了）；只有占位的白板整塊拿掉。 */
     dropPlaceholders(): void {
       for (const [id, it] of items) {
@@ -127,8 +127,12 @@ export function createInk({ view, signal, wcps, isEnded, ...options }: InkOption
       const it = [...items.values()].find(({ cmd }) => match(cmd));
       return it ? { el: it.el, target: () => targetOf(it.cmd) } : null;
     },
-    /** 老師對這張互動圖的操作直接到最後位置。 */
-    finishWidget: (id: unknown): void => items.get(String(id))?.widget?.finish(),
+    canWalk: figures.canWalk,
+    /** 這張圖的逐步講解被跳過：直接到最後一步的樣子。 */
+    finishWalk(id: unknown): void {
+      const it = items.get(String(id));
+      if (it) figures.finish(it);
+    },
   };
 }
 export type Ink = ReturnType<typeof createInk>;

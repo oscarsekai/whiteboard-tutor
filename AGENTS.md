@@ -21,23 +21,33 @@
   - `server/terminal/`：終端機上課的白板 server。
 - `shared/`：server 和瀏覽器共用的規則與型別，不能用 Node 的功能。
   - `shared/board/`：白板指令與教案的規則，都是純函式；檢查程式語法要用 Node，由 `server/classroom/syntax.ts` 傳進去。函數圖的算式與座標在 `shared/board/plot/`。
+    - `shared/board/figures/`：四種圖的檢查，一種一個資料夾，`index.ts` 是對照表；要寫哪些東西看 `figure.ts`。每種圖都一樣的檢查在 `show.ts`。
   - `shared/schemas/`：外面進來的資料的格式（Zod），型別從這裡產生。`web/`、`player/` 只能拿型別。
 - `player/`：播放器，不用 React。外面只用 `core.ts` 的 `createPlayer`，參數與回傳寫在 `types.ts`。
   - `core.ts`：組裝，各塊之間由它接線；`keys.ts` 是按鍵。
   - `texts.ts`：播放器自己的字，中英各一份，分白板上的（課程語言）與外圍的（介面語言）。
   - `view/`：白板區，欄位、鏡頭、縮放、拖曳、跟隨、點段落發問；`layout.ts` 是不碰畫面的排版計算。改窄視窗的白板排法只動 `layout.ts`、`sheets.ts` 和 `board.css`；手機寬度的按鈕與面板在 `small.css`、`side/`。
     - `svg.ts` 清理老師寫的 SVG、`frame/` 是互動圖的隔離框：每一種圖都要經過這兩個，不能自己放。`frame/runtime.ts` 在框裡執行，用 `?script` 單獨打包成一段文字。
-  - `ink/`：畫上白板的內容，板書、標記、四種圖（`figures.ts`）、白板筆；畫過什麼記在 `index.ts`。
+  - `ink/`：畫上白板的內容，板書、標記、白板筆；畫過什麼記在 `index.ts`，圖由 `figures.ts` 照對照表交給那一種。
+  - `figures/`：四種圖的畫法與樣式，一種一個資料夾，`index.ts` 是對照表；要寫哪些東西看 `figure.ts`，放 SVG 只能用 `tools.ts`。
   - `playback/`：播放順序、暫停、跳過、還原。
   - `dock/`：底部作答面板。
   - `side/`：側欄、縮放與速度等按鈕、教案、舉手、換老師。
   - `dom.ts`：不記狀態的小工具。
-  - 樣式跟著各資料夾放，`player.css` 照順序引入；順序就是誰蓋過誰。
+  - 樣式跟著各資料夾放，順序就是誰蓋過誰：網頁最先引用 `styles.ts`，它依序放 `player.css`、每種圖自己的樣式、`after-figures.css`。
 - `web/`：首頁前端，React，照 feature 分資料夾。`src/boards/` 是終端機白板頁與複習包的入口，不用 React。成品在 `web/dist/<版本>/`（專案不能寫時在課程資料的 `pages/`），程式一改就會重新打包。
 - `SKILL.md`、`references/`：老師的規則。
 - `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`，「執行一次」用記憶體裡的假 AI 測（`test/classroom/run-once.test.mjs`）。
 
 改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
+
+## 加一種圖
+
+1. `shared/board/figures/<種類>/index.ts` 寫檢查，`player/figures/<種類>/index.ts` 寫畫法；自己的樣式由畫法 `import`。
+2. 兩張對照表 `figures/index.ts` 各補一項，順序要一樣。
+3. 在 `references/whiteboard-dsl.md` 替老師補一段規則。
+
+其他檔不用改；`test/player/figures/add-a-figure.test.mjs` 照這樣加了一種，可以當範例。圖上要顯示自己的字時，中英文寫在 `player/texts.ts`。
 
 ## 容易踩到的地方
 

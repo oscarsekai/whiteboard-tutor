@@ -1,6 +1,7 @@
-// 結構規則：大小、誰能引用誰、課程資料夾只有課程庫能碰、不用 any。找到的每一處違規是 { rule, file, detail }。
+// 結構規則：大小、誰能引用誰、課程資料夾只有課程庫能碰、不用 any、圖的兩邊要對得起來。找到的每一處違規是 { rule, file, detail }。
 import fs from 'node:fs';
 import path from 'node:path';
+import { figureTableProblems, ownMarkupProblems } from './figures.mjs';
 import { CODE, cssImports, importsOf, parse, repoFiles, resolveImport, walk } from './files.mjs';
 import { areaOf, kindOf, MAY_IMPORT, packageProblem } from './tables.mjs';
 
@@ -128,11 +129,11 @@ export function problemsIn(root) {
     installed: Object.keys(dependencies),
     startsPrograms: programStarter(new Map(files.map((f) => [f.file, f.imports]))),
   };
-  return files.flatMap(({ file, code, imports, program, comments }) => [
+  return [...figureTableProblems(files), ...files.flatMap(({ file, code, imports, program, comments }) => [
     ...sizeProblems(file, code),
     ...(imports ? importProblems(file, imports, context) : []),
-    ...(program ? [...lessonProblems(file, program), ...anyProblems(file, program, comments)] : []),
-  ]);
+    ...(program ? [...lessonProblems(file, program), ...anyProblems(file, program, comments), ...ownMarkupProblems(file, program)] : []),
+  ])];
 }
 
 /** 整理成清單的樣子：太長的檔記行數、太長的行記幾行，其他的記每一種幾處。行號會跟著別的改動跑，不記。 */

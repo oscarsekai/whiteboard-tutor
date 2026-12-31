@@ -1,7 +1,7 @@
 // 播放器對外的介面：首頁、終端機白板頁、複習包都照這份用。
 import type { BoardCommand, Language, Target, TutorView, WebCheck } from '../shared/lesson.ts';
 import type { StatusOptions } from './dock/status.ts';
-import type { PictureState } from './ink/figures.ts';
+import type { PictureState } from './figures/figure.ts';
 
 /** forTurn：從請學習者寫的那個框送出時才有，是回答哪一回合。 */
 interface Answer { forTurn?: number }

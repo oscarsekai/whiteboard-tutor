@@ -1,5 +1,5 @@
 // 複習包：讀內嵌在檔案裡的指令，從第一回合開始播。不連任何 server。
-import '@player/player.css';
+import '@player/styles.ts';
 import '../page.css';
 import { createPlayer, type PlayerConfig } from '@player/core.ts';
 import type { BoardCommand } from '@shared/lesson.ts';

@@ -158,6 +158,38 @@ test('一種圖、一家 AI 不能引用另一種；外面只能透過對照表�
   ]);
 });
 
+test('T17 一種圖只有檢查或只有畫法、兩張對照表的順序不同、資料夾沒寫進對照表：都說出是哪一種', () => {
+  const [checks, drawings] = ['shared/board/figures', 'player/figures'];
+  const side = (dir, table, folders = table) => ({
+    [`${dir}/index.ts`]: `export const FIGURES: Record<string, object> = { ${table.join(', ')} };`,
+    ...Object.fromEntries(folders.map((kind) => [`${dir}/${kind}/index.ts`, ''])),
+  });
+  const problems = (...sides) => problemsIn(project(Object.assign({}, ...sides))).map((p) => `${p.file}：${p.detail}`);
+  assert.deepEqual(problems(side(checks, ['sketch', 'plot']), side(drawings, ['sketch', 'plot'])), []);
+  assert.deepEqual(problems(side(checks, ['sketch', 'plot', 'map']), side(drawings, ['sketch', 'plot'])),
+    [`${drawings}/index.ts：map 只有檢查，沒有畫法`]);
+  assert.deepEqual(problems(side(checks, ['sketch', 'plot']), side(drawings, ['map', 'sketch', 'plot'])),
+    [`${checks}/index.ts：map 只有畫法，沒有檢查`]);
+  assert.deepEqual(problems(side(checks, ['sketch', 'plot', 'play']), side(drawings, ['sketch', 'play', 'plot'])),
+    [`${drawings}/index.ts：兩張對照表的順序不同：第 2 個，檢查是 plot，畫法是 play`]);
+  assert.deepEqual(problems(side(checks, ['sketch'], ['sketch', 'map']), side(drawings, ['sketch', 'plot'], ['sketch'])), [
+    `${checks}/index.ts：資料夾 map 沒有寫進對照表`, `${drawings}/index.ts：對照表的 plot 沒有自己的資料夾`,
+    `${checks}/index.ts：plot 只有畫法，沒有檢查`,
+  ]);
+  assert.deepEqual(problems(side(checks, ['sketch'])), [`${drawings}/index.ts：找不到對照表 FIGURES`]);
+});
+
+test('一種圖的畫法不能自己放 HTML、SVG 或框，要用共用的工具', () => {
+  assertCaught([
+    ['player/figures/map/a.ts', "el.innerHTML = '<b>';", /innerHTML/],
+    ['player/figures/map/b.ts', "import { sanitizeSvg } from '../../view/svg.ts';", /sanitizeSvg/],
+    ['player/figures/map/c.ts', "h('iframe', {});", /iframe/],
+    ['player/figures/map/d.ts', "el['insertAdjacentHTML']('beforeend', x);", /insertAdjacentHTML/],
+  ]);
+  assertFine([['player/figures/tools.ts', "import { sanitizeSvg } from '../view/svg.ts';"],
+    ['player/figures/map/a.ts', "import { putSvg } from '../tools.ts'; putSvg(it, x);"]]);
+});
+
 test('課程庫以外寫出課程資料夾的檔名、拿檔名表或寫入鎖都擋得住；註解、整句說明、首頁啟動登記不算', () => {
   assertCaught([
     ['server/home/a.ts', "read(dir, 'lesson.json');", /寫出檔名 lesson\.json/],

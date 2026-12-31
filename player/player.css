@@ -1,13 +1,5 @@
-/* 白板頁外觀：暖色紙張、手寫字體、三欄白板。順序就是誰蓋過誰，改順序會改到畫面。 */
+/* 白板頁外觀：暖色紙張、手寫字體、三欄白板。順序就是誰蓋過誰，改順序會改到畫面；接下來是 styles.ts 的下一行。 */
 @import './base.css';
 @import './view/board.css';
 @import './ink/ink.css';
-@import './side/controls.css';
-@import './side/drawer.css';
-@import './side/corners.css';
-@import './dock/dock.css';
-@import './dock/writing.css';
-@import './dock/material.css';
-@import './small.css';
-@import './view/ask.css';
-@import './side/blueprint.css';
+@import './figures/figure.css';

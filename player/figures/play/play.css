@@ -1,0 +1,18 @@
+/* 互動圖：隔離框寬 480、高度由老師指定；框線用 outline 畫，不占隔離框的寬度 */
+.wb-widget { width: 480px; outline: 2px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+.wb-widget-frame { display: block; width: 480px; border: 0; }
+.wb-viewport.is-pressed .wb-widget-frame { pointer-events: none; }
+.wb-widget-foot {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px dashed var(--line); font-size: 14px;
+  color: var(--ink-soft);
+}
+.wb-widget-foot span { flex: 1; min-width: 0; }
+.wb-widget-ask {
+  border: 0; border-radius: 18px; padding: 8px 16px; background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap;
+}
+.wb-widget-ask:disabled { background: #a7adb9; cursor: default; }
+.wb-widget-pending {
+  width: 480px; height: 240px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line);
+  border-radius: 16px;
+}
+.is-ended .wb-widget-foot { display: none; }
