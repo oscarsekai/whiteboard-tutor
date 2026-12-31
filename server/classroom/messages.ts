@@ -1,16 +1,25 @@
 // 學習者說的話：檢查，並整理成要寫進事件的欄位。首頁與終端機用同一份。
 import type { z } from 'zod';
+import { hasEnded } from '../../shared/board/history.ts';
 import { isLiveInteractive, stateProblem, valuesProblem } from '../../shared/board/interactive.ts';
 import { asksToWrite, quickTexts, type Language } from '../../shared/rules.ts';
 import type { BoardCommand, LessonEvent } from '../../shared/schemas/records.ts';
 import { chosenOption, learnerSaid, pointedAt } from '../../shared/schemas/terminal-requests.ts';
 import { LessonError } from '../library/errors.ts';
+import { readEvents } from '../library/store.ts';
 
 /** 不合格式就丟 400，說明是第一條問題；給了 message 就一律用它。 */
 export function mustFit<T>(schema: z.ZodType<T>, data: unknown, message?: string): T {
   const result = schema.safeParse(data);
   if (!result.success) throw new LessonError(message ?? result.error.issues[0].message, { status: 400 });
   return result.data;
+}
+
+/** 這堂課的事件；已經下課就丟 409。 */
+export function eventsWhileOpen(dir: string): LessonEvent[] {
+  const events = readEvents(dir);
+  if (hasEnded(events)) throw new LessonError('已經下課', { status: 409 });
+  return events;
 }
 
 /**

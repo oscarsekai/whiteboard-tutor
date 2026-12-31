@@ -13,5 +13,6 @@ const picturePart = z.looseObject({ inlineData: z.looseObject({ data: z.string()
 export const imageReply = z.looseObject({
   candidates: z.tuple([z.looseObject({ content: z.looseObject({ parts: z.array(z.unknown()) }) })], z.unknown()),
 }).transform((r) => r.candidates[0].content.parts.map((p) => picturePart.safeParse(p).data).find((p) => p)?.inlineData);
-/** 生圖失敗的回應裡，說明原因的那一句。 */
-export const imageFailure = z.looseObject({ error: z.looseObject({ message: z.string() }) }).transform((r) => r.error.message);
+/** 生圖失敗的回應裡，說明原因的那一句；沒寫時是空字串。 */
+export const imageFailure = z.looseObject({ error: z.looseObject({ message: z.unknown() }) })
+  .transform(({ error: { message } }) => (message ? String(message) : ''));

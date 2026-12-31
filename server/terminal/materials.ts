@@ -1,11 +1,10 @@
 // 匯入的教材：白板頁上傳的檔案存進課程資料夾，貼的網址原樣記下；
 // 各寫一筆 type: "material" 的學習者訊息，叫醒 wait。server 不去抓網址，由老師自己讀。
-import { hasEnded } from '../../shared/board/history.ts';
 import { fileExt, MATERIAL_TYPES, materialFileProblem, materialUrlProblem, nonEmpty } from '../../shared/rules.ts';
 import type { LessonEvent } from '../../shared/schemas/records.ts';
-import { answerTo } from '../classroom/messages.ts';
+import { answerTo, eventsWhileOpen } from '../classroom/messages.ts';
 import { LessonError } from '../library/errors.ts';
-import { readCommands, readEvents } from '../library/store.ts';
+import { readCommands } from '../library/store.ts';
 import { saveOriginal } from '../library/terminal-materials.ts';
 import { terminalWrite } from '../library/writes.ts';
 
@@ -18,8 +17,7 @@ function appendMaterial<M extends ImportedMaterial>(
   dir: string, problem: string | null, { text, forTurn, clientId }: Message, store: () => M,
 ): Promise<LessonEvent & { material: M }> {
   return terminalWrite(dir, (w) => {
-    const events = readEvents(dir);
-    if (hasEnded(events)) throw new LessonError('已經下課', { status: 409 });
+    const events = eventsWhileOpen(dir);
     if (problem) throw new LessonError(problem, { status: 400 });
     const material = store();
     const answer = nonEmpty(text) ? answerTo(forTurn, readCommands(dir), events) : {};

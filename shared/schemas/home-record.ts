@@ -6,8 +6,15 @@ import { material } from './materials.ts';
 export const lessonTeacher = z.object({ sourceId: z.string(), model: z.string(), effort: z.string() });
 export type LessonTeacher = z.infer<typeof lessonTeacher>;
 
+const lessonPhase = z.enum(['preparing', 'not_ready', 'writing', 'ready', 'interrupted', 'closing', 'done']);
+export type LessonPhase = z.infer<typeof lessonPhase>;
+const webCheckStatus = z.enum(['none', 'verified', 'partial']);
+/** 查證標示；sources 是教案列的、真的查過的網址。 */
+export interface WebCheck { status: z.infer<typeof webCheckStatus>; sources: string[] }
+
+/** 整個檔。沒有的欄位只有寫了預設值的可以缺。 */
 export const homeRecord = z.object({
-  phase: z.enum(['preparing', 'not_ready', 'writing', 'ready', 'interrupted', 'closing', 'done']),
+  phase: lessonPhase,
   /** 還在排隊、還沒開始寫。 */
   queued: z.boolean(),
   teacher: lessonTeacher.nullable(),
@@ -24,7 +31,7 @@ export const homeRecord = z.object({
   handledSeq: z.number().int(),
   error: z.object({ code: z.string(), detail: z.string() }).nullable(),
   /** 查證標示，教案寫好時才有；null 代表沒有這筆紀錄（教案是在終端機寫的），不顯示。 */
-  verified: z.enum(['none', 'verified', 'partial']).nullable(),
+  verified: webCheckStatus.nullable(),
   /** 教案列的、真的出現在上網紀錄裡的網址。 */
   webSources: z.array(z.string()),
   closeFailed: z.boolean(),

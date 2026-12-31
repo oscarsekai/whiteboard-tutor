@@ -7,19 +7,19 @@ import { LessonError } from '../library/errors.ts';
 import { assertBuiltInTutor } from '../library/preferences.ts';
 import { readCommands, readEvents, readLessonHead, type LessonWriter } from '../library/store.ts';
 import { terminalWrite, terminalWriteSync } from '../library/writes.ts';
-import { answerTo, learnerMessage, mustFit } from './messages.ts';
+import { answerTo, eventsWhileOpen, learnerMessage, mustFit } from './messages.ts';
 import { saveTutor } from './tutor.ts';
 
 const onlyIf = (clientId: string | undefined): { clientId?: string } => (clientId === undefined ? {} : { clientId });
 
 /** `POST /event`：檢查順序是 鎖 → 已下課（409）→ 格式（400）。 */
 export const postEvent = (dir: string, body: unknown): Promise<LessonEvent> => terminalWrite(dir, (w) => {
-  if (hasEnded(readEvents(dir))) throw new LessonError('已經下課', { status: 409 });
+  const events = eventsWhileOpen(dir);
   const { name, clientId, ...said } = mustFit(eventRequest, body);
   if (name === 'lesson_ended') return w.event({ name, ...onlyIf(clientId) });
   if (said.type === 'terminal') throw new LessonError('terminal 只能由 say 寫入', { status: 400 });
   if (said.type === 'material') throw new LessonError('material 只能經由白板頁的上傳檔案、貼網址寫入', { status: 400 });
-  const fields = learnerMessage(said, readCommands(dir), readEvents(dir), lessonLanguage(readLessonHead(dir)));
+  const fields = learnerMessage(said, readCommands(dir), events, lessonLanguage(readLessonHead(dir)));
   return w.event({ ...fields, ...onlyIf(clientId) });
 });
 
@@ -44,7 +44,7 @@ export const endLesson = (dir: string): LessonEvent => terminalWriteSync(dir, (w
 
 /** 終端機那邊換老師，只收內建的。 */
 const changeTutor = (dir: string, tutor: unknown, clientId?: string) => (w: LessonWriter): void => {
-  if (hasEnded(readEvents(dir))) throw new LessonError('已經下課', { status: 409 });
+  eventsWhileOpen(dir);
   assertBuiltInTutor(tutor);
   saveTutor(dir, w, tutor, onlyIf(clientId));
 };

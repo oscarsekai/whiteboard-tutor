@@ -2,5 +2,6 @@
 import { z } from 'zod';
 
 const chosen = z.string().optional().catch(undefined);
+/** 整個檔；不認得的欄位放行。 */
 export const savedPreferences = z.looseObject({ tutor: chosen, language: chosen });
 export type SavedPreferences = z.infer<typeof savedPreferences>;

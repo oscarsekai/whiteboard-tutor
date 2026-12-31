@@ -4,7 +4,7 @@ import path from 'node:path';
 import { hasEnded, latestTurn } from '../../shared/board/history.ts';
 import type { Language, LessonStatus, LessonSummary } from '../../shared/lesson.ts';
 import { lessonLanguage } from '../../shared/rules.ts';
-import type { SavedHead } from '../../shared/schemas/lesson.ts';
+import { savedDeletion, type SavedHead } from '../../shared/schemas/lesson.ts';
 import type { BoardCommand, LessonEvent } from '../../shared/schemas/records.ts';
 import { readSaved } from '../files/index.ts';
 import { answeredUpTo, caughtUp, owesTurn } from './catch-up.ts';
@@ -80,7 +80,7 @@ export const hasReview = (f: LessonFiles): boolean =>
 
 /** 什麼時候刪的；不在最近刪除裡時 null。 */
 export const deletedAtOf = (dir: string): string | null =>
-  readSaved(path.join(dir, FILES.deleted), (text) => String(JSON.parse(text).at));
+  readSaved(path.join(dir, FILES.deleted), (text) => savedDeletion.parse(JSON.parse(text)));
 
 /** 列表用的檔案有沒有變：時間與大小。 */
 const STAMPED = [FILES.lesson, FILES.home, FILES.events, FILES.commands, FILES.server, FILES.review, FILES.deleted];

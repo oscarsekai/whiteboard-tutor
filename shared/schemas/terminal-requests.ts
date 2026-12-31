@@ -37,6 +37,6 @@ export const pointedAt = z.strictObject({ board: filled, id: filled, excerpt: fi
 export const tutorRequest = z.looseObject({ tutor: z.unknown(), clientId }).catch({ tutor: undefined });
 
 /** `POST /material/url`；網址能不能用另外檢查。 */
-export const materialUrlRequest = z.looseObject({ url: z.unknown(), text, forTurn: answering, clientId }, NOT_OBJECT);
+export const materialUrlRequest = z.looseObject({ url: z.unknown().optional(), text, forTurn: answering, clientId }, NOT_OBJECT);
 /** `POST /material/file` 的網址參數；檔案內容在本文。 */
 export const materialFileRequest = z.object({ name: text, text, forTurn: z.coerce.number().optional().catch(undefined), clientId });

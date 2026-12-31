@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { newLesson, sendTurn } from '../helpers.mjs';
+import { choices, makeHome, newLesson, sendTurn, write } from '../helpers.mjs';
 import { plainTurn, until, withHome } from '../home-helpers.mjs';
 
 const lessonWith = (home, title) => {
@@ -41,6 +41,27 @@ test('T22 存檔少了用不到的欄位、多了不認得的欄位：一樣打�
   assert.ok(fs.readFileSync(path.join(dir, 'commands.jsonl'), 'utf8').startsWith(command), '原本的指令一個字都沒變');
   assert.ok(fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8').startsWith(event), '原本的事件一個字都沒變');
 }));
+
+test('T22 送出時收得下的指令，存下之後都讀得回來：標記的 with 寫成陣列', () => {
+  const h = makeHome();
+  const dir = newLesson(h);
+  const marked = { do: 'mark', on: 'a', words: '重點', with: ['marker'], color: 'yellow' };
+  sendTurn(h, dir, [write('a', '<p>重點</p>', 'board', '白板'), marked, choices()]);
+  const { status, stderr } = h.run(['say', dir, '繼續']);
+  assert.deepEqual([status, stderr], [0, '']);
+});
+
+test('T22 紀錄裡有不認得的指令與事件：略過它，課照樣打得開', () => {
+  const h = makeHome();
+  const dir = newLesson(h);
+  sendTurn(h, dir, plainTurn(1));
+  const odd = { do: 'dance', turn: 1, n: 3, closing: false, words: 5 };
+  fs.appendFileSync(path.join(dir, 'commands.jsonl'), `${JSON.stringify(odd)}\n`);
+  const waved = { seq: 2, timestamp: new Date().toISOString(), turn: 1, name: 'waved' };
+  fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify(waved)}\n`);
+  const { status, stdout, stderr } = h.run(['say', dir, '繼續']);
+  assert.deepEqual([status, stdout, stderr], [0, '{"seq":3}\n', '']);
+});
 
 test('T22 課名、指令、事件的型別不對：列表算進讀不出來的、別堂照常，打開時說讀不出來，檔案不被改寫', () => withHome({}, async (home) => {
   lessonWith(home, '好的課');

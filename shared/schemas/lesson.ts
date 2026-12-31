@@ -1,6 +1,7 @@
 // 課程資料（lesson.json）。只檢查程式會用到的欄位，不認得的放行。
 import { z } from 'zod';
 
+/** 整個檔；不是必要的欄位舊課可能沒有。 */
 export const savedHead = z.looseObject({
   title: z.string(),
   mode: z.string(),
@@ -18,3 +19,6 @@ export const savedHead = z.looseObject({
   sources: z.array(z.string()).nullish(),
 });
 export type SavedHead = z.infer<typeof savedHead>;
+
+/** 刪除時間（deleted.json）；只有在最近刪除裡的課有。 */
+export const savedDeletion = z.looseObject({ at: z.unknown().optional() }).transform(({ at }) => String(at));

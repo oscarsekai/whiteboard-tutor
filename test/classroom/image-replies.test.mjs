@@ -35,7 +35,8 @@ test('T51 生圖服務的回應不對：那張插圖說明原因、算沒畫成'
     [{ body: '{}' }, NO_PICTURE], [{ body: '{"candidates":[]}' }, NO_PICTURE], [reply({ text: '畫不出來' }), NO_PICTURE],
     [reply({ inlineData: { mimeType: 'image/png', data: '' } }), NO_PICTURE],
     [{ status: 500, body: '{"error":{"message":"忙線中"}}' }, '生圖服務回 500：忙線中'], [{ status: 500, body: '{"other":1}' }, '生圖服務回 500'],
-    [{ status: 502, body: '<html>壞了' }, '生圖服務回 502：<html>壞了'],
+    [{ status: 502, body: '<html>壞了' }, '生圖服務回 502：<html>壞了'], [{ status: 500, body: 'null' }, '生圖服務回 500：null'],
+    [{ status: 500, body: '{"error":{"message":5}}' }, '生圖服務回 500：5'],
   ];
   const results = await Promise.all(cases.map(([answer]) => drawnWith(answer)));
   results.forEach(({ status, reason }, i) => assert.deepEqual([status, reason], ['failed', cases[i][1]], cases[i][0].body));

@@ -9,7 +9,8 @@ export const IMAGE_TIMEOUT_MS = 60_000;
 /** 失敗的回應說了什麼；不是 JSON 時附上開頭一段原文。 */
 function failureOf(text: string): string {
   try {
-    return imageFailure.safeParse(JSON.parse(text)).data ?? '';
+    const reply: unknown = JSON.parse(text);
+    return reply === null ? text : imageFailure.safeParse(reply).data ?? '';
   } catch {
     return text.slice(0, 200);
   }

@@ -1,4 +1,5 @@
-// 一堂課的檔案怎麼讀、怎麼加。寫入都經過 writes.ts：它先拿到寫入鎖，再把 LessonWriter 交給要寫的人。
+// 一堂課的檔案怎麼讀、怎麼加。寫入經過 index.ts 的 write（網頁）或 writes.ts（終端機）：
+// 先拿到寫入鎖，再把 LessonWriter 交給要寫的人。
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
@@ -37,10 +38,7 @@ export function lessonDir(dir: string | undefined): string {
 }
 
 /** 完整的教案，老師用的；給學習者看的是 learnerBlueprint。還沒寫好時 null。 */
-export function readBlueprint(dir: string): string | null {
-  const file = path.join(dir, FILES.blueprint);
-  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-}
+export const readBlueprint = (dir: string): string | null => readSaved(path.join(dir, FILES.blueprint), (text) => text);
 
 /** 有一筆不對就整個檔讀不出來，不略過：默默少了內容更難發現。 */
 export function parseRecords<T>(schema: z.ZodType<T>, text: string): T[] {

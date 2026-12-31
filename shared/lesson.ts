@@ -5,17 +5,17 @@ export type { Language } from './rules.ts';
 import type { Language } from './rules.ts';
 
 export type { BoardCommand } from './schemas/records.ts';
-export type { LessonTeacher } from './schemas/home-record.ts';
+export type { LessonTeacher, WebCheck } from './schemas/home-record.ts';
 export type { Material } from './schemas/materials.ts';
 export type { LearnerEvent, NewMaterial, Target, TeacherChoice } from './schemas/home-requests.ts';
 export type { ApiProvider, CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 export type { TutorInput } from './schemas/tutors.ts';
-import type { LessonTeacher } from './schemas/home-record.ts';
+import type { LessonPhase, LessonTeacher, WebCheck } from './schemas/home-record.ts';
 import type { Material } from './schemas/materials.ts';
+import type { SavedPicture } from './schemas/pictures.ts';
 import type { BoardCommand } from './schemas/records.ts';
 import type { ApiProvider, CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 
-export type LessonPhase = 'preparing' | 'not_ready' | 'writing' | 'ready' | 'interrupted' | 'closing' | 'done';
 export type LessonStatus = LessonPhase | 'terminal' | 'terminal_preparing';
 
 /** 課程列表裡的一堂課。 */
@@ -31,9 +31,6 @@ export interface LessonList { lessons: LessonSummary[]; unreadable: number }
 export type SourceTrouble = 'gone' | 'not_installed' | 'lock' | 'none';
 
 export type Step = 'check' | 'materials' | 'plan' | 'board' | 'turn' | 'final';
-
-/** 查證標示；sources 是教案列的、真的查過的網址。 */
-export interface WebCheck { status: 'none' | 'verified' | 'partial'; sources: string[] }
 
 /** 給網頁看的一堂課。 */
 export interface LessonView {
@@ -61,7 +58,7 @@ export interface LessonView {
 }
 
 /** 插圖的狀態；ready 時 file 是圖檔名。 */
-export interface AssetEntry { status: 'pending' | 'ready' | 'failed'; file?: string }
+export type AssetEntry = Pick<SavedPicture, 'status' | 'file'>;
 
 /** 推給網頁的一件事。index 是第幾條指令，從 1 開始。 */
 export type Update =

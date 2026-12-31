@@ -40,7 +40,8 @@ test('T51 送到終端機白板 server 的欄位不對：代碼 400 與說明照
     ['/event', said({ type: 'item', text: '這是什麼', target: { board: 'a', id: 'b', excerpt: 'c', more: 1 } }), TARGET],
     ['/tutor', { tutor: 5 }, '老師只能是 steady、gossip、detective、chef、fixer，收到 5'],
     ['/tutor', 'null', '老師只能是 steady、gossip、detective、chef、fixer，收到 undefined'],
-    ['/material/url', '{壞掉', '要是 JSON 物件'],
+    ['/material/url', '{壞掉', '要是 JSON 物件'], ['/material/url', [], '要是 JSON 物件'],
+    ['/material/url', {}, '網址要以 http:// 或 https:// 開頭'], ['/material/url', { url: 5 }, '網址要以 http:// 或 https:// 開頭'],
   ];
   for (const [target, body, message] of cases) {
     const text = typeof body === 'string' ? body : JSON.stringify(body);
@@ -58,4 +59,9 @@ test('T51 不影響內容的欄位不對：當成沒給，照樣收下', async (
   assert.equal(added, 200);
   const material = events(dir).at(-1);
   assert.deepEqual([material.text, material.material, 'clientId' in material], ['', { kind: 'url', url: 'https://example.com/a' }, false]);
+});
+
+test('T51 下課之後送欄位不對的教材：先說已經下課', async () => {
+  assert.equal(h.run(['end', dir]).status, 0);
+  assert.deepEqual(await send('/material/url', '{}'), [409, { error: '已經下課' }]);
 });

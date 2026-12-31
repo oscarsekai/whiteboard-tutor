@@ -18,6 +18,7 @@ export type TutorInput = z.infer<typeof tutorInput>;
 const savedTutor = z.object({ id: z.string().refine(isOwnTutorId), formId: z.string(), ...tutorFields, sample: z.string() });
 export type SavedTutor = z.infer<typeof savedTutor>;
 
+/** 整個檔。 */
 export const savedTutors = z.object({
   tutors: z.array(savedTutor),
   /** 刪掉的那幾位當時的表單編號：重送舊表單不會讓他們復活。 */
