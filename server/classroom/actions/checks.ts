@@ -2,7 +2,7 @@
 import type { Room } from './room.ts';
 import { sized } from '../lesson-for.ts';
 import { FlowProblem } from '../problem.ts';
-import { canTake, withoutWaiting, type Occasion } from '../readable.ts';
+import { canTakeNow, type Occasion } from '../readable.ts';
 import { troubleWith } from '../trouble.ts';
 import { answeredUpTo } from '../../library/catch-up.ts';
 import { adoptMaterials } from '../../library/adopt.ts';
@@ -80,7 +80,7 @@ export function openChecks({ library, uploads, teachers, push, state, lessonFor 
     mustConfirm(id: string, f: LessonFiles, confirmed: boolean): void {
       const fresh = unconfirmedOf(f);
       if (!fresh.length || !f.home?.teacher || !f.blueprint) return; // 還沒有教案的課，備課時會說讀不到、不會硬寫
-      const { can, items } = canTake(withoutWaiting(teachers.abilities(f.home.teacher)), fresh, adoptedWhen(f));
+      const { can, items } = canTakeNow(teachers.abilities(f.home.teacher), fresh, adoptedWhen(f));
       if (can === 'ask' && !confirmed) throw new FlowProblem(409, 'confirm', '這位老師讀不到這些教材', items);
       state.save(id, { unconfirmed: [] });
     },

@@ -1,5 +1,6 @@
 // 要等幾分鐘的檢查：測 AI 看不看得懂圖。上課中一律走 during，順序在這裡保證：
-// 排隊內先查 → 排隊外等 → 回到排隊內再查一次才寫入。放在排隊裡等，會擋住學習者發問與結束。
+// 排隊內先查 → 排隊外等 → 回到排隊內再查一次才寫入。放在排隊裡等，會擋住學習者發問與結束；
+// 唯一的例外是 againInOrder。
 import type { Teachers } from '../teacher/index.ts';
 import type { LessonTeacher, Material } from '../../shared/lesson.ts';
 import { FlowProblem } from './problem.ts';

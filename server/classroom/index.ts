@@ -31,8 +31,7 @@ export function openClassroom({ library, uploads, teachers, times }: ClassroomOp
   });
   const push = openPush({
     library, teachers, live: { queue, progress: (id) => runs.get(id)?.progress, unsaved: (id) => runs.unsaved(id) },
-    // 按了「再繼續上」沒發問就離開，再打開時是上完了
-    opening(id) { if (library.read(id).home?.reopened) state.save(id, { reopened: false }); },
+    opening: (id) => state.opened(id),
   });
   const state = openState({ library, push });
   const lessonFor = openLessonFor(library, teachers);

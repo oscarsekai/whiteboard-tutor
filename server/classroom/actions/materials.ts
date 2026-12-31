@@ -7,7 +7,7 @@ import { recordWith } from './say.ts';
 import { QUESTION_ROOM } from './start.ts';
 import { answerTo } from '../messages.ts';
 import { FlowProblem } from '../problem.ts';
-import { canTake, withoutWaiting } from '../readable.ts';
+import { canTakeNow } from '../readable.ts';
 import type { TestVision } from '../slow-check.ts';
 import type { LessonFiles } from '../../library/index.ts';
 import type { LessonWriter } from '../../library/store.ts';
@@ -26,7 +26,7 @@ export function materialActions(room: Room, checks: Checks) {
   /** 這位老師讀不到這份剛附上的教材時丟錯。沒測過看圖的用 test 先測，最久幾分鐘。 */
   async function mustRead(teacher: LessonTeacher, material: Material, test: TestVision): Promise<void> {
     await test(teacher, [material], 'attach');
-    const { can, items } = canTake(withoutWaiting(teachers.abilities(teacher)), [material], 'attach');
+    const { can, items } = canTakeNow(teachers.abilities(teacher), [material], 'attach');
     if (can === 'no') throw new FlowProblem(400, 'unreadable_by_teacher', '目前的老師讀不到這份教材', items);
   }
 

@@ -41,7 +41,7 @@
 
 - 首頁的 cookie 只能看課程；改資料和 `/api/teachers*` 還要帶網頁權杖（標頭 `x-whiteboard-page`，每次啟動換新）。寫腳本直接打 API 時要兩個都帶。
 - 送給學習者的教案一律經過 `learnerBlueprint`，停下來的原因經過 `withoutAnswer`；繞過去會讓學習者在下課前看到答案。
-- 會停掉或重新叫老師的動作要包在 `queue.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；上課中一律走 `slow-check.ts` 的 `during`：排隊內先查、排隊外等、回到排隊內再查一次才寫入。
+- 會停掉或重新叫老師的動作要包在 `queue.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；上課中一律走 `slow-check.ts` 的 `during`：排隊內先查、排隊外等、回到排隊內再查一次才寫入。唯一的例外是附教材等到一半換了另一位 AI，用 `againInOrder` 在排隊內再測一次。
 - 改課程的教案、指令、事件、課程資料只有兩種方式：網頁用課程庫的 `write`，終端機用 `server/library/writes.ts` 的 `terminalWrite`（子命令用 `terminalWriteSync`）。要先查什麼、怎麼拿寫入鎖都包在裡面，拿到的 `LessonWriter` 才能改檔案。`writeAnyway` 不查終端機，只給它的說明列的那幾件事用。網頁上課的狀態（`library.update`）與插圖不拿鎖，各只有一個程序會寫。
 - 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`，格式在 `shared/schemas/`；檢查過仍用原本那份資料，不認得的欄位要留著。
 - agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/agents/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。

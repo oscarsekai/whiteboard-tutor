@@ -134,10 +134,10 @@ test('T27 總時間到上限：一直有輸出也停，原因是太久；測 AI 
   assert.deepEqual(await run('prepare', fakeAi({ plan: chatter }), { times: { stall: 200, prepare: 300 } }).run.result, failed('slow'));
 
   const check = async () => {
-    await wait(600);
+    await wait(1300);
     return { ok: true, items: [] };
   };
-  const { run: r, seen } = run('turn', fakeAi({ turn: lines(TURN) }, { check }), { times: { stall: 200, turn: 300 } });
+  const { run: r, seen } = run('turn', fakeAi({ turn: lines(TURN) }, { check }), { times: { stall: 200, turn: 1000 } });
   assert.deepEqual(await r.result, DONE);
   assert.ok(seen.some((p) => p.step === 'check' && p.checking));
 });

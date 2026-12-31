@@ -37,7 +37,7 @@ const SOURCE_ERRORS: Record<string, ContentfulStatusCode> = {
 };
 
 /** 做不到的原因是我們知道的：回什麼。程式出錯時 null。 */
-export function answerTo(e: unknown): Answer | null {
+export function knownAnswer(e: unknown): Answer | null {
   const answer = (status: ContentfulStatusCode, { code, message, items }: ApiProblem['error']): Answer =>
     ({ status, error: { code, message, ...(items ? { items } : {}) } });
   if (e instanceof Refusal || e instanceof FlowProblem || e instanceof TutorProblem) return answer(e.status, e);

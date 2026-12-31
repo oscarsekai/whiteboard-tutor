@@ -2,7 +2,7 @@
 import type { Room } from './room.ts';
 import { sized } from '../lesson-for.ts';
 import { FlowProblem } from '../problem.ts';
-import { canTake, withoutWaiting } from '../readable.ts';
+import { canTakeNow } from '../readable.ts';
 import type { LessonForTeacher } from '../../teacher/index.ts';
 import type { Language, LessonTeacher, Material } from '../../../shared/lesson.ts';
 import { overLimit } from '../../../shared/materials.ts';
@@ -48,7 +48,7 @@ export function startAction({ library, uploads, teachers, runs, slowCheck }: Roo
     const teacher = await teachers.defaultTeacher();
     if (!teacher) throw new FlowProblem(409, 'no_teacher', '這台電腦上還沒有可以用的老師，請先設定');
     await slowCheck.beforeLesson(teacher, found, 'start');
-    const { can, items } = canTake(withoutWaiting(teachers.abilities(teacher)), found, 'start');
+    const { can, items } = canTakeNow(teachers.abilities(teacher), found, 'start');
     if (can === 'no') throw new FlowProblem(400, 'unreadable_by_teacher', '目前的老師讀不到這些教材', items);
     // 測的時候可能過期，或被另一個分頁拿去開課了
     const lost = found.filter((m) => !uploads.get(m.id));

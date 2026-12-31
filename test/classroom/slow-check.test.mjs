@@ -115,6 +115,13 @@ contract('T25 發問正在等測看圖時按結束：馬上開始收尾，測完
     assert.ok(!events(dir).some((e) => e.text === '這是什麼'));
   }));
 
+contract('T25 發問正在等測看圖時刪除這堂課：不用等，測完後說找不到這堂課', () => withHome({ agents: AGENTS }, async (home) => {
+  const { id, slow, open } = await asking(home);
+  assert.equal((await home.api('DELETE', `/api/lessons/${id}`)).status, 204);
+  open();
+  assert.deepEqual(refusal(await slow), [404, 'not_found', '找不到這堂課']);
+}));
+
 contract('T25 換 AI 正在等測看圖時按結束或刪除：不用等，測完後都沒有換', () => withHome({ agents: AGENTS }, async (home) => {
   const finish = holdFinal(home);
   const ready = async (topic) => {

@@ -3,13 +3,11 @@ import { isQuestion } from '../library/catch-up.ts';
 import type { Library, LessonFiles } from '../library/index.ts';
 import { chosenOptions, writtenAnswers } from '../review/review.ts';
 import type { Teachers } from '../teacher/index.ts';
-import type { LessonStatus, LessonView, SourceTrouble } from '../../shared/lesson.ts';
+import type { LessonView, SourceTrouble } from '../../shared/lesson.ts';
+import { STOPPED } from './actions/state.ts';
 import type { Queue } from './queue.ts';
 import type { Run } from './run/index.ts';
 import { withoutAnswer } from './without-answer.ts';
-
-/** 寫到一半停下來之後的狀態。 */
-const STOPPED: Partial<Record<LessonStatus, LessonStatus>> = { preparing: 'not_ready', writing: 'interrupted', closing: 'done' };
 
 /** 存檔裡沒有、只有這次啟動才知道的。 */
 export interface Live {
@@ -47,7 +45,7 @@ export function openSnapshot({ library, teachers, live }: { library: Library; te
     const { turns, hasReview, terminalUrl } = library.summary(id);
     const lost = live.unsaved(id) && f.home;
     const h = lost ? { ...lost, queued: false, closeFailed: lost.phase === 'closing', error: { code: 'crashed', detail: '' } } : f.home;
-    const status = lost ? STOPPED[f.status] ?? f.status : f.status;
+    const status = lost && f.status in STOPPED ? STOPPED[f.status as keyof typeof STOPPED] : f.status;
     const queued = h?.queued ?? false;
     const answering = h?.turn && !queued ? h.turn.upTo : h?.handledSeq ?? 0;
     return {

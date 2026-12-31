@@ -4,7 +4,7 @@ import type { Room } from './room.ts';
 import { sameTeacher } from './runs.ts';
 import { fail } from './state.ts';
 import { FlowProblem } from '../problem.ts';
-import { canTake, withoutWaiting, type Occasion } from '../readable.ts';
+import { canTakeNow, type Occasion } from '../readable.ts';
 import type { HomeRecord, LessonFiles } from '../../library/index.ts';
 import type { LessonTeacher, TeacherChoice } from '../../../shared/lesson.ts';
 
@@ -40,7 +40,7 @@ export function changeTeacherAction({ teachers, state, slowCheck, lessonFor }: R
         const teacher = await usable(); // 測的途中可能刪掉了
         if (sameTeacher(home.teacher, teacher)) return;
         if (!sameTeacher(home.teacher, before.teacher)) throw new FlowProblem(409, 'changed_elsewhere', '這堂課剛才已經換過老師了');
-        const { can, items } = canTake(withoutWaiting(teachers.abilities(teacher)), home.materials, changeWhen(f));
+        const { can, items } = canTakeNow(teachers.abilities(teacher), home.materials, changeWhen(f));
         if (can === 'no') throw new FlowProblem(409, 'unreadable_by_teacher', '教案還沒寫好，不能換成讀不到教材的老師', items);
         const lesson = { ...lessonFor(f, { materials: home.materials, teacher }), commands: [], events: [] };
         const over = teachers.overflow(teacher, lesson, { step: 'turn', news: [], written: [] });

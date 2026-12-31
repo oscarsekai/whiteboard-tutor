@@ -29,5 +29,9 @@ export function canTake(ability: Ability, materials: Material[], when: Occasion)
   return { can: items.length ? WHEN_UNREADABLE[when] : 'yes', items };
 }
 
-/** 不再等測試：沒測過的當成看不懂圖。 */
+/** 沒測過的當成看不懂圖。 */
 export const withoutWaiting = <A extends Ability>(ability: A): A => ({ ...ability, images: ability.images ?? false });
+
+/** 不能再等測試的時候問的：不會回答 check_first。 */
+export const canTakeNow = (ability: Ability, materials: Material[], when: Occasion): Verdict =>
+  canTake(withoutWaiting(ability), materials, when);

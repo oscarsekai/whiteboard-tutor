@@ -10,7 +10,7 @@ import { addFront } from './front.ts';
 import type { HomeKey } from './key.ts';
 import { addLessons, addMaterials } from './lessons.ts';
 import { refusedPage } from './note-page.ts';
-import { answerTo, crashAnswer } from './refusal.ts';
+import { crashAnswer, knownAnswer } from './refusal.ts';
 import { addTeachers, addTutors } from './teachers.ts';
 
 export interface HomeParts { library: Library; classroom: Classroom; teachers: Teachers; key: HomeKey; webDir: string; port: () => number }
@@ -26,7 +26,7 @@ export type Refuse = typeof refuse;
 export function homeApp({ library, classroom, teachers, key, webDir, port }: HomeParts): Hono {
   const app = new Hono();
   app.onError((e, c) => {
-    const known = answerTo(e);
+    const known = knownAnswer(e);
     if (!known) process.stderr.write(`${c.req.method} ${c.req.path} 出錯：${e.stack ?? e}\n`);
     const { status, error } = known ?? crashAnswer(e);
     return refuse(c, status, error);

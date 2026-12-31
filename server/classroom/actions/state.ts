@@ -1,10 +1,15 @@
 // 課程狀態怎麼變：開始新的一回合、停下來、收尾、上完。每一步先存檔再通知網頁。
 import type { HomeRecord, Library } from '../../library/index.ts';
 import { exportReview } from '../../review/review.ts';
+import type { LessonStatus } from '../../../shared/lesson.ts';
 import type { Push } from '../push.ts';
 import { withoutAnswer } from '../without-answer.ts';
 
 export const fail = (code: string, detail = ''): NonNullable<HomeRecord['error']> => ({ code, detail });
+
+/** 寫到一半停下來之後的狀態。 */
+export const STOPPED = { preparing: 'not_ready', writing: 'interrupted', closing: 'done' } as const satisfies
+  Partial<Record<LessonStatus, LessonStatus>>;
 
 /** 排一個新的回合。 */
 export const newTurn = (): Partial<HomeRecord> =>
@@ -41,9 +46,13 @@ export function openState({ library, push }: { library: Library; push: Pick<Push
     const { home, commands } = f;
     const error = withoutAnswer(fail(code, detail), f);
     if (home?.phase === 'closing') return finishLesson(id, home.handledSeq, error);
-    const phase = home?.phase === 'preparing' ? 'not_ready' as const : home?.phase === 'writing' ? 'interrupted' as const : null;
-    if (phase) save(id, { phase, queued: false, writerPid: null, idleAt: home?.idleAt ?? commands.length, error });
+    if (home?.phase !== 'preparing' && home?.phase !== 'writing') return;
+    save(id, { phase: STOPPED[home.phase], queued: false, writerPid: null, idleAt: home.idleAt ?? commands.length, error });
   }
-  return { save, tryReview, finishLesson, settle };
+  /** 打開課程頁：上次按了「再繼續上」沒發問就離開的，是上完了。 */
+  function opened(id: string): void {
+    if (library.read(id).home?.reopened) save(id, { reopened: false });
+  }
+  return { save, tryReview, finishLesson, settle, opened };
 }
 export type State = ReturnType<typeof openState>;
