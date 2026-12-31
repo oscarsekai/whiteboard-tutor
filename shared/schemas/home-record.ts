@@ -49,7 +49,7 @@ export const homeRecord = z.object({
 });
 export type HomeRecord = z.infer<typeof homeRecord>;
 
-/** 終端機寫入前只看這幾項：其他欄位壞掉不影響那邊上課。 */
+/** 終端機寫入前只看這幾項：其他欄位壞掉不影響那邊上課。接手的標記看真假值：不是布林時寧可擋下，不能兩邊一起寫。 */
 export const terminalGuard = z.looseObject({
-  takenOver: z.boolean().catch(false), phase: z.string().catch(''), writerPid: z.number().nullable().catch(null),
+  takenOver: z.unknown().transform(Boolean), phase: z.string().catch(''), writerPid: z.number().nullable().catch(null),
 });

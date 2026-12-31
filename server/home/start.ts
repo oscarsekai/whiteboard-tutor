@@ -80,7 +80,7 @@ export async function startHome({ port }: { port?: number }): Promise<void> {
   const { claim } = claimed;
   process.on('exit', claim.release);
 
-  const built = await builtPages({ version, dataRoot: root, onBuild: () =>
+  const built = await builtPages({ version, dataRoot: root, logLevel: 'warn', onBuild: () =>
     say('正在準備網頁，第一次會久一點…', 'Getting the pages ready. The first time takes a little longer…') });
   const reviews = openReviews(openPages(built.board));
   const times = readTimes();

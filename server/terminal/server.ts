@@ -27,7 +27,7 @@ async function openPort(servers: [http.Server, http.Server], port: number | unde
   }
 }
 
-/** `serve`：收到 SIGINT／SIGTERM 時先把已寫入的指令推完、等還在生的插圖、匯出複習包，再結束。 */
+/** `serve`：準備網頁時就先登記，收到 SIGINT／SIGTERM 時先把已寫入的指令推完、等還在生的插圖、匯出複習包，再結束。 */
 export async function serve(dir: string, { port }: { port?: number } = {}): Promise<{ url: string }> {
   mustNotBeServed(dir);
   // 紀錄讀不懂的課現在就說，不要等白板頁打開了才停掉
@@ -46,22 +46,25 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
   };
 
   const actual = await openPort(servers, port);
+  /** 被要求停了。網頁還在準備時先記著，準備好之後直接收尾，複習包照樣有。 */
+  const stop = new AbortController();
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => stop.abort());
   let pages: Pages;
   try {
+    await registerServer(dir, null);
     // 收尾做複習包也用這一份：之後程式更新、舊的成品被清掉都不影響
     pages = await terminalPages();
     open(lessonRoutes(dir, { feed, pages }));
-    await registerServer(dir, actual);
+    if (!stop.signal.aborted) await registerServer(dir, actual);
   } catch (e) {
+    unregisterServer(dir);
     closeAll();
     throw e;
   }
   const polling = setInterval(feed.poll, POLL_MS);
 
-  let stopping = false;
+  /** 收尾後結束程序，不會返回。 */
   const shutdown = async (): Promise<void> => {
-    if (stopping) return;
-    stopping = true;
     let failed = false;
     clearInterval(polling);
     try {
@@ -80,7 +83,7 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
       process.exit(failed ? 1 : 0);
     }
   };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+  if (stop.signal.aborted) await shutdown();
+  stop.signal.addEventListener('abort', shutdown);
   return { url: `http://localhost:${actual}/` };
 }

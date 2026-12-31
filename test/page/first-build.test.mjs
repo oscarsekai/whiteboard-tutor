@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { freshCopy, makeHome } from '../helpers.mjs';
+import { freshCopy, makeHome, until } from '../helpers.mjs';
 import { freePort, raw } from '../home-helpers.mjs';
 import { request, startServer } from '../server-helpers.mjs';
 import { distOf, inside, lessonIn, readOnly, spareOf, using } from './project-helpers.mjs';
@@ -40,6 +40,40 @@ test('T15 兩個程序同時第一次打包：兩個都能用，沒有留下打�
   const [version, ...others] = inside(distOf(project));
   assert.match(version, /^[0-9a-f]{16}$/);
   assert.deepEqual(others, []);
+});
+
+test('還在打包就 stop：等它停好才回來，沒有開成、留下複習包；打包時再 serve 同一堂課說已經在開', async () => {
+  const project = freshCopy();
+  const h = using(project);
+  const dir = lessonIn(h);
+  const server = h.start(['serve', dir, '--port', String(await freePort())]);
+  let printed = '';
+  for (const out of [server.stdout, server.stderr]) out.on('data', (d) => (printed += d));
+  const exited = new Promise((resolve) => server.on('close', (code) => resolve(code)));
+  await until(() => inside(distOf(project)).some((name) => name.startsWith('.building-')), '開始打包', 60_000);
+  const second = await startServer(h, dir).catch((e) => e);
+  await second.stop?.(); // 不該開得起來；真的開成了就停掉，不然這個測試檔不會結束
+  assert.deepEqual([second.code, second.stderr], [1, `這堂課已經有 server 在跑（pid ${server.pid}，還在準備網頁）\n`]);
+  assert.deepEqual(h.run(['stop', dir]), { status: 0, stdout: '', stderr: '' });
+  assert.equal(await exited, 0);
+  assert.equal(printed, '');
+  assert.equal(fs.existsSync(path.join(dir, 'server.json')), false);
+  isPage(fs.readFileSync(path.join(dir, 'review.html'), 'utf8'));
+  assert.equal(inside(distOf(project)).length, 1, '沒有留下打包到一半的');
+  await serveOnce(h, dir);
+});
+
+test('打包有警告時：首頁照樣印出來，終端機的 serve 不印', async () => {
+  const [forHome, forServe] = [freshCopy(), freshCopy()];
+  for (const project of [forHome, forServe]) {
+    fs.appendFileSync(path.join(project, 'player', 'dom.ts'), "\nexport const warned = eval('1');\n");
+  }
+  const run = using(forHome).launch(['--port', String(await freePort())]);
+  await run.printed();
+  await run.stop();
+  assert.match(run.output(), /eval/);
+  const h = using(forServe);
+  await serveOnce(h, lessonIn(h));
 });
 
 test('T39 專案資料夾不能寫：首頁、serve、export 都成功，成品放在課程資料的資料夾', async () => {

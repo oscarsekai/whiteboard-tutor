@@ -66,12 +66,16 @@ export function terminalServer(dir: string): TerminalServer | null {
 export function mustNotBeServed(dir: string): void {
   const existing = registeredServer(dir);
   if (existing && existing.pid !== process.pid && pidAlive(existing.pid)) {
-    throw new LessonError(`這堂課已經有 server 在跑（pid ${existing.pid}，port ${existing.port}）`);
+    const where = existing.port === null ? '還在準備網頁' : `port ${existing.port}`;
+    throw new LessonError(`這堂課已經有 server 在跑（pid ${existing.pid}，${where}）`);
   }
 }
 
-/** 登記這個程序是這堂課的白板 server。啟動途中網頁可能開始寫或接手了，或另一個 server 先登記了，那時丟 LessonError。 */
-export const registerServer = (dir: string, port: number): Promise<void> => terminalWrite(dir, () => {
+/**
+ * 登記這個程序是這堂課的白板 server。port 是 null 代表還在準備網頁：stop 找得到它，但還不算在終端機上課。
+ * 啟動途中網頁可能開始寫或接手了，或另一個 server 先登記了，那時丟 LessonError。
+ */
+export const registerServer = (dir: string, port: number | null): Promise<void> => terminalWrite(dir, () => {
   mustNotBeServed(dir);
   fs.writeFileSync(fileOf(dir), JSON.stringify({ port, pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
 });

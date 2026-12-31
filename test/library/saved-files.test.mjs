@@ -130,6 +130,18 @@ test('T51 偏好設定壞掉：整份當成沒選過；只有一項不對時另�
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { tutor: 'fixer', language: 'en', later: 1 });
 }));
 
+test('接手的標記不是布林：照真假值看，算接手的終端機就不能寫', () => {
+  const h = makeHome();
+  const dir = newLesson(h, '接手的標記');
+  const said = (takenOver) => {
+    fs.writeFileSync(path.join(dir, 'home.json'), JSON.stringify({ takenOver, phase: 'ready' }));
+    const { status, stderr } = h.run(['say', dir, '終端機打的字']);
+    return [status, stderr];
+  };
+  for (const value of ['yes', 1, {}]) assert.deepEqual(said(value), [1, '這堂課已經被網頁接手，請在首頁繼續上課\n'], JSON.stringify(value));
+  for (const value of [undefined, null, 0, '', false]) assert.deepEqual(said(value), [0, ''], JSON.stringify(value));
+});
+
 test('T51 登記檔壞掉：當成沒有，課照樣打得開，stop 成功，首頁重開得起來', () => withHome({}, async (home) => {
   const { dir, id } = lessonWith(home, '登記檔壞掉');
   const file = path.join(dir, 'server.json');
