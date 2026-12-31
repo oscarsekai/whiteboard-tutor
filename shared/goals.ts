@@ -2,6 +2,7 @@
 
 /** 目的的代號是課程的模式，寫在課程資料裡，不改。 */
 export const LESSON_MODES = ['topic', 'exam', 'homework'] as const;
+/** 目的的代號。 */
 export type LessonMode = (typeof LESSON_MODES)[number];
 
 /** 補充問題；弄懂觀念沒有。answers 的 key 是 API 的 detail，存進課程資料。 */

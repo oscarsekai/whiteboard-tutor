@@ -13,9 +13,11 @@ const tutorFields = { name: tutorName, how: tutorHow, color: z.string().refine((
 
 /** 自訂老師表單的內容。 */
 export const tutorInput = z.strictObject({ ...tutorFields, sample: tutorSample.optional() });
+/** 表單的內容，型別從上面的格式產生。 */
 export type TutorInput = z.infer<typeof tutorInput>;
 
 const savedTutor = z.object({ id: z.string().refine(isOwnTutorId), formId: z.string(), ...tutorFields, sample: z.string() });
+/** 存下來的一位自訂老師，型別從上面的格式產生。 */
 export type SavedTutor = z.infer<typeof savedTutor>;
 
 /** 整個檔。 */
@@ -24,4 +26,5 @@ export const savedTutors = z.object({
   /** 刪掉的那幾位當時的表單編號：重送舊表單不會讓他們復活。 */
   deleted: z.array(z.string()),
 });
+/** 全部自訂老師，型別從上面的格式產生。 */
 export type SavedTutors = z.infer<typeof savedTutors>;

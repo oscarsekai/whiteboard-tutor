@@ -4,18 +4,18 @@
 
 - `bin/`：課堂工具的執行檔。
 - `server/`：後端。
-  - `server/files/`：不分哪一種檔的工具：讀自己的存檔、原子寫入、寫入鎖、程序還在不在。
+  - `server/files/`：不分哪一種檔的工具：讀自己的存檔、原子寫入、寫入鎖、程序還在不在與什麼時候開始的。
   - `server/library/`：課程庫，只有它能碰課程資料夾；教材、插圖檔、自訂老師、偏好設定、終端機白板 server 的登記也在這裡。
   - `server/classroom/`：上課流程；`index.ts` 只把下面幾塊接起來。
     - `queue.ts`：排隊，同時最多兩堂在寫、同一堂課一次只做一件事。
     - `run/`：執行一次，把一堂課往前寫一步。逾時、檢查 AI、補教案、重寫只看這裡，對外只給進度與一個結果。
     - `push.ts`、`snapshot.ts`：推送，開著的網頁看到的課程狀態、新指令、插圖。
-    - `actions/`：課程動作（開課、發問、附教材、換 AI、接手…）。課程狀態怎麼變只在這裡決定。
+    - `actions/`：課程動作（開課、發問、附教材、換 AI、接手…）。課程狀態怎麼變在這裡決定；例外是終端機那邊寫的課，讀出來時由 `server/library/catch-up.ts` 補上進度。
     - `readable.ts`：AI 能不能帶這些教材的判斷表；`slow-check.ts`：要等幾分鐘的看圖測試。
     - 其他是終端機的事件與回合、生圖。
   - `server/teacher/`：老師，在檔案鎖裡執行 AI。
     - `sources/`：九種老師來源，一種一個資料夾，`index.ts` 是對照表；agent 與指令要寫哪些東西看 `source.ts`，模型 API 看 `common/api-adapter.ts`。只宣告，不能自己啟動程式或碰檔案鎖；SDK 只能在檔名含 `adapter` 的檔用。
-    - `traits.ts` 查一個來源能做什麼；`programs.ts` 找程式、`folders.ts` 檢查位置、`local.ts` 在鎖裡執行、`api-adapter.ts` 呼叫模型 API、`lock/` 是檔案鎖。
+    - `traits.ts` 查一個來源能做什麼；`programs.ts` 找程式、`folders.ts` 檢查位置、`local.ts` 在鎖裡執行（啟動與停掉程序在 `locked-process.ts`）、`api-adapter.ts` 呼叫模型 API、`lock/` 是檔案鎖。
     - `saved-sources.ts` 是設定檔，`draft.ts` 檢查學習者填的，`fingerprint.ts` 是設定摘要：算法與欄位順序不能改，改了每個人測過的 AI 都要重測。
     - `check.ts` 測一個來源，`prompt.ts` 組送給 AI 的文字。
   - `server/page/`：用 Vite 把首頁、終端機白板頁、複習包一次打包好（`bundle.ts`），決定成品放哪裡、留幾版（`build.ts`），組成網頁（`page.ts`）；字型、內容安全限制也在這裡。播放器本身在 `player/`。
@@ -48,7 +48,7 @@
   - 開首頁、送請求、開網頁用 `home-helpers.mjs`，假老師是 `fake-teacher.mjs`，假的模型服務是 `fake-model.mjs`，終端機的子命令與等待用 `helpers.mjs`、白板頁用 `browser.mjs`。
   - 「執行一次」用記憶體裡的假 AI 測（`classroom/run-once.test.mjs`）。
 
-改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
+改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server：開著的 server 一直用啟動時那一版的成品，重新整理網頁看到的還是舊的。
 
 ## 加一種圖
 
@@ -81,6 +81,7 @@
 - 會停掉或重新叫老師的動作要包在 `queue.ts` 的 `inOrder` 裡。要等幾分鐘的檢查不能放進去，會擋住發問和結束；上課中一律走 `slow-check.ts` 的 `during`：排隊內先查、排隊外等、回到排隊內再查一次才寫入。唯一的例外是附教材等到一半換了另一位 AI，用 `againInOrder` 在排隊內再測一次。
 - 改課程的教案、指令、事件、課程資料只有兩種方式：網頁用課程庫的 `write`，終端機用 `server/library/writes.ts` 的 `terminalWrite`（子命令用 `terminalWriteSync`）。要先查什麼、怎麼拿寫入鎖都包在裡面，拿到的 `LessonWriter` 才能改檔案。`writeAnyway` 不查終端機，只給它的說明列的那幾件事用。網頁上課的狀態（`library.update`）與插圖不拿鎖，各只有一個程序會寫。
 - 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`，格式在 `shared/schemas/`；檢查過仍用原本那份資料，不認得的欄位要留著。
+  例外是偏好設定、還沒開課的教材與三種程序登記（首頁、白板 server、老師程序）：它們自己讀，壞掉就當成沒有，不讓一個小檔擋住整個首頁。
 - agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/sources/codex/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view/index.ts` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。

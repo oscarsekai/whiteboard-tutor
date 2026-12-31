@@ -4,6 +4,7 @@ import { stepProblems, type FigureCheck } from '../figure.ts';
 
 const SHAPE = '{layer, words}';
 
+/** 結構圖怎麼檢查。副作用：無。 */
 export const sketch: FigureCheck = {
   problems: ({ svg }) => (typeof svg === 'string' ? svgProblems(svg) : ['sketch 要帶 svg']),
   walk({ walk, svg }, { limits }) {

@@ -10,10 +10,10 @@ import { TeacherFailure, type StoredSource, type TeacherCall, type TeacherEvent 
 const opensPages = (tool: string): boolean => /fetch|url_context/.test(tool);
 
 /** 這一家能不能上網查、打不打得開指定的網址：看連線實際給了哪些工具。錯誤：無。副作用：無，不會連線。 */
-export function webTools(provider: ApiProvider): { search: boolean; openUrls: boolean } {
+export function webTools(provider: ApiProvider): { canSearch: boolean; canOpenUrls: boolean } {
   const { url, connect } = APIS[provider];
   const tools = Object.keys(connect({ key: '', baseURL: url ?? '', model: '', effort: '' }).tools ?? {});
-  return { search: tools.some((t) => !opensPages(t)), openUrls: tools.some(opensPages) };
+  return { canSearch: tools.some((t) => !opensPages(t)), canOpenUrls: tools.some(opensPages) };
 }
 
 function connect({ api, model, effort }: StoredSource) {

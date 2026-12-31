@@ -6,8 +6,9 @@ import { FIGURES } from './figures/index.ts';
 /** 每一種圖的名稱，就是 as 能填的。 */
 export const FIGURE_NAMES = Object.keys(FIGURES);
 const namesWith = (what: 'walk' | 'placeholder' | 'replacesPlaceholder'): string[] => FIGURE_NAMES.filter((as) => FIGURES[as][what]);
-/** 能換掉占位的，寫在錯誤文字裡。 */
+/** 能換掉占位的。 */
 const REPLACEMENTS = [...namesWith('placeholder'), ...namesWith('replacesPlaceholder')];
+/** 能換掉占位的有哪幾種，寫在錯誤文字裡。 */
 export const REPLACEMENTS_TEXT = REPLACEMENTS.join(' 或 ');
 
 /** 一條 show 自己的欄位，as 已經確定是其中一種；id、board、title 跟 note 一起檢查。 */

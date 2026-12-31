@@ -31,7 +31,7 @@ function parse(line: string): Parsed {
 
 export const agy: Agent = {
   id: 'agy', name: 'Antigravity', command: 'agy', efforts: ['low', 'medium', 'high'], maxChars: 400_000,
-  images: false, search: true, openUrls: false, wholeTurn: false, hasLog: true, listens: true,
+  images: false, canSearch: true, canOpenUrls: false, wholeTurn: false, hasLog: true, listens: true,
   personalFiles: ['.gemini/GEMINI.md', '.gemini/antigravity-cli/settings.json', '.gemini/antigravity-cli/history.jsonl'],
   models: { args: ['models'], read: agyModels },
   login(home) {

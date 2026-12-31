@@ -1,10 +1,9 @@
-// 終端機那邊的白板 server：登記、找出來、停掉。還在跑就算「正在終端機上課」。
-import { execFileSync } from 'node:child_process';
+// 終端機那邊的白板 server：登記、找出來、停掉。準備好而且還在跑，就算「正在終端機上課」。
 import fs from 'node:fs';
 import path from 'node:path';
 import { terminalRegistration, type TerminalRegistration } from '../../shared/schemas/registrations.ts';
-import { isErrno } from '../files/index.ts';
-import { pidAlive } from '../files/process.ts';
+import { isErrno, writeFileAtomic } from '../files/index.ts';
+import { pidAlive, processInfo } from '../files/process.ts';
 import { LessonError } from './errors.ts';
 import { FILES } from './names.ts';
 import { terminalWrite } from './writes.ts';
@@ -19,7 +18,7 @@ const STOP_WAIT_MS = 90_000;
 const fileOf = (dir: string): string => path.join(dir, FILES.server);
 
 /** 登記的內容；沒有登記、內容壞掉（例如寫到一半被強制結束）時 null。不管那個程序還在不在。 */
-export function registeredServer(dir: string): TerminalRegistration | null {
+function registeredServer(dir: string): TerminalRegistration | null {
   let text: string;
   try {
     text = fs.readFileSync(fileOf(dir), 'utf8');
@@ -36,20 +35,12 @@ export function registeredServer(dir: string): TerminalRegistration | null {
 
 /** 核對程序真的是當時登記的那個白板 server：編號會被系統重複使用，登記之後才開始的就是別人（可能是另一堂課的）。 */
 function isWhiteboardServer(pid: number, startedAt: string | undefined): boolean {
-  try {
-    const command = execFileSync('/bin/ps', ['-o', 'lstart=,command=', '-p', String(pid)], {
-      encoding: 'utf8', env: { LC_ALL: 'C', TZ: 'UTC' }, stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    // 例如 `Wed Dec 23 10:00:00 2026 node …/whiteboard.mjs serve …`
-    const began = Date.parse(command.trim().split(/\s+/).slice(0, 5).join(' ') + ' UTC');
-    if (startedAt !== undefined && began > Date.parse(startedAt) + CLOCK_SLACK_MS) return false;
-    return /whiteboard\.mjs\s+serve\s/.test(command);
-  } catch {
-    return false; // 程序已經不在
-  }
+  const running = processInfo(pid);
+  if (!running || (startedAt !== undefined && running.began > Date.parse(startedAt) + CLOCK_SLACK_MS)) return false;
+  return /whiteboard\.mjs\s+serve\s/.test(running.command);
 }
 
-/** 這堂課的白板 server；沒在跑、當掉或資訊壞掉時 null。 */
+/** 這堂課的白板 server；還在準備網頁、沒在跑、當掉或資訊壞掉時 null。 */
 export function terminalServer(dir: string): TerminalServer | null {
   let info: TerminalRegistration | null;
   try {
@@ -77,7 +68,7 @@ export function mustNotBeServed(dir: string): void {
  */
 export const registerServer = (dir: string, port: number | null): Promise<void> => terminalWrite(dir, () => {
   mustNotBeServed(dir);
-  fs.writeFileSync(fileOf(dir), JSON.stringify({ port, pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
+  writeFileAtomic(fileOf(dir), JSON.stringify({ port, pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
 });
 
 /** 這個程序不再是這堂課的白板 server；登記的是別的程序時不動。 */

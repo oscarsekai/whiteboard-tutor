@@ -8,6 +8,7 @@ import { LessonError } from '../../library/errors.ts';
 import { reviewFile } from '../../library/review-file.ts';
 import { stopServer } from '../../library/terminal.ts';
 import type { Language } from '../../../shared/lesson.ts';
+import { webWriting } from '../../../shared/status.ts';
 import { lessonTitle } from '../../../shared/title.ts';
 
 export function manageActions({ library, reviews, teachers, queue, push, state, runs }: Room, { adopt, blockTerminal }: Checks) {
@@ -25,7 +26,7 @@ export function manageActions({ library, reviews, teachers, queue, push, state, 
       process.stderr.write(`讀不出這堂課（${id}）：${e instanceof Error ? e.message : e}\n`);
       return; // 列表會顯示有幾堂
     }
-    if (!f.home || !['preparing', 'writing', 'closing'].includes(f.home.phase)) return;
+    if (!f.home || !webWriting(f.home.phase)) return;
     try {
       if (f.home.queued && f.status !== 'terminal') {
         save(id, { writerPid: process.pid });

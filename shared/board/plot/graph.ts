@@ -1,9 +1,10 @@
 // 函數圖：規格驗證與 SVG 排版。播放器依函數式算點畫出，不靠手寫座標。
-// 只有純函式：沒有副作用。播放器打包時拿掉 import，改由排在前面的 expr.ts 與 rules.ts 提供。
+// 只有純函式：沒有副作用。
 import { compileExpr } from './expr.ts';
 import { escapeHtml } from '../../rules.ts';
+import { fieldsOf } from '../fields.ts';
 
-export const CURVE_COLORS: Record<string, string> = { blue: '#2563A8', red: '#B4472A', green: '#3B7D4F' };
+const CURVE_COLORS: Record<string, string> = { blue: '#2563A8', red: '#B4472A', green: '#3B7D4F' };
 const INK = '#2A3140';
 const AXIS = { stroke: '#8A93A6', 'stroke-width': 1.6 };
 const GRID = { stroke: '#E9E9E9', 'stroke-width': 1 };
@@ -24,8 +25,6 @@ export interface GraphSpec {
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isRange = (r: unknown): r is [number, number] => Array.isArray(r) && r.length === 2 && r.every(isNumber);
 const optString = (v: unknown): boolean => v === undefined || typeof v === 'string';
-/** 物件的欄位；不是物件時 null。 */
-const fieldsOf = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' ? { ...v } : null);
 
 function curveProblems(curve: unknown, i: number): string[] {
   const c = fieldsOf(curve);
@@ -65,7 +64,7 @@ export function graphProblems(given: unknown): string[] {
 }
 
 /** 格線間距：1、2、5 乘以 10 的次方中，讓格數不超過 10 的最小值。 */
-export function gridStep(len: number): number {
+function gridStep(len: number): number {
   let k = Math.floor(Math.log10(len / 10)) - 1;
   for (;;) {
     for (const m of [1, 2, 5]) {

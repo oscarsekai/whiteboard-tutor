@@ -4,7 +4,7 @@ import path from 'node:path';
 import { homeRegistration, type HomeRegistration } from '../../shared/schemas/registrations.ts';
 import { isErrno, writeFileAtomic } from '../files/index.ts';
 import { withLock } from '../files/lock.ts';
-import { processStart } from '../teacher/processes.ts';
+import { processStart } from '../files/process.ts';
 import { StartProblem } from './startProblem.ts';
 
 /** 另一個 server 正在啟動（可能在建置前端）時最多等多久。 */

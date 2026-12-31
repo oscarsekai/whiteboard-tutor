@@ -15,6 +15,7 @@ export const PROVIDERS = {
   compatible: { name: null, efforts: [] },
 } satisfies Record<string, Provider>;
 
+/** 供應商的代號。 */
 export type ApiProvider = keyof typeof PROVIDERS;
 /** 是不是認得的供應商。錯誤：無。副作用：無。 */
 export const isProvider = (id: string): id is ApiProvider => Object.hasOwn(PROVIDERS, id);

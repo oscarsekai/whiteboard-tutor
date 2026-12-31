@@ -14,7 +14,7 @@ import type { LessonWriter } from '../../library/store.ts';
 import type { LessonTeacher, Material, NewMaterial } from '../../../shared/lesson.ts';
 import { overLimit } from '../../../shared/materials.ts';
 import { nonEmpty } from '../../../shared/rules.ts';
-import { usingMaterials } from '../../../shared/status.ts';
+import { webWriting } from '../../../shared/status.ts';
 
 export function materialActions(room: Room, checks: Checks) {
   const { uploads, teachers, queue, state, runs, slowCheck } = room;
@@ -114,7 +114,7 @@ export function materialActions(room: Room, checks: Checks) {
         const f = await adopt(lessonId);
         const held = f.home?.materials.find((m) => m.id === materialId);
         if (!held) return false;
-        if (usingMaterials(f.status)) throw new FlowProblem(409, 'bad_status', '老師正在用這份教材，等它寫完再移除');
+        if (webWriting(f.status)) throw new FlowProblem(409, 'bad_status', '老師正在用這份教材，等它寫完再移除');
         state.save(lessonId, (h) => ({
           materials: h.materials.filter((m) => m.id !== materialId), newUrls: h.newUrls.filter((u) => u !== held.url),
         }));

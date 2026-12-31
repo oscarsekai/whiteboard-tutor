@@ -15,6 +15,7 @@ const PLACEHOLDER_FIELDS = ['do', 'as', 'soon', 'id', 'board', 'title', 'caption
 const captionProblems = (c: Fields): string[] => (nonEmpty(c.caption) ? [] : ['play 要帶 caption（一句話說這張圖在調什麼）']);
 const ids = (list: Fields[]): Set<unknown> => new Set(list.map((c) => c.id));
 
+/** 互動圖怎麼檢查。副作用：無。 */
 export const play: FigureCheck = {
   problems(c, { syntaxProblem }) {
     const p = captionProblems(c);

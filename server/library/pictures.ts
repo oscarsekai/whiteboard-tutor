@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { pictureStatusOnly, savedPicture, type SavedPicture } from '../../shared/schemas/pictures.ts';
+import { readablePicture, savedPicture, type SavedPicture } from '../../shared/schemas/pictures.ts';
 import { fits, readSaved, writeFileAtomic } from '../files/index.ts';
 import { FILES } from './names.ts';
 
@@ -13,10 +13,10 @@ export type Pictures = Record<string, unknown>;
 export const readPictures = (dir: string): Pictures =>
   readSaved(path.join(dir, FILES.assets), (text) => z.record(z.string(), z.unknown()).safeParse(JSON.parse(text)).data) ?? {};
 
-/** 一張插圖的狀態；其他欄位看不懂時只有狀態，連狀態都看不懂、還沒有這一張時 null。 */
+/** 一張插圖的狀態；其他欄位看不懂的當成沒給，連狀態都看不懂、還沒有這一張時 null。合格的照原樣回傳，欄位順序不變。 */
 export function pictureOf(entry: unknown): SavedPicture | null {
   if (fits(savedPicture, entry)) return entry;
-  return pictureStatusOnly.safeParse(entry).data ?? null;
+  return readablePicture.safeParse(entry).data ?? null;
 }
 
 export const savePictures = (dir: string, pictures: Pictures): void =>

@@ -1,12 +1,11 @@
 // 老師來源的設定檔：每個來源各存一份，跟預設用哪一個分開；測試結果記在「來源＋模型＋設定」上。
-import fs from 'node:fs';
 import path from 'node:path';
 import type { LessonTeacher, SourceView, TeacherChoice } from '../../shared/lesson.ts';
 import {
   savedSources, type CheckItem, type CheckRecord, type SavedSources, type SourceInput,
 } from '../../shared/schemas/teacher-sources.ts';
 import { CHECK_NAMES } from '../../shared/teacher-options.ts';
-import { openDataRoot, readSaved } from '../files/index.ts';
+import { openDataRoot, readSaved, writeFileAtomic } from '../files/index.ts';
 import { draftOf } from './draft.ts';
 import { fingerprint } from './fingerprint.ts';
 import { findAgent } from './programs.ts';
@@ -30,9 +29,7 @@ export function openSources(root: string) {
   };
   const save = (data: SavedSources): void => {
     openDataRoot(root);
-    const tmp = `${file}.tmp-${process.pid}`;
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    writeFileAtomic(file, JSON.stringify(data, null, 2), { mode: 0o600 });
   };
   const all = (d: SavedSources): StoredSource[] => [
     ...AGENTS.map((a) => d.sources.find((s) => s.id === a.id) ?? builtin(a)),

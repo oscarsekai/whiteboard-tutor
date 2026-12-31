@@ -23,6 +23,7 @@ export const savedCommand = z.looseObject({
   const problem = fieldsByKind.get(value.do)?.safeParse(value).error;
   for (const { path, message } of problem?.issues ?? []) issues.push({ code: 'custom', input: value, path, message });
 });
+/** 存下來的一條白板指令，型別從上面的格式產生。 */
 export type BoardCommand = z.infer<typeof savedCommand>;
 
 /** 點白板的哪一塊發問；excerpt 是點到的那段字，圖是它的說明。 */
@@ -41,4 +42,5 @@ export const savedEvent = z.looseObject({
   target: savedTarget.optional(),
   material: importedMaterial.optional(),
 }).refine((e) => e.name !== 'learner_said' || (e.type !== undefined && e.text !== undefined), '學習者說的話要有 type 與 text');
+/** 存下來的一筆事件，型別從上面的格式產生。 */
 export type LessonEvent = z.infer<typeof savedEvent>;

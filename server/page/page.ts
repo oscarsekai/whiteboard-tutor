@@ -12,7 +12,7 @@ const PAGE = template('page.html');
 const FRAME = template('frame.html');
 
 /** 內嵌 JSON：`<` 一律寫成 \u003c，課程內容不會提早結束 <script>。 */
-export const embedJson = (data: unknown): string => JSON.stringify(data)
+const embedJson = (data: unknown): string => JSON.stringify(data)
   .replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 // `<!--`、`<script`、`</script` 會讓 HTML 解析器提早結束或錯判 <script>；改成 JS 字串與 regex 裡等義的 \x3C

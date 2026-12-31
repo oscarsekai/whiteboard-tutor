@@ -36,6 +36,7 @@ export interface FigureCheck {
 }
 /** 每回合、每堂課最多幾個。 */
 export interface Limits { perTurn: number; perLesson: number }
+/** 一種圖的數量上限，以及怎麼算超過。 */
 export interface Quota extends Limits {
   /** 加上這次要送的 incoming（至少一條）之後，有沒有超過上限；history 只有這種圖以前送過的。 */
   problems(incoming: Fields[], context: SentBefore & Limits): string[];

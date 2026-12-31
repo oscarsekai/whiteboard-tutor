@@ -3,12 +3,13 @@
 import http from 'node:http';
 import { isErrno } from '../files/index.ts';
 import { LessonError } from '../library/errors.ts';
+import { readPictures } from '../library/pictures.ts';
 import { readCommands, readEvents } from '../library/store.ts';
 import { mustNotBeServed, registerServer, unregisterServer } from '../library/terminal.ts';
 import { terminalWrite } from '../library/writes.ts';
 import { openReviews } from '../review/review.ts';
 import type { Pages } from '../page/page.ts';
-import { openFeed } from './feed.ts';
+import { openFeed, type Feed } from './feed.ts';
 import { listen } from './listen.ts';
 import { terminalPages } from './pages.ts';
 import { lessonRoutes } from './routes.ts';
@@ -33,7 +34,7 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
   // 紀錄讀不懂的課現在就說，不要等白板頁打開了才停掉
   readEvents(dir);
   readCommands(dir);
-  const feed = openFeed(dir);
+  readPictures(dir);
   /** 網頁準備好才答得了；port 先占住，被占用的話不必等打包就說得出來。 */
   const { promise: routes, resolve: open } = Promise.withResolvers<ReturnType<typeof lessonRoutes>>();
   const answer: http.RequestListener = async (req, res) => (await routes)(req, res);
@@ -50,12 +51,15 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
   const stop = new AbortController();
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => stop.abort());
   let pages: Pages;
+  let feed: Feed;
   try {
     await registerServer(dir, null);
     // 收尾做複習包也用這一份：之後程式更新、舊的成品被清掉都不影響
     pages = await terminalPages();
+    await registerServer(dir, actual);
+    // 登記好之後網頁才不會動這堂課；準備時它可能又寫了、畫好了插圖，所以現在才讀
+    feed = openFeed(dir);
     open(lessonRoutes(dir, { feed, pages }));
-    if (!stop.signal.aborted) await registerServer(dir, actual);
   } catch (e) {
     unregisterServer(dir);
     closeAll();

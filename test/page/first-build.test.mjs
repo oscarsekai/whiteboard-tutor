@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { freshCopy, makeHome, until } from '../helpers.mjs';
+import { choices, freshCopy, makeHome, sendTurn, until } from '../helpers.mjs';
 import { freePort, raw } from '../home-helpers.mjs';
 import { request, startServer } from '../server-helpers.mjs';
 import { distOf, inside, lessonIn, readOnly, spareOf, using } from './project-helpers.mjs';
@@ -61,6 +61,26 @@ test('還在打包就 stop：等它停好才回來，沒有開成、留下複習
   isPage(fs.readFileSync(path.join(dir, 'review.html'), 'utf8'));
   assert.equal(inside(distOf(project)).length, 1, '沒有留下打包到一半的');
   await serveOnce(h, dir);
+});
+
+test('打包途中網頁畫好了插圖：打包完不拿舊的狀態蓋掉，也不重畫；中途被 stop 也一樣', async () => {
+  for (const stopped of [false, true]) {
+    const project = freshCopy();
+    const h = using(project);
+    h.env.GEMINI_API_KEY = 'test-key'; // 送得出插圖；下面的生圖位置連不上，重畫的話會變成失敗
+    h.env.WHITEBOARD_TUTOR_IMAGE_ENDPOINT = 'http://127.0.0.1:9/';
+    const dir = lessonIn(h);
+    sendTurn(h, dir, [{ do: 'show', id: 'pic', board: 'board', as: 'picture', describe: '季風', caption: '季風' }, choices()]);
+    const assets = path.join(dir, 'assets.json');
+    fs.writeFileSync(assets, JSON.stringify({ 'pic-t2': { status: 'pending' } }));
+    const opening = startServer(h, dir).catch((e) => e);
+    await until(() => inside(distOf(project)).some((name) => name.startsWith('.building-')), '開始打包', 60_000);
+    const drawn = { 'pic-t2': { status: 'ready', file: 'pic-t2.png', mimeType: 'image/png' } };
+    fs.writeFileSync(assets, JSON.stringify(drawn));
+    if (stopped) assert.equal(h.run(['stop', dir]).status, 0);
+    await (await opening).stop?.();
+    assert.deepEqual(JSON.parse(fs.readFileSync(assets, 'utf8')), drawn, stopped ? '中途停掉' : '開成了');
+  }
 });
 
 test('打包有警告時：首頁照樣印出來，終端機的 serve 不印', async () => {

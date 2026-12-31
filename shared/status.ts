@@ -4,5 +4,5 @@ import type { LessonStatus } from './lesson.ts';
 export const inTerminal = (status: LessonStatus): status is 'terminal' | 'terminal_preparing' =>
   status === 'terminal' || status === 'terminal_preparing';
 
-/** 老師正在用這堂課的教材，這時不能移除。副作用：無。 */
-export const usingMaterials = (status: LessonStatus): boolean => ['preparing', 'writing', 'closing'].includes(status);
+/** 網頁的老師正在寫這堂課（備課、上課、收尾），含還在排隊的：終端機不能寫，教材正在用、不能移除。錯誤：無。副作用：無。 */
+export const webWriting = (status: LessonStatus): boolean => ['preparing', 'writing', 'closing'].includes(status);

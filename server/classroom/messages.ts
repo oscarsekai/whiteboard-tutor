@@ -5,6 +5,7 @@ import { isLiveInteractive, stateProblem, valuesProblem } from '../../shared/boa
 import { asksToWrite, quickTexts, type Language } from '../../shared/rules.ts';
 import type { BoardCommand, LessonEvent } from '../../shared/schemas/records.ts';
 import { chosenOption, learnerSaid, pointedAt } from '../../shared/schemas/terminal-requests.ts';
+import { respondedIn } from '../library/catch-up.ts';
 import { LessonError } from '../library/errors.ts';
 import { readEvents } from '../library/store.ts';
 
@@ -28,7 +29,7 @@ export function eventsWhileOpen(dir: string): LessonEvent[] {
  */
 export function answerTo(forTurn: unknown, commands: BoardCommand[], events: LessonEvent[]): { forTurn?: number } {
   const last = commands.at(-1);
-  const answered = events.some((e) => e.name === 'learner_said' && e.turn === forTurn);
+  const answered = respondedIn(events, forTurn);
   return last && asksToWrite(last) && last.turn === forTurn && !answered ? { forTurn: last.turn } : {};
 }
 

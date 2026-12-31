@@ -15,7 +15,7 @@ export const FRAME_PATH = '/frame';
 const codePoints = (s: string): number => Array.from(s).length;
 
 /** 是不是互動圖指令，占位也算。 */
-export const isInteractive = (cmd: Command | null | undefined): boolean => cmd?.do === 'show' && cmd.as === 'play';
+const isInteractive = (cmd: Command | null | undefined): boolean => cmd?.do === 'show' && cmd.as === 'play';
 
 /** 是不是互動圖還沒好時的占位（前段先送、後段換上）。 */
 export const isPlaceholder = (cmd: Command | null | undefined): boolean => isInteractive(cmd) && cmd?.soon === true;

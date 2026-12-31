@@ -4,6 +4,7 @@ import type { FigureCheck } from '../figure.ts';
 
 const DESCRIBE_MAX = 400;
 
+/** AI 插圖怎麼檢查。副作用：無。 */
 export const picture: FigureCheck = {
   problems({ describe }) {
     if (!nonEmpty(describe)) return ['picture 要帶 describe（描述畫面內容與要出現的標籤字）'];

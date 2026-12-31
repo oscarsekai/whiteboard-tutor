@@ -1,6 +1,6 @@
 import type { LessonView } from '@shared/lesson.ts';
 import { findOverLimit } from '@shared/materials.ts';
-import { usingMaterials } from '@shared/status.ts';
+import { webWriting } from '@shared/status.ts';
 import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';
 
@@ -14,7 +14,7 @@ export function TooManyMaterials({ lesson, removing, failed, onRemove }: TooMany
   if (
     !materials.length ||
     !(over || error?.code === 'too_long') ||
-    usingMaterials(status) ||
+    webWriting(status) ||
     (status === 'done' && !reopened && !closeFailed)
   )
     return null;

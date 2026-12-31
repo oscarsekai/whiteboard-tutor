@@ -4,6 +4,8 @@ import type { HomeRecord } from './home-record.ts';
 import { hasEnded, latestTurn, openTurn } from '../../shared/board/history.ts';
 
 export const isQuestion = (e: LessonEvent): boolean => e.name === 'learner_said';
+/** 學習者在這一回合回應過了沒：選了選項、寫了答案、發問都算。 */
+export const respondedIn = (events: LessonEvent[], turn: unknown): boolean => events.some((e) => isQuestion(e) && e.turn === turn);
 
 /** 老師停著的時候，已經回應到第幾個事件：最新回合之前的都由後面的回合回應過了；只寫了前段的回合還不算回應。 */
 export function answeredUpTo(events: LessonEvent[], commands: BoardCommand[]): number {

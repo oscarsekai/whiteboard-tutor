@@ -51,5 +51,7 @@ export const PLACE_PROBLEMS = {
   project: '不能開放白板家教自己的資料夾，裡面的和包含它的也不行',
   program_private: '程式不能放在課程或 API key 的資料夾裡', program_moved: '程式換了位置，請填它現在真正的位置',
 };
+/** 位置不能用的原因有哪幾種。 */
 export type PlaceProblem = keyof typeof PLACE_PROBLEMS;
+/** 是不是上面列的原因。 */
 export const isPlaceProblem = (v: string): v is PlaceProblem => v in PLACE_PROBLEMS;

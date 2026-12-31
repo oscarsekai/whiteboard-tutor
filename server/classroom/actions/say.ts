@@ -7,7 +7,7 @@ import { fail, newTurn } from './state.ts';
 import { learnerMessage } from '../messages.ts';
 import { FlowProblem } from '../problem.ts';
 import { troubleWith } from '../trouble.ts';
-import { isQuestion } from '../../library/catch-up.ts';
+import { respondedIn } from '../../library/catch-up.ts';
 import type { HomeRecord, LessonFiles } from '../../library/index.ts';
 import type { LessonWriter } from '../../library/store.ts';
 import { latestTurn, openTurn } from '../../../shared/board/history.ts';
@@ -105,7 +105,7 @@ export function sayActions(room: Room, checks: Checks) {
   function answerFields(body: Of<'answer'>, { commands, events, status, head }: LessonFiles): Record<string, unknown> {
     const latest = latestTurn(commands);
     const offer = commands.find((c) => c.turn === body.turn && c.do === 'ask');
-    const answered = events.some((e) => isQuestion(e) && e.turn === latest);
+    const answered = respondedIn(events, latest);
     if (body.turn !== latest || answered) throw new FlowProblem(409, 'answered', '這一題已經答過了');
     if (status !== 'ready' || !offer) throw new FlowProblem(409, 'bad_status', '現在不能回答這一題');
     if (body.dontKnow) return { type: 'quick', text: DONT_KNOW[head.language] };

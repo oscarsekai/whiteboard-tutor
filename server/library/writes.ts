@@ -2,6 +2,7 @@
 // 網頁寫入在 index.ts 的 write，因為要先讀出整堂課的狀態。
 import path from 'node:path';
 import { terminalGuard } from '../../shared/schemas/home-record.ts';
+import { webWriting } from '../../shared/status.ts';
 import { readSaved } from '../files/index.ts';
 import { LockBusy, withLock, withLockSync } from '../files/lock.ts';
 import { pidAlive } from '../files/process.ts';
@@ -19,7 +20,7 @@ function assertTerminalMayWrite(dir: string): void {
   const home = readSaved(path.join(dir, FILES.home), (text) => terminalGuard.safeParse(JSON.parse(text)).data);
   if (!home) return;
   if (home.takenOver) throw new LessonError('這堂課已經被網頁接手，請在首頁繼續上課', { status: 409 });
-  if (['preparing', 'writing', 'closing'].includes(home.phase) && pidAlive(home.writerPid)) {
+  if (home.phase && webWriting(home.phase) && pidAlive(home.writerPid)) {
     throw new LessonError('網頁那邊的老師正在寫這堂課，等它寫完再試', { status: 409 });
   }
 }

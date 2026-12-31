@@ -1,9 +1,9 @@
 // 給網頁看的課程狀態。
-import { isQuestion } from '../library/catch-up.ts';
+import { isQuestion, respondedIn } from '../library/catch-up.ts';
 import type { Library, LessonFiles } from '../library/index.ts';
 import { chosenOptions, writtenAnswers } from '../review/review.ts';
 import type { Teachers } from '../teacher/index.ts';
-import type { LessonView, SourceTrouble } from '../../shared/lesson.ts';
+import type { LessonStatus, LessonView, SourceTrouble } from '../../shared/lesson.ts';
 import { STOPPED } from './actions/state.ts';
 import type { Queue } from './queue.ts';
 import type { Run } from './run/index.ts';
@@ -17,6 +17,9 @@ export interface Live {
   /** 老師停下來了，但狀態存不進檔案。 */
   unsaved(id: string): boolean;
 }
+
+/** 停下來之後的狀態；沒列的停不停都一樣。 */
+const afterStop: Partial<Record<LessonStatus, LessonStatus>> = STOPPED;
 
 export function openSnapshot({ library, teachers, live }: { library: Library; teachers: Teachers; live: Live }) {
   /** 排隊時在等哪幾堂。 */
@@ -45,7 +48,7 @@ export function openSnapshot({ library, teachers, live }: { library: Library; te
     const { turns, hasReview, terminalUrl } = library.summary(id);
     const lost = live.unsaved(id) && f.home;
     const h = lost ? { ...lost, queued: false, closeFailed: lost.phase === 'closing', error: { code: 'crashed', detail: '' } } : f.home;
-    const status = lost && f.status in STOPPED ? STOPPED[f.status as keyof typeof STOPPED] : f.status;
+    const status = (lost && afterStop[f.status]) || f.status;
     const queued = h?.queued ?? false;
     const answering = h?.turn && !queued ? h.turn.upTo : h?.handledSeq ?? 0;
     return {
@@ -54,7 +57,7 @@ export function openSnapshot({ library, teachers, live }: { library: Library; te
       teacher: teacherOf(h), teacherProblem,
       verified: h?.verified ?? null, webSources: h?.webSources ?? [],
       seen: h?.seen ?? f.commands.length, total: f.commands.length, turns,
-      answered: f.events.some((e) => isQuestion(e) && e.turn === turns),
+      answered: respondedIn(f.events, turns),
       error: withoutAnswer(h?.error ?? null, f), // 存的時候擋過了；下課後才存、又再繼續上的，要在這裡擋
       progress: progressOf(id),
       closeFailed: h?.closeFailed ?? false, hasReview, reopened: h?.reopened ?? false, takenOver: h?.takenOver ?? false,

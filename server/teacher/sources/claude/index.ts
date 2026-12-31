@@ -33,7 +33,7 @@ function toolResult(block: Json, tools: Tools): TeacherEvent {
 
 export const claude: Agent = {
   id: 'claude', name: 'Claude Code', command: 'claude', efforts: ['low', 'medium', 'high', 'xhigh', 'max'], maxChars: 180_000,
-  images: true, search: true, openUrls: true, wholeTurn: false, hasLog: true, listens: false,
+  images: true, canSearch: true, canOpenUrls: true, wholeTurn: false, hasLog: true, listens: false,
   personalFiles: ['.claude/CLAUDE.md', '.claude/settings.json', '.claude/history.jsonl', '.claude.json'],
   models: {
     args: [...LOCKED_DOWN, ...STREAM],

@@ -21,7 +21,7 @@ export function startAction({ library, uploads, teachers, runs, slowCheck }: Roo
     new FlowProblem(400, 'material_gone', '有教材已經過期或刪除，請重新附上', items.map(({ id, name }) => ({ id, name, reason: 'gone' })));
 
   /** 教材加上還沒寫的教案，這位老師收不收得下。 */
-  function mustFit(teacher: LessonTeacher, title: string, topic: string, o: NewLesson, materials: Material[]): void {
+  function mustHaveRoom(teacher: LessonTeacher, title: string, topic: string, o: NewLesson, materials: Material[]): void {
     const lesson: LessonForTeacher = {
       title, language: o.language, input: topic || null, mode: o.mode, detail: o.detail ?? null, daysSinceOpened: 0,
       tutor: o.tutor ?? DEFAULT_TUTOR, ownTutor: o.tutor === null ? null : library.tutors.voice(o.tutor), tone: null,
@@ -54,7 +54,7 @@ export function startAction({ library, uploads, teachers, runs, slowCheck }: Roo
     const lost = found.filter((m) => !uploads.get(m.id));
     if (lost.length) throw materialGone(lost);
     const title = lessonTitle((topic || found[0].name).split('\n')[0]);
-    mustFit(teacher, title, topic, o, found);
+    mustHaveRoom(teacher, title, topic, o, found);
     const id = library.create({
       title, mode: o.mode, detail: o.detail ?? null, input: topic || null, tutor: o.tutor, language: o.language, teacher, materials: found,
       ready: (dir) => uploads.attach(dir, found.map((m) => m.id)),

@@ -3,10 +3,12 @@ import { z } from 'zod';
 import { material } from './materials.ts';
 
 /** 這堂課用哪個來源、哪個模型；只記是哪一個，不記 key。 */
-export const lessonTeacher = z.object({ sourceId: z.string(), model: z.string(), effort: z.string() });
+const lessonTeacher = z.object({ sourceId: z.string(), model: z.string(), effort: z.string() });
+/** 一堂課用的老師，型別從上面的格式產生。 */
 export type LessonTeacher = z.infer<typeof lessonTeacher>;
 
 const lessonPhase = z.enum(['preparing', 'not_ready', 'writing', 'ready', 'interrupted', 'closing', 'done']);
+/** 網頁上課的狀態，型別從上面的格式產生。 */
 export type LessonPhase = z.infer<typeof lessonPhase>;
 const webCheckStatus = z.enum(['none', 'verified', 'partial']);
 /** 查證標示；sources 是教案列的、真的查過的網址。 */
@@ -47,9 +49,11 @@ export const homeRecord = z.object({
   unconfirmed: z.array(z.string()).default([]),
   writerPid: z.number().int().nullable(),
 });
+/** 整個檔的內容，型別從上面的格式產生。 */
 export type HomeRecord = z.infer<typeof homeRecord>;
 
 /** 終端機寫入前只看這幾項：其他欄位壞掉不影響那邊上課。接手的標記看真假值：不是布林時寧可擋下，不能兩邊一起寫。 */
 export const terminalGuard = z.looseObject({
-  takenOver: z.unknown().transform(Boolean), phase: z.string().catch(''), writerPid: z.number().nullable().catch(null),
+  takenOver: z.unknown().optional().transform(Boolean),
+  phase: lessonPhase.nullable().catch(null), writerPid: z.number().nullable().catch(null),
 });

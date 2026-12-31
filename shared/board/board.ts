@@ -1,8 +1,8 @@
 // 板書（note 的 HTML）：解析、允許清單、純文字擷取、比對要標的字。
 // 課堂工具驗證與播放器渲染、比對共用這一份。全部是純函式：沒有副作用、不丟錯，不合格的內容回報在 problems 或回傳 null。
 
-export const BOARD_TAGS = ['h1', 'h2', 'h3', 'p', 'br', 'b', 'strong', 'em', 'code', 'pre', 'ul', 'ol', 'li', 'span'];
-export const BOARD_COLORS = ['#B4472A', '#2563A8', '#3B7D4F', '#2A3140'];
+const BOARD_TAGS = ['h1', 'h2', 'h3', 'p', 'br', 'b', 'strong', 'em', 'code', 'pre', 'ul', 'ol', 'li', 'span'];
+const BOARD_COLORS = ['#B4472A', '#2563A8', '#3B7D4F', '#2A3140'];
 const LINE_END_TAGS = ['p', 'li', 'h1', 'h2', 'h3', 'pre'];
 const LITERAL_TAGS = ['code', 'pre'];
 const RAW_TEXT_TAGS = ['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noscript', 'noembed', 'noframes'];
@@ -13,11 +13,13 @@ const ATTR_RE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?
 
 /** 一段文字或一個數學式。atom 是它的第一格在整塊板書裡的位置。 */
 export type BoardPiece = { kind: 'text'; s: string; atom: number } | { kind: 'math'; tex: string; atom: number };
+/** 一個標籤；color 只有 span 有。 */
 export interface BoardElement { tag: string; color?: string; children: BoardNode[]; pieces?: undefined }
+/** 解析後的一個節點：標籤，或連著的文字與數學式。 */
 export type BoardNode = BoardElement | { pieces: BoardPiece[] };
 
 /** span 的 style 合格時回傳正規化的色碼，否則 null。 */
-export function boardSpanColor(style: string): string | null {
+function boardSpanColor(style: string): string | null {
   const m = /^\s*color\s*:\s*(#[0-9A-Fa-f]{6})\s*;?\s*$/i.exec(style);
   if (!m) return null;
   const hex = m[1].toUpperCase();
@@ -144,7 +146,7 @@ export function parseBoard(html: string): { root: BoardElement; problems: string
 }
 
 /** 整理要標的字（words），再拿去板書純文字裡找：每行內空白合併、去頭尾、丟空行。 */
-export function normalizeLines(text: string): string {
+function normalizeLines(text: string): string {
   return text
     .split('\n')
     .map((l) => l.replace(/[^\S\n]+/g, ' ').trim())
@@ -156,7 +158,7 @@ export function normalizeLines(text: string): string {
  * 板書純文字：`{text, atoms, math}`，atoms[i] 是 text[i] 對到的格（換行是 -1），
  * math[i] 表示 text[i] 屬於數學式。
  */
-export function boardText(root: BoardNode): { text: string; atoms: number[]; math: boolean[] } {
+function boardText(root: BoardNode): { text: string; atoms: number[]; math: boolean[] } {
   interface Char { ch: string; atom: number; math?: boolean }
   const chars: Char[] = [];
   const walk = (n: BoardNode): void => {

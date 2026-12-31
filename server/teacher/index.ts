@@ -41,19 +41,19 @@ export function openTeachers(root: string, options: TeacherOptions) {
     return l.ok ? null : { code: 'lock', reason: l.reason };
   };
   const promptOptions = (s: StoredSource): PromptOptions => {
-    const { maxChars, search, openUrls } = traitsOf(s);
-    return { maxChars, canSearch: search, canOpenUrls: openUrls, hasImageKey: options.hasImageKey() };
+    const { maxChars, canSearch, canOpenUrls } = traitsOf(s);
+    return { maxChars, canSearch, canOpenUrls, hasImageKey: options.hasImageKey() };
   };
   const unavailable = async (s: StoredSource): Promise<string | null> => (await trouble(s))?.reason ?? null;
   /** tested：剛測完、沒有存的結果。 */
   const view = async (s: StoredSource, tested: CheckRecord | null = null): Promise<SourceView> => {
     const reason = await unavailable(s);
     const record = reason ? null : tested ?? sources.check(s);
-    const { efforts, maxChars, search, wholeTurn } = traitsOf(s);
+    const { efforts, maxChars, canSearch, wholeTurn } = traitsOf(s);
     const { fingerprint: _f, ...check } = record ?? { fingerprint: '' };
     return {
       id: s.id, kind: s.kind, name: s.name, model: s.model, effort: s.effort, maxChars: s.maxChars, usableChars: maxChars, efforts,
-      available: !reason, reason, canSearch: search, wholeTurn, testing: isTesting(s.id),
+      available: !reason, reason, canSearch, wholeTurn, testing: isTesting(s.id),
       ...sources.tested(s), check: 'at' in check ? check : null,
       ...(s.command ? { command: {
         program: s.command.file.split('/').pop() ?? '', hasArgs: s.command.args.length > 0, folders: s.command.folders,
@@ -170,8 +170,8 @@ export function openTeachers(root: string, options: TeacherOptions) {
       const s = find(t);
       if (!s) return { canSearch: false, canOpenUrls: false, images: false, maxChars: 0 };
       const record = checkOf(s);
-      const { search, openUrls, images, maxChars } = traitsOf(s);
-      return { canSearch: search, canOpenUrls: openUrls, images: !images ? false : record?.ok ? record.images : null, maxChars };
+      const { canSearch, canOpenUrls, images, maxChars } = traitsOf(s);
+      return { canSearch, canOpenUrls, images: !images ? false : record?.ok ? record.images : null, maxChars };
     },
     /** 已經測過、設定也沒變的結果。 */
     checked(t: LessonTeacher): CheckRecord | null {

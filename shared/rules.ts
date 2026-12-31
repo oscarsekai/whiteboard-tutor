@@ -2,9 +2,11 @@
 
 /** 介面與課程可以選的語言。 */
 export const LANGUAGES = ['zh-Hant', 'en'] as const;
+/** 語言的代號。 */
 export type Language = (typeof LANGUAGES)[number];
 /** 沒寫語言的都是它：舊課、終端機開的課。 */
 export const DEFAULT_LANGUAGE: Language = 'zh-Hant';
+/** 是不是可以選的語言。 */
 export const isLanguage = (v: unknown): v is Language => LANGUAGES.some((l) => l === v);
 /** 這堂課用哪種語言上。 */
 export const lessonLanguage = (head: { language?: unknown } | null | undefined): Language =>
@@ -73,12 +75,14 @@ export const TUTORS_EN: Record<string, { name: string; style: string; line: stri
 /** 這位老師用這個語言顯示的樣子；自訂的只換「自訂」兩個字，學習者寫的不翻譯。 */
 export const tutorIn = <T extends { id: string; mine?: boolean }>(tutor: T, language: Language): T =>
   (language === 'en' ? { ...tutor, ...(tutor.mine ? { style: 'Your own' } : TUTORS_EN[tutor.id]) } : tutor);
+/** 沒選過老師時由誰講。 */
 export const DEFAULT_TUTOR = 'steady';
 /** 是不是內建的老師；自訂的另外存在課程庫。 */
 export const isBuiltInTutor = (id: unknown): id is string => TUTORS.some((t) => t.id === id);
 
 /** 自訂老師的編號以它開頭，跟內建的不會撞在一起。 */
 const OWN_TUTOR = 'my-';
+/** 是不是自訂老師的編號；還在不在由課程庫看。 */
 export const isOwnTutorId = (id: unknown): id is string =>
   typeof id === 'string' && id.startsWith(OWN_TUTOR) && id.length > OWN_TUTOR.length;
 
@@ -124,6 +128,7 @@ export const charCount = (s: unknown): number => Array.from(String(s).replace(/\
 export const escapeHtml = (s: unknown): string => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** 是有內容的字串；只有空白的不算。 */
 export const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 // ---- 匯入的教材：白板頁先擋、server 再驗一次，規則只有這一份 ----
@@ -140,10 +145,12 @@ export const MATERIAL_TYPES: Record<string, string> = {
   md: 'text/markdown',
 };
 
-export const MATERIAL_MAX_BYTES = 20 * 1024 * 1024;
-
-const MAX_MB = MATERIAL_MAX_BYTES / 1024 / 1024;
-export const MATERIAL_TOO_BIG = `檔案太大：單檔最多 ${MAX_MB} MB`;
+/** 一份教材的檔案最大多少。 */
+export const MATERIAL_MAX_MB = 20;
+/** 同上，換成位元組。 */
+export const MATERIAL_MAX_BYTES = MATERIAL_MAX_MB * 1024 * 1024;
+/** 檔案太大的說明；終端機那邊用這一句。 */
+export const MATERIAL_TOO_BIG = `檔案太大：單檔最多 ${MATERIAL_MAX_MB} MB`;
 /** 白板頁先擋下來時的說明，照介面的語言。 */
 const MATERIAL_REFUSALS: Record<Language, { unsupported(name: string): string; tooBig: string; scheme: string; url: string }> = {
   'zh-Hant': {
@@ -153,7 +160,7 @@ const MATERIAL_REFUSALS: Record<Language, { unsupported(name: string): string; t
   },
   en: {
     unsupported: (name) => `Only PDFs, images (png, jpg, jpeg, webp, gif) and plain text (txt, md) work; got “${name}”`,
-    tooBig: `That file is too big. The limit is ${MAX_MB} MB per file.`,
+    tooBig: `That file is too big. The limit is ${MATERIAL_MAX_MB} MB per file.`,
     scheme: 'The link has to start with http:// or https://', url: 'That link isn’t valid',
   },
 };

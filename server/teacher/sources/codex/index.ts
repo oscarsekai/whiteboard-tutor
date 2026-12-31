@@ -60,7 +60,7 @@ function parse(line: string): Parsed {
 
 export const codex: Agent = {
   id: 'codex', name: 'Codex', command: 'codex', efforts: ['low', 'medium', 'high', 'xhigh'], maxChars: 180_000,
-  images: true, search: true, openUrls: true, wholeTurn: true, hasLog: true, listens: false,
+  images: true, canSearch: true, canOpenUrls: true, wholeTurn: true, hasLog: true, listens: false,
   personalFiles: ['.codex/AGENTS.md', '.codex/config.toml', '.codex/history.jsonl'],
   models: { args: ['debug', 'models'], read: codexModels },
   installRoot: (file) => /^(.*\/packages\/standalone\/(?:releases\/)?[^/]+)\//.exec(file)?.[1] ?? null,

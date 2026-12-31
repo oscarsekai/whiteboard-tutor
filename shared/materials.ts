@@ -1,10 +1,9 @@
 // 教材的上限與「為什麼收不下」的說法，server 與網頁共用。只有常數與純函式：沒有副作用、不丟錯。
 import type { Material } from './lesson.ts';
-import { MATERIAL_MAX_BYTES } from './rules.ts';
+import { MATERIAL_MAX_MB } from './rules.ts';
 
 /** 一堂課合計的上限。 */
 export const MATERIAL_LIMIT = { chars: 150_000, images: 20 };
-export const MATERIAL_MAX_MB = MATERIAL_MAX_BYTES / 1024 / 1024;
 const LIMIT_TEXT = `一堂課的教材最多 ${MATERIAL_LIMIT.chars / 10_000} 萬字、${MATERIAL_LIMIT.images} 張圖`;
 
 /** 收不下一份教材的原因，照錯誤碼對固定文字。 */
@@ -18,7 +17,9 @@ export const MATERIAL_PROBLEMS = {
   too_long: '超過這位老師能收的長度，請換短一點的，或換一位老師',
   bad_url: '網址不對，要以 http:// 或 https:// 開頭',
 };
+/** 開課時教材已經不在了的說明。 */
 export const MATERIAL_GONE = '放太久已經刪除了，請重新附上';
+/** 收不下的原因有哪幾種。 */
 export type MaterialProblemCode = keyof typeof MATERIAL_PROBLEMS;
 
 /** 超過一堂課上限的是哪一種、加到哪一份超過的；count 是到那一份的合計。 */

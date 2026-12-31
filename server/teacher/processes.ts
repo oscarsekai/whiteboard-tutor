@@ -4,17 +4,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isErrno } from '../files/index.ts';
+import { processStart } from '../files/process.ts';
 import { runRegistration, type RunRegistration } from '../../shared/schemas/registrations.ts';
-
-/** 程序的開始時間；程序不在時 null。 */
-export function processStart(pid: number): string | null {
-  try {
-    const options = { encoding: 'utf8' as const, env: { LC_ALL: 'C' }, stdio: ['ignore' as const, 'pipe' as const, 'ignore' as const] };
-    return execFileSync('/bin/ps', ['-o', 'lstart=', '-p', String(pid)], options).trim() || null;
-  } catch {
-    return null; // ps 找不到這個程序時結束碼是 1
-  }
-}
 
 /** 一個程序底下的所有子孫，包含自己另開群組的。 */
 function descendants(pid: number): number[] {

@@ -8,6 +8,7 @@ import { tutorHow, tutorInput, tutorName } from './tutors.ts';
 /** 點白板的哪一塊發問；excerpt 是點到的那段字，圖是它的說明。三個都要有內容，也不收別的欄位。 */
 const filled = z.string().max(MESSAGE_MAX).refine(nonEmpty);
 const target = z.strictObject({ board: filled, id: filled, excerpt: filled });
+/** 點了白板的哪一塊，型別從上面的格式產生。 */
 export type Target = z.infer<typeof target>;
 
 const clientId = z.string().max(100).optional();
@@ -24,6 +25,7 @@ const learnerEvent = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.enum(['end', 'retry', 'wait', 'reopen']) }),
 ]);
+/** 學習者做的一件事，型別從上面的格式產生。 */
 export type LearnerEvent = z.infer<typeof learnerEvent>;
 
 /** 知道老師讀不到從終端機收下的一些教材，還是要繼續。 */
@@ -39,6 +41,7 @@ const newMaterial = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('file'), name: z.string().min(1).max(500), data: z.string(), ...importing }),
   z.strictObject({ kind: z.literal('url'), url: z.string().max(4000), ...importing }),
 ]);
+/** 要附的教材；網頁送出前的樣子，有預設值的可以不給。 */
 export type NewMaterial = z.input<typeof newMaterial>;
 
 const language = z.enum(LANGUAGES);
@@ -47,6 +50,7 @@ const language = z.enum(LANGUAGES);
 const choice = { model: z.string().trim().max(200).optional(), effort: z.string().trim().max(20).optional() };
 /** 換老師時選的；沒給的照那個來源在老師設定裡的值。 */
 const teacherChoice = z.object({ sourceId: z.string(), ...choice });
+/** 換老師時選的，型別從上面的格式產生。 */
 export type TeacherChoice = z.infer<typeof teacherChoice>;
 
 /** 每一支 API 收的內容。 */

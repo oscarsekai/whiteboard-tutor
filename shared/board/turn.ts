@@ -27,6 +27,7 @@ export function nextCommandProblems(o: NextCommand & { syntaxProblem: SyntaxProb
   ];
 }
 
+/** 檢查一回合要知道的課程內容；history 是已經送過的指令。 */
 export interface TurnLesson {
   history: BoardCommand[];
   events: { name: string }[];
@@ -35,6 +36,7 @@ export interface TurnLesson {
   hasImageKey: boolean;
   syntaxProblem: SyntaxProblem;
 }
+/** 送的是哪一種回合：final 是收尾，part 是只送前段。 */
 export interface TurnKind { final: boolean; part?: boolean }
 
 /** 現在能不能送這種回合。 */

@@ -12,8 +12,9 @@ export interface Traits {
   maxChars: number;
   /** 有沒有辦法把圖片交給它；看不看得懂另外測。 */
   images: boolean;
-  search: boolean;
-  openUrls: boolean;
+  canSearch: boolean;
+  /** 打得開指定的網址；只能搜尋的不算。 */
+  canOpenUrls: boolean;
   wholeTurn: boolean;
 }
 
@@ -27,14 +28,14 @@ export const localSource = (s: StoredSource): LocalSource | undefined =>
 export function traitsOf(s: StoredSource): Traits {
   const local = localSource(s);
   if (local) {
-    const { efforts, maxChars, images, search, openUrls, wholeTurn } = local;
-    return { efforts, maxChars: s.maxChars || (maxChars ?? UNKNOWN_MAX_CHARS), images, search, openUrls, wholeTurn };
+    const { efforts, maxChars, images, canSearch, canOpenUrls, wholeTurn } = local;
+    return { efforts, maxChars: s.maxChars || (maxChars ?? UNKNOWN_MAX_CHARS), images, canSearch, canOpenUrls, wholeTurn };
   }
   const provider = s.api?.provider;
   return {
     efforts: provider ? PROVIDERS[provider].efforts : [],
     maxChars: s.maxChars || ((provider && APIS[provider].maxChars) ?? UNKNOWN_MAX_CHARS),
     images: s.kind === 'api', wholeTurn: false,
-    ...(provider ? webTools(provider) : { search: false, openUrls: false }),
+    ...(provider ? webTools(provider) : { canSearch: false, canOpenUrls: false }),
   };
 }

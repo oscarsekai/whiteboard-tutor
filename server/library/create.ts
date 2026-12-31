@@ -9,7 +9,7 @@ import { builtInTutor, preferredTutor, rootDir, savePreferences } from './prefer
 import { FORMAT } from './store.ts';
 
 /** 標題變成資料夾名稱：只留中文、英文字母與數字，其他換成一個「-」，最多 40 字，頭尾不留「-」。 */
-export function slugify(title: string): string {
+function slugify(title: string): string {
   const kept = Array.from(title, (ch) => (/^[\p{Script=Han}A-Za-z0-9]$/u.test(ch) ? ch : '-')).join('').replace(/-+/g, '-');
   return Array.from(kept).slice(0, 40).join('').replace(/^-+|-+$/g, '') || 'lesson';
 }

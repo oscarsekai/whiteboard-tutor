@@ -6,7 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
-import { processStart } from '../../server/teacher/processes.ts';
+import { processStart } from '../../server/files/process.ts';
 import { freshCopy, makeHome, skillDir, tempDir, until } from '../helpers.mjs';
 import { closeBrowser, enter, entry, freePort, launch, raw, startHome } from '../home-helpers.mjs';
 import { DEFAULT_PORT, occupy, withDefaultPort } from '../server-helpers.mjs';

@@ -18,6 +18,7 @@ import type { BoardCommand } from './schemas/records.ts';
 import type { ApiProvider } from './providers.ts';
 import type { CheckItem as CheckItemView, CheckItemId } from './schemas/teacher-sources.ts';
 
+/** 一堂課現在的狀態：網頁這邊的，加上在終端機的兩種。 */
 export type LessonStatus = LessonPhase | 'terminal' | 'terminal_preparing';
 
 /** 課程列表裡的一堂課。 */
@@ -27,11 +28,13 @@ export interface LessonSummary {
   /** 停在哪：最後的選項、學習者最後說的話。 */
   last: string; hasReview: boolean; terminalUrl: string | null; deletedAt: string | null;
 }
+/** 課程列表；unreadable 是有幾堂讀不出來。 */
 export interface LessonList { lessons: LessonSummary[]; unreadable: number }
 
 /** 一個來源現在為什麼不能用。gone：已經刪掉；none：一個能用的都沒有。 */
 export type SourceTrouble = 'gone' | 'not_installed' | 'lock' | 'none';
 
+/** 老師正在做哪一步。 */
 export type Step = 'check' | 'materials' | 'plan' | 'board' | 'turn' | 'final';
 
 /** 給網頁看的一堂課。 */
@@ -88,6 +91,7 @@ export interface SourceView {
   command?: { program: string; hasArgs: boolean; folders: string[] };
   api?: { provider: ApiProvider; baseUrl: string; hasKey: boolean };
 }
+/** 全部來源、預設用哪一個，以及這台電腦的檔案鎖能不能用。 */
 export interface TeacherList { sources: SourceView[]; defaultId: string | null; lock: { ok: true } | { ok: false; reason: string } }
 
 /** 測過沒通過的模型與強度，照現在的設定；items 是沒通過的那幾項。 */

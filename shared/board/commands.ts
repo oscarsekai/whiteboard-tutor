@@ -118,6 +118,7 @@ const restProblems = ({ seconds }: Fields): string[] => {
   return ok ? [] : [`seconds 要是 0 到 ${REST_MAX} 的數字，收到 ${JSON.stringify(seconds)}`];
 };
 
+/** 檢查一條指令要知道的事；closing 是收尾回合。 */
 export interface CommandContext extends Omit<FigureContext, 'prev'> { closing: boolean }
 
 /** 一條指令哪裡不合格；state 是排在它前面的。 */

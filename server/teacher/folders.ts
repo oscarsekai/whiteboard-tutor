@@ -16,7 +16,7 @@ const placeOf = (p: string): string => {
 };
 
 /** 存 API key 的使用者設定資料夾。 */
-export const configDir = (): string => path.join(os.homedir(), '.config', 'whiteboard-tutor');
+const configDir = (): string => path.join(os.homedir(), '.config', 'whiteboard-tutor');
 /** 課程與 key：裡面的東西一律不能開放。 */
 const privatePlaces = (root: string): string[] => [root, configDir()].map(placeOf);
 

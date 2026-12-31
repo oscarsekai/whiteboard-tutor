@@ -4,6 +4,7 @@ import { hasEnded, latestTurn } from '../../shared/board/history.ts';
 import type { BoardCommand, LessonEvent } from '../../shared/schemas/records.ts';
 import { createIllustrator } from '../classroom/illustrate.ts';
 import { openStream, type Stream } from '../http/stream.ts';
+import { respondedIn } from '../library/catch-up.ts';
 import { followLesson } from '../library/follow.ts';
 
 const FLUSH_WAIT_MS = 2000;
@@ -37,7 +38,7 @@ export function openFeed(dir: string) {
     const latest = latestTurn(commands);
     return {
       latestTurn: latest,
-      answered: latest >= 1 && events.some((e) => e.name === 'learner_said' && e.turn === latest),
+      answered: latest >= 1 && respondedIn(events, latest),
       ended: hasEnded(events),
       finalDone: commands.some((c) => c.closing),
     };

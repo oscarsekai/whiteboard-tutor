@@ -140,6 +140,8 @@ test('接手的標記不是布林：照真假值看，算接手的終端機就�
   };
   for (const value of ['yes', 1, {}]) assert.deepEqual(said(value), [1, '這堂課已經被網頁接手，請在首頁繼續上課\n'], JSON.stringify(value));
   for (const value of [undefined, null, 0, '', false]) assert.deepEqual(said(value), [0, ''], JSON.stringify(value));
+  fs.writeFileSync(path.join(dir, 'home.json'), JSON.stringify({ phase: 'writing', writerPid: process.pid }));
+  assert.equal(h.run(['say', dir, '終端機打的字']).stderr, '網頁那邊的老師正在寫這堂課，等它寫完再試\n', '沒有這個欄位也照樣查別的');
 });
 
 test('T51 登記檔壞掉：當成沒有，課照樣打得開，stop 成功，首頁重開得起來', () => withHome({}, async (home) => {
@@ -184,12 +186,15 @@ test('插圖狀態裡看不懂的那幾張：不重畫、存檔後原樣留著�
   sendTurn(h, dir, [write('a', '<p>板書</p>', 'board', '白板'), picture('odd-file'), choices()]);
   sendTurn(h, dir, [picture('odd-reason'), choices()]);
   sendTurn(h, dir, [picture('new'), choices()]);
+  fs.mkdirSync(path.join(dir, 'assets'));
+  fs.writeFileSync(path.join(dir, 'assets', 'drawn.png'), '畫好的');
   const file = path.join(dir, 'assets.json');
   const odd = {
     'odd-file-t1': { status: 'ready', file: 5, later: 1 }, 'odd-reason-t2': { status: 'failed', reason: { code: 1 } },
     unused: { status: 'later' }, empty: null,
   };
-  fs.writeFileSync(file, JSON.stringify(odd));
+  const drawn = { 'drawn-t0': { status: 'ready', file: 'drawn.png', reason: null } }; // 用不到的欄位不對，圖照樣有
+  fs.writeFileSync(file, JSON.stringify({ ...odd, ...drawn }));
   const saved = () => JSON.parse(fs.readFileSync(file, 'utf8'));
   const server = await startServer(h, dir);
   try {
@@ -199,8 +204,9 @@ test('插圖狀態裡看不懂的那幾張：不重畫、存檔後原樣留著�
     await service.close();
   }
   const { 'new-t3': _drawn, ...rest } = saved();
-  assert.deepEqual(rest, odd);
+  assert.deepEqual(rest, { ...odd, ...drawn });
   assert.equal(service.requests.length, 1, '只畫新的那張');
   const review = fs.readFileSync(path.join(dir, 'review.html'), 'utf8');
   for (const key of Object.keys(odd)) assert.ok(review.includes(`"${key}":{"status":"failed"}`), key);
+  assert.ok(review.includes(`"drawn-t0":{"status":"ready","src":"data:image/png;base64,${Buffer.from('畫好的').toString('base64')}"}`));
 });

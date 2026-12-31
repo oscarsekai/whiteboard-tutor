@@ -18,6 +18,7 @@ export const savedHead = z.looseObject({
   /** 終端機開課時給的教材：網址或完整路徑。 */
   sources: z.array(z.string()).nullish(),
 });
+/** 課程資料，型別從上面的格式產生。 */
 export type SavedHead = z.infer<typeof savedHead>;
 
 /** 刪除時間（deleted.json）；只有在最近刪除裡的課有。 */
