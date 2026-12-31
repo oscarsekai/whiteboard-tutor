@@ -1,13 +1,17 @@
+// 背景生圖：T51、T52。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeHome, newLesson, choices, write, say, sendTurn, sleep, jsonl } from './helpers.mjs';
-import { startServer, openStream } from './server-helpers.mjs';
-import { fakeImageService, PNG_BASE64 } from './fake-image.mjs';
+import { makeHome, newLesson, choices, write, say, sendTurn, sleep, jsonl } from '../helpers.mjs';
+import { startServer, openStream } from '../server-helpers.mjs';
+import { fakeImageService, PNG_BASE64 } from '../fake-image.mjs';
 
 const KEY = 'test-key-AQ.fake-0123456789';
-const pic = (id = 'overview', extra = {}) => ({ do: 'show', id, as: 'picture', describe: 'A sketch: 設計系統 in the center, linked to 設計規範 and 元件庫', caption: '設計系統連到四個地方', board: 'ds', ...extra });
+const pic = (id = 'overview', extra = {}) => ({
+  do: 'show', id, as: 'picture', describe: 'A sketch: 設計系統 in the center, linked to 設計規範 and 元件庫', caption: '設計系統連到四個地方', board: 'ds',
+  ...extra,
+});
 const opening = () => write('title', '<h1>設計系統</h1>', 'ds', '設計系統');
 const assetsJson = (dir) => {
   const f = path.join(dir, 'assets.json');
@@ -64,13 +68,18 @@ test('T51 server 在背景呼叫生圖服務：帶 describe、畫風說明與 ke
     assert.deepEqual(a, { id: 'overview', turn: 1, status: 'ready', file: 'overview-t1.png', mimeType: 'image/png' });
     // 白板頁收到一則狀態更新
     const msgs = await st.until(10, 1000);
-    assert.ok(msgs.some((m) => m.event === 'asset' && m.data.key === 'overview-t1' && m.data.status === 'ready'), JSON.stringify(msgs.map((m) => m.event)));
+    assert.ok(
+      msgs.some((m) => m.event === 'asset' && m.data.key === 'overview-t1' && m.data.status === 'ready'),
+      JSON.stringify(msgs.map((m) => m.event)),
+    );
     st.close();
     // 圖由 server 提供給白板頁
     const res = await fetch(new URL('assets/overview-t1.png', t.s.url));
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /image\/png/);
-    for (const f of ['assets.json', 'commands.jsonl', 'events.jsonl']) assert.ok(!fs.readFileSync(path.join(t.dir, f), 'utf8').includes(KEY), `${f} 不含 key`);
+    for (const f of ['assets.json', 'commands.jsonl', 'events.jsonl']) assert.ok(
+      !fs.readFileSync(path.join(t.dir, f), 'utf8').includes(KEY), `${f} 不含 key`,
+    );
   } finally {
     await t.close();
   }

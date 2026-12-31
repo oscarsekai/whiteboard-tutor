@@ -3,18 +3,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { commands, newLesson, sendTurn, sleep, write } from './helpers.mjs';
-import { openUpdates, plainTurn, until, withHome } from './home-helpers.mjs';
-import { fakeImageService } from './fake-image.mjs';
+import { commands, newLesson, sendTurn, sleep, write } from '../helpers.mjs';
+import { openUpdates, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { fakeImageService } from '../fake-image.mjs';
 
 const post = (home, id, event) => home.api('POST', `/api/lessons/${id}/events`, event);
 const listed = async (home, query = '') => (await home.api('GET', `/api/lessons${query}`)).json;
 const ids = async (home, query) => (await listed(home, query)).lessons.map((l) => l.id);
 const remove = async (home, id) => assert.equal((await home.api('DELETE', `/api/lessons/${id}`)).status, 204);
 /** 清單上的刪除時間；不在最近刪除時隨便給一個。 */
-const deletedAt = async (home, id) => (await listed(home, '?trash=1')).lessons.find((l) => l.id === id)?.deletedAt ?? '2026-01-01T00:00:00.000Z';
+const deletedAt = async (home, id) =>
+  (await listed(home, '?trash=1')).lessons.find((l) => l.id === id)?.deletedAt ?? '2026-01-01T00:00:00.000Z';
 const restore = async (home, id, at) => home.api('POST', `/api/lessons/${id}/restore`, { deletedAt: at ?? await deletedAt(home, id) });
-const purge = async (home, id, at) => home.api('DELETE', `/api/trash/${id}?deletedAt=${encodeURIComponent(at ?? await deletedAt(home, id))}`);
+const purge = async (home, id, at) => home.api(
+  'DELETE', `/api/trash/${id}?deletedAt=${encodeURIComponent(at ?? await deletedAt(home, id))}`,
+);
 /** 在終端機開一堂課，上完第一回合。 */
 const past = (home, title) => {
   const dir = newLesson(home.h, title);
@@ -22,13 +25,17 @@ const past = (home, title) => {
   return { dir, id: path.basename(dir) };
 };
 /** 資料夾裡每個檔案的位置、內容與修改時間。 */
-const contents = (dir) => fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => fs.statSync(path.join(dir, f)).isFile()).sort()
+const contents = (dir) => fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
+  .filter((f) => fs.statSync(path.join(dir, f)).isFile()).sort()
   .map((f) => [f, fs.readFileSync(path.join(dir, f), 'base64'), fs.statSync(path.join(dir, f)).mtimeMs]);
 
 test('T56 上課時間：事件間隔 1 分鐘與 20 分鐘的課是 6 分鐘', () => withHome({}, async (home) => {
   const { dir, id } = past(home, '黑洞');
   const began = Date.parse('2026-12-01T10:00:00.000Z');
-  const log = [0, 1, 21].map((minutes, i) => ({ seq: i + 1, timestamp: new Date(began + minutes * 60_000).toISOString(), turn: 0, name: i ? 'learner_said' : 'session_started', ...(i ? { type: 'chat', text: '問' } : {}) }));
+  const log = [0, 1, 21].map((minutes, i) => ({
+    seq: i + 1, timestamp: new Date(began + minutes * 60_000).toISOString(), turn: 0, name: i ? 'learner_said' : 'session_started',
+    ...(i ? { type: 'chat', text: '問' } : {}),
+  }));
   fs.writeFileSync(path.join(dir, 'events.jsonl'), log.map((e) => `${JSON.stringify(e)}\n`).join(''));
   const l = (await listed(home)).lessons.find((x) => x.id === id);
   assert.deepEqual([l.minutes, l.mode], [6, 'topic']);
@@ -108,7 +115,11 @@ test('T72 刪除正在寫的課：老師程序結束，之後沒有再寫入任�
       }
     } } }, async (home) => {
       const id = await home.start('季風');
-      await until(() => fs.existsSync(path.join(home.lessonDir(id), 'commands.jsonl')) && commands(home.lessonDir(id)).length > 3 && pictures.requests.length === 1, '寫到一半，也在畫圖');
+      await until(
+        () => fs.existsSync(path.join(home.lessonDir(id), 'commands.jsonl')) && commands(home.lessonDir(id)).length > 3
+          && pictures.requests.length === 1,
+        '寫到一半，也在畫圖',
+      );
       await remove(home, id);
       assert.deepEqual(home.teacher.running(), []);
       const after = contents(home.h.home);
@@ -167,8 +178,13 @@ test('T103b 舊的清單不會動到另一堂同名的課：刪除時間對不�
   past(home, '黑洞');
   await sleep(5);
   await remove(home, id);
-  assert.deepEqual([(await purge(home, id, old)).json.error.code, (await restore(home, id, old)).json.error.code], ['not_found', 'not_found']);
-  assert.deepEqual([(await home.api('DELETE', `/api/trash/${id}`)).status, (await home.api('POST', `/api/lessons/${id}/restore`, {})).status], [400, 400], '沒帶刪除時間');
+  assert.deepEqual(
+    [(await purge(home, id, old)).json.error.code, (await restore(home, id, old)).json.error.code], ['not_found', 'not_found'],
+  );
+  assert.deepEqual(
+    [(await home.api('DELETE', `/api/trash/${id}`)).status, (await home.api('POST', `/api/lessons/${id}/restore`, {})).status],
+    [400, 400], '沒帶刪除時間',
+  );
   assert.deepEqual(await ids(home, '?trash=1'), [id]);
 }));
 
@@ -179,6 +195,8 @@ test('T103 永久刪除：只刪得掉最近刪除裡的，刪了資料夾就不
   assert.equal((await purge(home, gone.id)).status, 204);
   assert.deepEqual(fs.readdirSync(path.join(home.h.home, 'trash')), []);
   assert.deepEqual([await ids(home), await ids(home, '?trash=1')], [[kept.id], []]);
-  for (const id of [gone.id, '..', '%2E%2E%2Flessons', encodeURIComponent(`../lessons/${kept.id}`)]) assert.equal((await purge(home, id)).status, 404, id);
+  for (const id of [
+    gone.id, '..', '%2E%2E%2Flessons', encodeURIComponent(`../lessons/${kept.id}`),
+  ]) assert.equal((await purge(home, id)).status, 404, id);
   assert.ok(fs.existsSync(kept.dir));
 }));

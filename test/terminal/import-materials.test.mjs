@@ -1,18 +1,21 @@
-// 白板頁匯入檔案和網址。
+// 終端機上課時匯入教材：T80、T81。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { choices, say, events, sleep, waitInBackground } from './helpers.mjs';
-import { liveSession, closeBrowser } from './browser.mjs';
-import { request } from './server-helpers.mjs';
+import { choices, say, events, sleep, waitInBackground } from '../helpers.mjs';
+import { closeBrowser, liveSession } from '../browser.mjs';
+import { request } from '../server-helpers.mjs';
 
 after(closeBrowser);
 
 const w = (id, html) => ({ do: 'note', id, html, board: 'sd', place: 'body', title: '系統設計' });
 // 一頁的小 PDF（內容只要是 PDF 的位元組，server 不解析）
-const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+const PDF = Buffer.from([
+  '%PDF-1.4', '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj', '2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj',
+  'trailer<</Root 1 0 R>>', '%%EOF', '',
+].join('\n'));
 const materials = (dir) => (fs.existsSync(path.join(dir, 'materials')) ? fs.readdirSync(path.join(dir, 'materials')) : []);
 const materialEvents = (dir) => events(dir).filter((e) => e.type === 'material');
 const flash = (page) => page.locator('.wb-status').innerText();
@@ -80,7 +83,9 @@ test('T80 上傳檔案：存進 materials/、叫醒 wait、頁面顯示「已交
     // server 也擋：繞過頁面直接送
     const exe = await request(new URL('material/file?name=setup.exe', s.s.url), { method: 'POST', raw: Buffer.from('MZ') });
     assert.equal(exe.status, 400);
-    const big = await request(new URL('material/file?name=big.pdf', s.s.url), { method: 'POST', raw: Buffer.alloc(20 * 1024 * 1024 + 1, 1) });
+    const big = await request(
+      new URL('material/file?name=big.pdf', s.s.url), { method: 'POST', raw: Buffer.alloc(20 * 1024 * 1024 + 1, 1) },
+    );
     assert.equal(big.status, 413);
     assert.match(big.json.error, /20 MB/);
     await sleep(300);

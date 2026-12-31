@@ -1,15 +1,19 @@
+// 開課：T1、T2、T34、T53、T70。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeHome, newLesson, today, events, tempDir, choices, write, sendTurn, VALID_BLUEPRINT } from './helpers.mjs';
-import { startServer, request } from './server-helpers.mjs';
+import { makeHome, newLesson, today, events, tempDir, choices, write, sendTurn, VALID_BLUEPRINT } from '../helpers.mjs';
+import { startServer, request } from '../server-helpers.mjs';
 
 test('T1 new 建立白板課資料夾、lesson.json 與 session_started', () => {
   const h = makeHome();
   const cwd = tempDir();
   fs.writeFileSync(path.join(cwd, 'notes.pdf'), 'x');
-  const r = h.run(['new', '--title', 'Redis 為什麼快？', '--input', '我想學 Redis 為什麼快', '--source', './notes.pdf', '--source', 'https://redis.io/docs/'], { cwd });
+  const r = h.run(
+    ['new', '--title', 'Redis 為什麼快？', '--input', '我想學 Redis 為什麼快', '--source', './notes.pdf', '--source', 'https://redis.io/docs/'],
+    { cwd },
+  );
   assert.equal(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout);
   const expected = path.join(h.home, 'lessons', `${today()}-Redis-為什麼快`);
@@ -87,7 +91,10 @@ test('T34 new、tutor 只收五位內建老師；不認得的、自訂的編號�
     assert.equal(headOf(JSON.parse(r.stdout).dir).tutor, id);
   }
   const dir = newLesson(h, '換老師');
-  const before = [fs.readFileSync(path.join(dir, 'lesson.json'), 'utf8'), fs.readFileSync(preferences(h), 'utf8'), fs.readdirSync(path.join(h.home, 'lessons')).length];
+  const before = [
+    fs.readFileSync(path.join(dir, 'lesson.json'), 'utf8'), fs.readFileSync(preferences(h), 'utf8'),
+    fs.readdirSync(path.join(h.home, 'lessons')).length,
+  ];
   for (const id of ['nobody', OWN, '']) {
     for (const args of [['new', '--title', 'x', '--tutor', id], ['tutor', dir, id]]) {
       const r = h.run(args);
@@ -96,7 +103,13 @@ test('T34 new、tutor 只收五位內建老師；不認得的、自訂的編號�
       assert.match(r.stderr, FIVE);
     }
   }
-  assert.deepEqual([fs.readFileSync(path.join(dir, 'lesson.json'), 'utf8'), fs.readFileSync(preferences(h), 'utf8'), fs.readdirSync(path.join(h.home, 'lessons')).length], before);
+  assert.deepEqual(
+    [
+      fs.readFileSync(path.join(dir, 'lesson.json'), 'utf8'), fs.readFileSync(preferences(h), 'utf8'),
+      fs.readdirSync(path.join(h.home, 'lessons')).length,
+    ],
+    before,
+  );
 });
 
 test('T34、T70 上次選的是自訂老師：不指定時用文老師，記住的預設不變；指定了才換', () => {
@@ -165,7 +178,10 @@ test('T53 格式不支援的課：每個子命令都說明、結束碼非 0、�
   for (const other of [head, { ...head, format: format + 1 }, { ...head, format: '2' }]) {
     fs.writeFileSync(path.join(dir, 'lesson.json'), JSON.stringify(other));
     const before = everything();
-    for (const args of [['plan', dir, '-'], ['turn', dir, '-'], ['wait', dir, '--timeout', '1'], ['say', dir, '嗨'], ['tutor', dir, 'chef'], ['end', dir], ['export', dir], ['serve', dir], ['stop', dir]]) {
+    for (const args of [
+      ['plan', dir, '-'], ['turn', dir, '-'], ['wait', dir, '--timeout', '1'], ['say', dir, '嗨'], ['tutor', dir, 'chef'], ['end', dir],
+      ['export', dir], ['serve', dir], ['stop', dir],
+    ]) {
       const label = `${args[0]}（format ${JSON.stringify(other.format)}）`;
       const r = h.run(args, { input: args[0] === 'plan' ? VALID_BLUEPRINT : '{"do":"say","words":"x"}\n' });
       assert.equal(r.status, 1, label);

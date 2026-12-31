@@ -1,8 +1,11 @@
+// 等學習者的訊息、say、end：T14–T18。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeHome, newLesson, events, commands, jsonl, choices, write, question, say, sendTurn, sleep, waitInBackground } from './helpers.mjs';
+import {
+  makeHome, newLesson, events, commands, jsonl, choices, write, question, say, sendTurn, sleep, waitInBackground,
+} from '../helpers.mjs';
 
 const parseLines = (s) => s.trim().split('\n').map((l) => JSON.parse(l));
 
@@ -100,7 +103,9 @@ test('T18 下課前後的限制、收尾回合、export', () => {
 test('N7 write 結尾：在終端機打的字、按退路選項都記成對那一回合的回答', () => {
   const h = makeHome();
   const dir = newLesson(h);
-  sendTurn(h, dir, [say('你先算'), question('a', '<p>x + 3 = 10</p>', 'redis_arch', 'R'), { ...choices(['先給我提示'], 'write'), task: '寫出你的每一步' }]);
+  sendTurn(
+    h, dir, [say('你先算'), question('a', '<p>x + 3 = 10</p>', 'redis_arch', 'R'), { ...choices(['先給我提示'], 'write'), task: '寫出你的每一步' }],
+  );
   assert.equal(h.run(['say', dir, 'x = 10 - 3 = 7']).status, 0);
   const said = events(dir).at(-1);
   assert.deepEqual([said.type, said.text, said.forTurn], ['terminal', 'x = 10 - 3 = 7', 1]);

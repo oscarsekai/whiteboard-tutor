@@ -1,13 +1,13 @@
+// 複習包：T41、T42。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { makeHome, newLesson, choices, question, say, sendTurn, sleep, write } from './helpers.mjs';
-import { browser, closeBrowser, uiTexts, assertUiTexts, safeTop, written } from './browser.mjs';
+import { makeHome, newLesson, choices, question, say, sendTurn, sleep, write } from '../helpers.mjs';
+import { browser, closeBrowser, uiTexts, assertUiTexts, safeTop, written } from '../browser.mjs';
 
 after(closeBrowser);
-
 
 /** 一堂三回合加收尾的課：第 1 回合點了 B、第 2 回合打字沒點選項、第 3 回合換新白板。 */
 function buildLesson({ extra = [] } = {}) {
@@ -19,11 +19,19 @@ function buildLesson({ extra = [] } = {}) {
     const seq = lines.length + 1;
     fs.appendFileSync(file, JSON.stringify({ seq, timestamp: new Date().toISOString(), ...fields }) + '\n');
   };
-  sendTurn(h, dir, [say('第一回合開場'), write('a', '<p>Redis 架構重點</p>', 'redis_arch', 'Redis 架構'), say('第一回合被打斷沒顯示的講稿'), choices(['看比喻', '看細節'])]);
+  sendTurn(
+    h, dir, [say('第一回合開場'), write('a', '<p>Redis 架構重點</p>', 'redis_arch', 'Redis 架構'), say('第一回合被打斷沒顯示的講稿'), choices(['看比喻', '看細節'])],
+  );
   addEvent({ turn: 1, name: 'learner_said', type: 'choice', text: '看細節', about: 'next', forTurn: 1, optionIndex: 1 });
   sendTurn(h, dir, [say('第二回合'), write('b', '<p>細節</p>'), ...extra, choices(['再一次', '下一步'])]);
   addEvent({ turn: 2, name: 'learner_said', type: 'chat', text: '學習者私下的發問' });
-  sendTurn(h, dir, [say('換個比喻'), write('c', '<p>美食街只有一個收銀台</p>', 'food_court', '美食街比喻'), question('q', '<p>一個收銀台比較慢？</p>', 'food_court'), choices(['對', '錯'], 'quiz')]);
+  sendTurn(
+    h, dir,
+    [
+      say('換個比喻'), write('c', '<p>美食街只有一個收銀台</p>', 'food_court', '美食街比喻'), question('q', '<p>一個收銀台比較慢？</p>', 'food_court'),
+      choices(['對', '錯'], 'quiz'),
+    ],
+  );
   h.run(['end', dir]);
   sendTurn(h, dir, [say('收尾：重點整理')], { final: true });
   const r = h.run(['export', dir]);
@@ -44,8 +52,10 @@ async function openReview(file, query = '?cps=200') {
       for (const m of muts) {
         const tr = document.querySelector('.wb-transcript');
         if (tr && (m.target === tr || tr.contains(m.target))) window.__tl.push({ kind: 'say', key: tr.textContent, t: now });
-        for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList?.contains('wb-item')) window.__tl.push({ kind: 'item', key: n.dataset.id, t: now });
-        for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList?.contains('wb-choice')) window.__tl.push({ kind: 'choice', key: n.textContent, t: now });
+        for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList?.contains('wb-item'))
+          window.__tl.push({ kind: 'item', key: n.dataset.id, t: now });
+        for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList?.contains('wb-choice'))
+          window.__tl.push({ kind: 'choice', key: n.textContent, t: now });
       }
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
@@ -146,7 +156,10 @@ test('T41 複習包目錄列出全部白板；跳到還沒播到的白板：之�
     await sleep(1200);
     // 鏡頭 100%：側欄 240 以外的 1160 寬放得下 main＋visual（1032），兩欄整組置中，板書欄（寬 504）中心在 556
     const rect = await page.locator('.wb-space[data-board="food_court"]').evaluate((el) => el.getBoundingClientRect().toJSON());
-    const col = await page.locator('.wb-space[data-board="food_court"] .wb-main').evaluate((el) => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2; });
+    const col = await page.locator('.wb-space[data-board="food_court"] .wb-main').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return (r.left + r.right) / 2;
+    });
     assert.ok(Math.abs(col - 556) <= 20 && Math.abs(rect.top - await safeTop(page)) <= 20, JSON.stringify({ rect, col }));
     await at('say', '收尾：重點整理', 15000);
   } finally {
@@ -155,7 +168,9 @@ test('T41 複習包目錄列出全部白板；跳到還沒播到的白板：之�
 });
 
 test('T42 單檔、程式裡沒有 EventSource、內容含 </script> 照常開；不請求任何網址，手寫字型在檔案裡', async () => {
-  const { file } = buildLesson({ extra: [say('看 </script> 與 EventSource 這兩個字'), write('x', '<p><code>&lt;/script&gt;</code> EventSource</p>')] });
+  const { file } = buildLesson({
+    extra: [say('看 </script> 與 EventSource 這兩個字'), write('x', '<p><code>&lt;/script&gt;</code> EventSource</p>')],
+  });
   const html = fs.readFileSync(file, 'utf8');
   const withoutData = html.replace(/<script type="application\/json" id="wb-data">[\s\S]*?<\/script>/, '');
   assert.notEqual(withoutData, html);

@@ -1,9 +1,9 @@
 // 互動圖送出時的檢查（T113–T119）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeHome, newLesson, commands, jsonl, choices, question, say, sendTurn } from './helpers.mjs';
-import { startServer, openStream } from './server-helpers.mjs';
-import { interactive, placeholder, diagram, widgetHtml } from './interactive-helpers.mjs';
+import { makeHome, newLesson, commands, jsonl, choices, question, say, sendTurn } from '../helpers.mjs';
+import { startServer, openStream } from '../server-helpers.mjs';
+import { interactive, placeholder, diagram, widgetHtml } from '../interactive-helpers.mjs';
 
 const setup = () => {
   const h = makeHome();
@@ -58,9 +58,25 @@ test('T115 html 的內容檢查：禁用標籤、帶屬性的 script、語法錯
   bad(s, { html: '<p title="<!--">x</p>' + widgetHtml('', '<script src="x.js"></script>') }, /屬性/);
   bad(s, { html: widgetHtml("const s = '<iframe' + ' src=x>';") }, /<iframe>/);
   // 比較式不是標籤
-  sendTurn(s.h, s.dir, [interactive('cmp', { html: widgetHtml('const base = 2, link = 3, form = 4; if (1<base) {} if (1<link&&1<form) {}') }), choices()]);
+  sendTurn(
+    s.h, s.dir,
+    [interactive('cmp', { html: widgetHtml('const base = 2, link = 3, form = 4; if (1<base) {} if (1<link&&1<form) {}') }), choices()],
+  );
   // 名字開頭相同的標籤不算
-  sendTurn(s.h, s.dir, [interactive('ok', { html: widgetHtml('', '<svg viewBox="0 0 9 9"><defs><linearGradient id="g"/></defs><metadata/></svg><!-- <script src="x"></script> 不會執行 -->') }), choices()]);
+  sendTurn(
+    s.h, s.dir,
+    [
+      interactive(
+        'ok',
+        {
+          html: widgetHtml(
+            '', '<svg viewBox="0 0 9 9"><defs><linearGradient id="g"/></defs><metadata/></svg><!-- <script src="x"></script> 不會執行 -->',
+          ),
+        },
+      ),
+      choices(),
+    ],
+  );
 });
 
 test('T116 play 的 walk：1–4 項、set 是合格的數值、words 有字且不超過 120 字', () => {
@@ -117,7 +133,9 @@ test('T118 占位換成互動圖算 1 張；換成結構圖不算張數', () => 
 test('T119 占位：只在前段、不帶多的欄位、用沒出現過的 id、後段要換上', () => {
   const s = setup();
   rejects(s, [placeholder(), choices()], [/第 1 條/, /前段/]);
-  for (const f of ['html', 'svg', 'height', 'walk']) rejects(s, [placeholder('w', { [f]: interactive()[f] ?? [{ set: { a: 1 }, words: '好' }] })], new RegExp(`占位[^\\n]*${f}`), { part: true });
+  for (const f of ['html', 'svg', 'height', 'walk']) rejects(
+    s, [placeholder('w', { [f]: interactive()[f] ?? [{ set: { a: 1 }, words: '好' }] })], new RegExp(`占位[^\\n]*${f}`), { part: true },
+  );
   rejects(s, [placeholder('w', { caption: undefined })], /caption/, { part: true });
   rejects(s, [placeholder('w', { soon: false })], /soon/, { part: true });
   rejects(s, [diagram('w', { soon: true })], /soon/, { part: true });
@@ -127,7 +145,17 @@ test('T119 占位：只在前段、不帶多的欄位、用沒出現過的 id、
   sendTurn(s.h, s.dir, [say('先看字'), placeholder('w')], { part: true });
   rejects(s, [placeholder('w')], /出現過/, { part: true });
   rejects(s, [say('沒換上'), choices()], /占位 w/);
-  rejects(s, [{ do: 'show', id: 'w', as: 'plot', plot: { xRange: [0, 1], yRange: [0, 1], curves: [{ expr: 'x', color: 'blue' }] }, board: 'redis_arch' }, choices()], /只能換成 play 或 sketch/);
+  rejects(
+    s,
+    [
+      {
+        do: 'show', id: 'w', as: 'plot', plot: { xRange: [0, 1], yRange: [0, 1], curves: [{ expr: 'x', color: 'blue' }] },
+        board: 'redis_arch',
+      },
+      choices(),
+    ],
+    /只能換成 play 或 sketch/,
+  );
   // 退的只有後段：前段已經播出，補送後正常
   assert.deepEqual(commands(s.dir).filter((c) => c.turn === 2).map((c) => c.do), ['say', 'show']);
   assert.deepEqual(sendTurn(s.h, s.dir, [interactive('w'), choices()]), { turn: 2, count: 2 });

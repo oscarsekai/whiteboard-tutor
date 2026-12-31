@@ -1,10 +1,12 @@
+// 送出一回合：文字、標記、題目與分段。T5、T6、T7、T9、T45。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeHome, newLesson, commands, jsonl, choices, write, question, say, sendTurn } from './helpers.mjs';
+import { makeHome, newLesson, commands, jsonl, choices, write, question, say, sendTurn } from '../helpers.mjs';
 
-const svg = (inner = '<rect x="1" y="1" width="10" height="10"/>', viewBox = '0 0 680 380') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${inner}</svg>`;
+const svg = (inner = '<rect x="1" y="1" width="10" height="10"/>', viewBox = '0 0 680 380') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${inner}</svg>`;
 const diagram = (id, inner, extra = {}) => ({ do: 'show', id, as: 'sketch', svg: svg(inner), board: 'redis_arch', ...extra });
 const graph = (plot, id = 'g1') => ({ do: 'show', id, as: 'plot', plot, board: 'redis_arch' });
 const hl = (on, words, color = 'green') => ({ do: 'mark', on, words, with: 'marker', color });
@@ -78,9 +80,15 @@ const T7_CASES = [
   ['note 缺 id', [{ do: 'note', html: '<p>x</p>', board: 's', place: 'body', title: 'S' }, choices()], /缺少 id/],
   ['note 缺 board', [{ do: 'note', id: 'x', html: '<p>x</p>', place: 'body' }, choices()], /缺少 board/],
   ['note 缺 html', [{ ...first(), html: undefined }, choices()], /要有 html/],
-  ['mark 顏色', [first('<p>abc</p>'), hl('intro', 'abc', 'purple'), choices()], /第 2 條（mark）：with 是 marker 時，color 只能是 yellow、green，收到 "purple"/],
+  [
+    'mark 顏色', [first('<p>abc</p>'), hl('intro', 'abc', 'purple'), choices()],
+    /第 2 條（mark）：with 是 marker 時，color 只能是 yellow、green，收到 "purple"/,
+  ],
   ['螢光筆配藍色', [first('<p>abc</p>'), hl('intro', 'abc', 'blue'), choices()], /with 是 marker 時[^\n]*yellow、green，收到 "blue"/],
-  ['圈起來配黃色', [first('<p>abc</p>'), { ...hl('intro', 'abc', 'yellow'), with: 'ring' }, choices()], /with 是 ring 時[^\n]*blue、red，收到 "yellow"/],
+  [
+    '圈起來配黃色', [first('<p>abc</p>'), { ...hl('intro', 'abc', 'yellow'), with: 'ring' }, choices()],
+    /with 是 ring 時[^\n]*blue、red，收到 "yellow"/,
+  ],
   ['with 不認得', [first('<p>abc</p>'), { ...hl('intro', 'abc'), with: 'stamp' }, choices()], /with 只能是 marker、ring，收到 "stamp"/],
   ['place 不認得', [{ ...first(), place: 'banner' }, choices()], /place 只能是 body、question、recap，收到 "banner"/],
   ['as 不認得', [first(), diagram('d1', '<rect/>', { as: 'hologram' }), choices()], /as 只能是 sketch、plot、picture、play，收到 "hologram"/],
@@ -139,17 +147,6 @@ test('T7 say 剛好 120 字（不算空白）收下', () => {
 
 const spec = (curves, extra = {}) => ({ xRange: [-4, 4], yRange: [-2, 12], curves, ...extra });
 
-test('T8 函數圖不合格時拒收', () => {
-  const { h, dir } = setup();
-  expectReject(h, dir, [first(), graph(spec([{ expr: 'x^^2', color: 'blue' }])), choices()], /expr|x\^\^2/, 'x^^2');
-  expectReject(h, dir, [first(), graph(spec([{ expr: '2x+3', color: 'blue' }])), choices()], /2\*x/, '2x+3');
-  expectReject(h, dir, [first(), graph(spec([{ expr: 'sin x', color: 'blue' }])), choices()], /expr/, 'sin x');
-  expectReject(h, dir, [first(), graph(spec([{ expr: '1e3*x', color: 'blue' }])), choices()], /expr/, '1e3*x');
-  expectReject(h, dir, [first(), graph(spec([{ expr: 'x', color: 'blue' }], { xRange: [4, -4] })), choices()], /xRange/, 'xRange');
-  expectReject(h, dir, [first(), graph(spec([{ expr: 'x', color: 'pink' }])), choices()], /color/, 'curve color');
-  sendTurn(h, dir, [first(), graph(spec([{ expr: 'x^2', color: 'blue' }, { expr: '-x^2 + 2^-1 + sin(pi*x) - ln(e) + log(10) * sqrt(abs(.5)) / exp(0) + tan(0) + cos(0)', color: 'red', label: 'f' }], { points: [{ x: -1, y: 1 }, { x: 3, y: 9, label: 'B', hollow: true }] })), choices()]);
-});
-
 test('T9 沒寫教案就送一般回合拒收；先下課的收尾回合照收', () => {
   const h = makeHome();
   const dir = newLesson(h, 'no plan', { plan: false });
@@ -175,82 +172,6 @@ test('turn 的資料夾不存在時非 0', () => {
   assert.equal(r.stdout, '');
 });
 
-test('T49 今日重點是 place 為 recap 的 note；圖不能放進那一欄', () => {
-  const { h, dir } = setup();
-  sendTurn(h, dir, [first(), { do: 'note', id: 'path', html: '<h3>今日重點</h3><ol><li>一</li></ol>', board: 'redis_arch', place: 'recap' }, choices()]);
-  assert.equal(commands(dir)[1].place, 'recap');
-  expectReject(h, dir, [diagram('d1', '<rect/>', { place: 'recap' }), choices()], /show 不能帶 place/, '圖放今日重點');
-});
-
-test('T50 結構圖 viewBox 0 0 W H：W 240–680、H 180–480；超出範圍拒收並寫出允許範圍', () => {
-  const { h, dir } = setup();
-  const d = (viewBox, id = 'd1') => ({ ...diagram(id, '<rect/>'), svg: svg('<rect/>', viewBox) });
-  sendTurn(h, dir, [first(), d('0 0 400 300'), choices()]);
-  for (const vb of ['0 0 200 300', '0 0 400 600', '10 0 400 300']) {
-    expectReject(h, dir, [d(vb, 'd2'), choices()], /viewBox[^\n]*240[^\n]*680[^\n]*180[^\n]*480/, `viewBox ${vb}`);
-  }
-});
-
-const pic = (id, extra = {}) => ({ do: 'show', id, as: 'picture', describe: '設計系統在中間，左邊接設計規範與元件庫，右邊接產品與團隊', caption: '設計系統連到四個地方', board: 'redis_arch', ...extra });
-
-test('T48 插圖收下照原樣寫入；缺 describe、401 字、一回合兩張、第 7 張、放進板書欄都拒收', () => {
-  const { h, dir } = setup();
-  // 沒有 key 時插圖整批拒收；這裡測有 key 時的格式規則
-  h.env.GEMINI_API_KEY = 'test-key-for-turn';
-  const cmd = pic('p1');
-  sendTurn(h, dir, [first(), cmd, choices()]);
-  assert.deepEqual(commands(dir)[1], { ...cmd, turn: 1, n: 1, closing: false });
-  expectReject(h, dir, [pic('p2', { describe: undefined }), choices()], /describe/, '缺 describe');
-  expectReject(h, dir, [pic('p2', { describe: '   ' }), choices()], /describe/, 'describe 只有空白');
-  expectReject(h, dir, [pic('p2', { describe: '畫'.repeat(401) }), choices()], /describe[^\n]*400/, 'describe 401 字');
-  sendTurn(h, dir, [pic('p400', { describe: '畫'.repeat(400) }), choices()]);
-  expectReject(h, dir, [pic('p2'), pic('p3'), choices()], /第 1、2 條（show）：一回合[^\n]*1 張/, '一回合兩張');
-  expectReject(h, dir, [pic('p2', { place: 'body' }), choices()], /show 不能帶 place/, '放進板書欄');
-  for (let i = 3; i <= 6; i++) sendTurn(h, dir, [pic(`p${i}`), choices()]);
-  expectReject(h, dir, [pic('p7'), choices()], /第 1 條（show）：[^\n]*6 張/, '第 7 張');
-});
-
-test('T72 沒有生圖 key：插圖整批拒收、訊息叫老師改用 sketch；改成 sketch 收下；有 key 時收下', () => {
-  const { h, dir } = setup();
-  // makeHome 已把 HOME 指到暫存資料夾、拿掉 GEMINI_API_KEY 與假生圖服務：環境變數、設定檔都沒有 key
-  const r = expectReject(h, dir, [first(), pic('p1'), choices()], /第 2 條（show）：沒有生圖 key/, '沒有 key');
-  assert.match(r.stderr, /as:"sketch"/);
-  sendTurn(h, dir, [first(), diagram('scene', '<rect x="1" y="1" width="10" height="10"/>'), choices()]);
-  h.env.GEMINI_API_KEY = 'test-key-for-turn';
-  sendTurn(h, dir, [pic('p1'), choices()]);
-  assert.equal(commands(dir).filter((c) => c.as === 'picture').length, 1);
-});
-
-const LAYERS = '<g data-layer="外"><rect x="1" y="1" width="9" height="9"/><g data-layer="內"><rect/></g></g><g data-layer="右"><rect/></g>';
-
-test('六種指令、四種圖各一條合格的：都收下，內容照原樣存', () => {
-  const { h, dir } = setup();
-  h.env.GEMINI_API_KEY = 'test-key-for-turn';
-  const play = { do: 'show', id: 'play', as: 'play', board: 'redis_arch', caption: '拖拖看', height: 240, svg: svg(), html: '<script>board.onSet(() => {}); board.report({ a: 1 }, "甲 1");</script>', walk: [{ set: { a: 2, on: true, mode: '快' }, words: '調高看看。' }] };
-  const turns = [
-    [say('開始'), first('<p>快取在記憶體</p>'), diagram('sketch', LAYERS, { caption: '兩層', walk: [{ layer: '外', words: '先看外面。' }, { layer: '右', words: '再看右邊。' }] }), hl('intro', '快取'), { do: 'mark', on: 'intro', words: '記憶體', with: 'ring', color: 'blue' }, { do: 'rest', seconds: 0 }, { do: 'rest', seconds: 1.5 }, { do: 'rest', seconds: 10 }, choices(['繼續', '換個例子', '出題'])],
-    [graph(spec([{ expr: 'x^2', color: 'green', label: 'f' }], { xLabel: 'x', yLabel: 'y', points: [{ x: 1, y: 1, label: 'A', hollow: true }] })), question('q1', '<p>哪一個？</p>'), choices(['A', 'B'], 'quiz')],
-    [pic('picture'), play, question('q2', '<p>寫出理由</p>'), { ...choices(['先給我提示'], 'write'), task: '字'.repeat(60) }],
-  ];
-  turns.forEach((cmds, i) => {
-    assert.deepEqual(sendTurn(h, dir, cmds), { turn: i + 1, count: cmds.length });
-    assert.deepEqual(commands(dir).filter((c) => c.turn === i + 1), cmds.map((c, n) => ({ ...c, turn: i + 1, n, closing: false })));
-  });
-});
-
-test('邊畫邊講：只有 sketch 和 play 能帶，layer 要是最外層分層、不重複，words 最多 120 字', () => {
-  const { h, dir } = setup();
-  const walk = (...steps) => [first(), diagram('d1', LAYERS, { walk: steps }), choices()];
-  const step = (layer, words = '看這裡') => ({ layer, words });
-  expectReject(h, dir, walk(step('內')), /第 2 條（show）：walk 第 1 項的 layer "內" 不是[^\n]*只有：外、右/, '內層');
-  expectReject(h, dir, walk(step('外'), step('外')), /walk 第 2 項的 layer「外」重複/, '重複');
-  expectReject(h, dir, walk(step('外', '字'.repeat(121))), /walk 第 1 項的 words 超過 120 字/, '121 字');
-  expectReject(h, dir, walk({ layer: '外' }), /walk 第 1 項要有 words/, '沒有 words');
-  expectReject(h, dir, walk(), /walk 要是非空陣列/, '空的');
-  expectReject(h, dir, [first(), { ...graph(spec([{ expr: 'x', color: 'blue' }])), walk: [step('外')] }, choices()], /walk 只能用在 as 是 sketch 或 play/, 'plot 帶 walk');
-  assert.equal(commands(dir).length, 0);
-});
-
 test('以 quiz、write 結尾要有題目；沒有就整回合拒收，next 可有可無', () => {
   const { h, dir } = setup();
   expectReject(h, dir, [first(), choices(['A', 'B'], 'quiz')], /about 是 quiz 的回合要有題目[^\n]*place 是 question/, 'quiz');
@@ -274,7 +195,9 @@ test('一回合兩塊題目、題目後面又放板書或圖：整回合拒收�
   expectReject(h, dir, [question('q1'), write('b', '<p>b</p>'), quiz], /第 2 條（note）：題目後面不能再放新的板書或圖/, '後面放板書');
   expectReject(h, dir, [question('q1'), quiz, say('還有')], /ask 只能放在回合最後/, 'ask 後面');
   sendTurn(h, dir, [
-    write('b', '<p>b</p>'), question('q1', '<p>選哪一個</p>'), { ...write('path', '<p>今日重點</p>'), place: 'recap' }, hl('q1', '選哪一個'), { do: 'rest', seconds: 1 }, say('想一下'),
+    write('b', '<p>b</p>'), question('q1', '<p>選哪一個</p>'), {
+      ...write('path', '<p>今日重點</p>'), place: 'recap',
+    }, hl('q1', '選哪一個'), { do: 'rest', seconds: 1 }, say('想一下'),
     write('intro', '<p>新的</p>'), diagram('d0', '<circle r="3"/>'), quiz,
   ]);
 });
@@ -284,13 +207,20 @@ test('同一個 id：換掉內容後 board 要一樣、圖的 as 可以換；題
   const quiz = choices(['A', 'B'], 'quiz');
   sendTurn(h, dir, [first(), diagram('d1', '<rect/>'), write('o', '<p>o</p>', 'other', '另一塊'), choices()]);
   sendTurn(h, dir, [graph(spec([{ expr: 'x', color: 'blue' }]), 'd1'), choices()]);
-  expectReject(h, dir, [diagram('d1', '<rect/>', { board: 'other' }), choices()], /id d1 已經是 redis_arch 白板上的 show[^\n]*do、board 都要一樣/, '圖換白板');
+  expectReject(
+    h, dir, [diagram('d1', '<rect/>', { board: 'other' }), choices()], /id d1 已經是 redis_arch 白板上的 show[^\n]*do、board 都要一樣/, '圖換白板',
+  );
   sendTurn(h, dir, [question('q1'), quiz]);
   expectReject(h, dir, [question('q1', '<p>新的一題</p>'), quiz], /id q1 已經用過，每一題都要用新的 id/, '沿用題目的 id');
   expectReject(h, dir, [question('o', '<p>題目</p>', 'other'), quiz], /id o 已經用過/, '沿用板書的 id');
-  expectReject(h, dir, [write('n1', '<p>n</p>'), question('q2', '<p>？</p>', 'other'), quiz], /題目的 board 要跟這回合最後一塊板書或圖一樣（redis_arch）/, '別塊白板');
+  expectReject(
+    h, dir, [write('n1', '<p>n</p>'), question('q2', '<p>？</p>', 'other'), quiz], /題目的 board 要跟這回合最後一塊板書或圖一樣（redis_arch）/, '別塊白板',
+  );
   // 今日重點不算這回合的內容
-  sendTurn(h, dir, [write('n2', '<p>n</p>', 'other'), { ...write('path', '<p>重點</p>'), place: 'recap' }, question('q2', '<p>？</p>', 'other'), quiz]);
+  sendTurn(
+    h, dir,
+    [write('n2', '<p>n</p>', 'other'), { ...write('path', '<p>重點</p>'), place: 'recap' }, question('q2', '<p>？</p>', 'other'), quiz],
+  );
 });
 
 test('分兩段送：題目與 ask 在後段才判斷，前段放過的題目也算；收尾回合不能有題目和 ask', () => {

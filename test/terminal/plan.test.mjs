@@ -1,15 +1,18 @@
+// 送教案，以及下課前白板頁看得到教案的哪些部分：T3、T4。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeHome, newLesson, choices, question, sendTurn, plan, PLAN_PARTS, VALID_BLUEPRINT } from './helpers.mjs';
-import { startServer, request } from './server-helpers.mjs';
+import { makeHome, newLesson, choices, question, sendTurn, plan, PLAN_PARTS, VALID_BLUEPRINT } from '../helpers.mjs';
+import { startServer, request } from '../server-helpers.mjs';
 
 const TITLES = Object.keys(PLAN_PARTS);
 const section = (title, text = PLAN_PARTS[title]) => `## ${title}\n${text}\n`;
 /** 每種不合格的教案，和錯誤訊息要說出的那一段。 */
 const BAD = {
-  ...Object.fromEntries(TITLES.map((t) => [`缺少「${t}」`, [TITLES.filter((x) => x !== t).map((x) => section(x)).join('\n'), new RegExp(`缺少段落「## ${t}」`)]])),
+  ...Object.fromEntries(TITLES.map((t) => [
+    `缺少「${t}」`, [TITLES.filter((x) => x !== t).map((x) => section(x)).join('\n'), new RegExp(`缺少段落「## ${t}」`)],
+  ])),
   '「完整解答」是空的': [plan({ 完整解答: '  \n' }), /段落「## 完整解答」是空的/],
   '「查證來源」是空的': [plan({ 查證來源: '' }), /段落「## 查證來源」是空的/],
   '重複一段': [`${VALID_BLUEPRINT}\n${section('學完能做到什麼')}`, /段落「## 學完能做到什麼」出現 2 次/],
@@ -128,6 +131,9 @@ test('T45、T47 解一道題的課：下課前看不到完整解答，下課後�
 test('T46、T47 準備考試的課：下課前只有目標第一行和看得出是來源的行；匯出的複習包也一樣', async () => {
   const { before, after } = await visible('exam');
   assert.deepEqual(before.marks, []);
-  assert.deepEqual(before.onPage.split('\n').filter(Boolean), ['## 學完能做到什麼', '看得懂快取（目標第一行）', '## 查證來源', '- https://example.com/a', '- 講義.pdf', '- 未上網查證', '下課後就看得到完整教案']);
+  assert.deepEqual(
+    before.onPage.split('\n').filter(Boolean),
+    ['## 學完能做到什麼', '看得懂快取（目標第一行）', '## 查證來源', '- https://example.com/a', '- 講義.pdf', '- 未上網查證', '下課後就看得到完整教案'],
+  );
   assert.equal(after.onPage, MARKED);
 });

@@ -26,7 +26,7 @@
   - `live.js`、`review.js`：白板頁與複習包各自的外掛。
 - `web/`：首頁前端，React，照 feature 分資料夾。成品在 `web/dist/<版本>/`，程式一改就會重新建置。
 - `SKILL.md`、`references/`：老師的規則。
-- `test/`：`npm test`。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`。
+- `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`。
 
 改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
 
