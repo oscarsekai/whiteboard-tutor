@@ -6,7 +6,7 @@ import { choices, say } from '../../helpers.mjs';
 
 after(closeBrowser);
 
-test('重新整理後結構圖每一層都在，老師寫在群組上的透明度也還在；全部顯示時還沒講到的那一層也出來', async () => {
+test('重新整理後結構圖每一層都在，老師寫在群組上的透明度也還在；被打斷時還沒講到的那一層也出來', async () => {
   const s = await liveSession({ query: '?cps=2', noRough: true });
   const { page } = s;
   const opacities = () => page.locator('.wb-item g[data-layer]').evaluateAll((list) => list.map((g) => getComputedStyle(g).opacity));

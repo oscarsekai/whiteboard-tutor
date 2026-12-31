@@ -1,5 +1,6 @@
 // 圖的規則：檢查與畫法兩邊的種類、順序都要一樣；一種圖不能自己把 HTML、SVG 或框放上白板。
 import { walk } from './files.mjs';
+import { kindOf } from './tables.mjs';
 
 const SIDES = [{ dir: 'shared/board/figures', name: '檢查' }, { dir: 'player/figures', name: '畫法' }];
 const TABLE = 'FIGURES';
@@ -17,8 +18,7 @@ function kindsInTable(program) {
 
 function sideOf({ dir, name }, files) {
   const own = files.filter((f) => f.file.startsWith(`${dir}/`));
-  const folders = own.map((f) => f.file.slice(dir.length + 1).split('/')).filter(([kind, inside]) => inside && kind !== 'common')
-    .map(([kind]) => kind);
+  const folders = own.map((f) => kindOf(f.file).kind).filter(Boolean);
   const index = own.find((f) => f.file === `${dir}/index.ts`);
   return { name, file: `${dir}/index.ts`, folders: [...new Set(folders)], table: index ? kindsInTable(index.program) : null };
 }
@@ -47,7 +47,8 @@ export function figureTableProblems(files) {
 
 /** 一種圖的畫法自己放 HTML、SVG 或框。 */
 export function ownMarkupProblems(file, program) {
-  if (!/^player\/figures\/[^/]+\/.+\.ts$/.test(file)) return [];
+  const { dir, kind } = kindOf(file) ?? {};
+  if (dir !== 'player/figures' || !kind) return [];
   const found = new Set();
   walk(program, (n) => {
     const name = n.type === 'Identifier' ? n.name : n.type === 'Literal' && n.value;

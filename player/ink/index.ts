@@ -128,10 +128,15 @@ export function createInk({ view, signal, wcps, isEnded, ...options }: InkOption
       return it ? { el: it.el, target: () => targetOf(it.cmd) } : null;
     },
     canWalk: figures.canWalk,
-    /** 這張圖的逐步講解被跳過：直接到最後一步的樣子。 */
-    finishWalk(id: unknown): void {
+    /** 這張圖的一句講解被跳過。 */
+    skipWalk(id: unknown): void {
       const it = items.get(String(id));
-      if (it) figures.finish(it);
+      if (it) figures.skipWalk(it);
+    },
+    /** 重新整理時直接畫好的圖：變成講完的樣子。 */
+    settleWalk(id: unknown): void {
+      const it = items.get(String(id));
+      if (it) figures.settleWalk(it);
     },
   };
 }

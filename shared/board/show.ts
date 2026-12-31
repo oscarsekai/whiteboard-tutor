@@ -1,6 +1,6 @@
 // 圖（show）的檢查：每種圖都一樣的部分，其他照對照表交給那一種圖。只有純函式：沒有副作用、不丟錯。
 import type { Fields } from './fields.ts';
-import type { FigureContext, Quota } from './figures/figure.ts';
+import type { FigureContext, SentBefore } from './figures/figure.ts';
 import { FIGURES } from './figures/index.ts';
 
 /** 每一種圖的名稱，就是 as 能填的。 */
@@ -31,13 +31,13 @@ export function showProblems(c: Fields & { as: string }, context: FigureContext)
 export const isFigure = (as: string) => (c: Fields | null): c is Fields => c?.do === 'show' && c.as === as;
 
 /** 這次要送的 cmds 裡，哪幾種圖超過數量或不能用，照對照表的順序；history 是以前送過的全部指令。 */
-export function quotaProblems(
-  cmds: (Fields | null)[], { history, ...context }: Parameters<Quota['problems']>[1],
-): { as: string; problems: string[] }[] {
+export function quotaProblems(cmds: (Fields | null)[], { history, turn, hasImageKey }: SentBefore): { as: string; problems: string[] }[] {
   return FIGURE_NAMES.flatMap((as) => {
     const incoming = cmds.filter(isFigure(as));
     const { quota } = FIGURES[as];
     if (!quota || !incoming.length) return [];
-    return [{ as, problems: quota.problems(incoming, { ...context, history: history.filter(isFigure(as)) }) }];
+    const { perTurn, perLesson } = quota;
+    const sent = history.filter(isFigure(as));
+    return [{ as, problems: quota.problems(incoming, { history: sent, turn, hasImageKey, perTurn, perLesson }) }];
   });
 }

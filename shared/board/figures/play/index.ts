@@ -9,8 +9,6 @@ import { htmlProblems } from './html.ts';
 /** 畫布像素的範圍。 */
 const HEIGHT = [240, 480];
 const STEPS_MAX = 4;
-const PER_TURN = 1;
-const PER_LESSON = 3;
 const SHAPE = '{set, words}';
 const PLACEHOLDER_FIELDS = ['do', 'as', 'soon', 'id', 'board', 'title', 'caption'];
 
@@ -44,15 +42,15 @@ export const play: FigureCheck = {
     return p;
   },
   quota: {
-    perTurn: PER_TURN, perLesson: PER_LESSON,
+    perTurn: 1, perLesson: 3,
     // 都算 id；占位算進這回合，換成完整的互動圖才算進這堂課
-    problems(incoming, { history, turn }) {
+    problems(incoming, { history, turn, perTurn, perLesson }) {
       const p: string[] = [];
       const mine = ids([...history.filter((c) => c.turn === turn), ...incoming]);
-      if (mine.size > PER_TURN) p.push(`一回合最多 ${PER_TURN} 個互動圖（這回合用了 ${[...mine].join('、')}）`);
+      if (mine.size > perTurn) p.push(`一回合最多 ${perTurn} 個互動圖（這回合用了 ${[...mine].join('、')}）`);
       const before = ids(history.filter((c) => !isPlaceholder(c)));
-      if (new Set([...before, ...ids(incoming)]).size > PER_LESSON) {
-        p.push(`一堂課最多 ${PER_LESSON} 個互動圖（已經用了 ${[...before].join('、')}），改寫這幾個可以`);
+      if (new Set([...before, ...ids(incoming)]).size > perLesson) {
+        p.push(`一堂課最多 ${perLesson} 個互動圖（已經用了 ${[...before].join('、')}），改寫這幾個可以`);
       }
       return p;
     },

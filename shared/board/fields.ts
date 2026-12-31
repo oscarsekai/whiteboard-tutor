@@ -6,7 +6,7 @@ export type Fields = Record<string, unknown>;
 /** 不是物件時 null。 */
 export const fieldsOf = (v: unknown): Fields | null => (v && typeof v === 'object' ? { ...v } : null);
 
-/** 一段講稿（邊畫邊講的每一步也是）、write 的 task 最多幾字。 */
+/** 一段講稿（逐步講解的每一步也是）、write 的 task 最多幾字。 */
 export interface WordLimits { words: number; task: number }
 
 /** 講的話：有字，而且不超過上限。 */

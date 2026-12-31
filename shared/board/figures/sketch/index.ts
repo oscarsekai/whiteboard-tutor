@@ -1,4 +1,4 @@
-// 結構圖的檢查：SVG，與照 data-layer 群組邊畫邊講的每一步。
+// 結構圖的檢查：SVG，與照 data-layer 群組逐步講解的每一步。
 import { outerLayers, svgProblems } from '../../svg.ts';
 import { stepProblems, type FigureCheck } from '../figure.ts';
 

@@ -38,10 +38,13 @@ export interface Figure {
   draw(it: Item, silent: boolean): Drawn;
   /**
    * 逐步講解的下一步，step 是 walk 的那一項；有這一個的才會逐步講解。沒東西可動時 null。
-   * silent 時直接到這一步做完的樣子：重新整理、按「全部顯示」時，播放器會把每一步都這樣套一遍。
+   * silent 時直接到這一步做完的樣子：按「全部顯示」時，還沒講到的每一步都這樣套上去。
    */
   step?(it: Item, step: Fields, silent: boolean): Drawn | null;
-  /** 講解被跳過：直接到最後一步的樣子。 */
+  /**
+   * 直接到最後一步的樣子：重新整理、這句講解被跳過時用。
+   * 沒有這一個的，重新整理時播放器把每一步直接套上去；講解被跳過時照樣一步一步動。
+   */
   finish?(it: Item): void;
   /** 這一塊要重畫或整個拿掉了：停掉還在跑的東西。同一塊可能叫很多次。 */
   clear?(it: Item): void;

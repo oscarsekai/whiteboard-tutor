@@ -27,7 +27,7 @@ export const timeline: FigureCheck = {
   },
   quota: {
     perTurn: 1, perLesson: 9,
-    problems: (incoming) => (incoming.length > 1 ? ['一回合最多 1 條 timeline'] : []),
+    problems: (incoming, { perTurn }) => (incoming.length > perTurn ? [\`一回合最多 \${perTurn} 條 timeline\`] : []),
   },
 };
 `;
@@ -110,7 +110,7 @@ test('T18 照說明加一種圖：檢查、逐步講解、重新整理、複習�
   page.on('pageerror', (e) => errors.push(e.message));
   const server = await startServer(h, dir);
   try {
-    await page.goto(`${server.url}?cps=8`);
+    await page.goto(`${server.url}?cps=2`);
     sendTurn(h, dir, [timeline(), say('講完了'), choices()]);
     assert.equal(commands(dir).length, 3);
     const says = (words) => page.waitForFunction((w) => document.querySelector('.wb-transcript').textContent === w, words, { polling: 10 });

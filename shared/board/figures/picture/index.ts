@@ -3,8 +3,6 @@ import { charCount, nonEmpty } from '../../../rules.ts';
 import type { FigureCheck } from '../figure.ts';
 
 const DESCRIBE_MAX = 400;
-const PER_TURN = 1;
-const PER_LESSON = 6;
 
 export const picture: FigureCheck = {
   problems({ describe }) {
@@ -13,15 +11,15 @@ export const picture: FigureCheck = {
     return size > DESCRIBE_MAX ? [`picture 的 describe 最多 ${DESCRIBE_MAX} 字（${size} 字）`] : [];
   },
   quota: {
-    perTurn: PER_TURN, perLesson: PER_LESSON,
-    problems(incoming, { history, turn, hasImageKey }) {
+    perTurn: 1, perLesson: 6,
+    problems(incoming, { history, turn, hasImageKey, perTurn, perLesson }) {
       const p: string[] = [];
       // 這回合前面已經送出的也算
       const mine = history.filter((c) => c.turn === turn).length + incoming.length;
       // 沒有 key 時插圖一定生不出來：先擋下來，白板頁才不會出現「插圖沒畫成」
       if (!hasImageKey) p.push('沒有生圖 key，不能用 picture：改用 as:"sketch" 畫 SVG 場景（見 whiteboard-dsl.md）');
-      if (mine > PER_TURN) p.push(`一回合最多 ${PER_TURN} 張 picture（這回合 ${mine} 張）`);
-      if (history.length + incoming.length > PER_LESSON) p.push(`一堂課最多 ${PER_LESSON} 張 picture（已經有 ${history.length} 張）`);
+      if (mine > perTurn) p.push(`一回合最多 ${perTurn} 張 picture（這回合 ${mine} 張）`);
+      if (history.length + incoming.length > perLesson) p.push(`一堂課最多 ${perLesson} 張 picture（已經有 ${history.length} 張）`);
       return p;
     },
   },

@@ -20,7 +20,14 @@ export function createFigures(stage: FigureStage) {
     /** 這條指令的圖能不能逐步講解。 */
     canWalk: (cmd: BoardCommand): boolean => Boolean(figureOf(cmd)?.step),
     step: (it: Item, step: Fields, silent: boolean): Drawn | null => figureOf(it.cmd)?.step?.(it, step, silent) ?? null,
-    finish: (it: Item): void => figureOf(it.cmd)?.finish?.(it),
+    /** 這句講解被跳過。 */
+    skipWalk: (it: Item): void => figureOf(it.cmd)?.finish?.(it),
+    /** 重新整理：存檔裡只有整張圖，把它變成講完的樣子。 */
+    settleWalk(it: Item): void {
+      const figure = figureOf(it.cmd);
+      if (figure?.finish) return figure.finish(it);
+      if (Array.isArray(it.cmd.walk)) for (const step of it.cmd.walk) figure?.step?.(it, { ...Object(step) }, true);
+    },
     clear: (it: Item): void => figureOf(it.cmd)?.clear?.(it),
     setPicture(key: string, state: PictureState, items: Item[]): void {
       for (const figure of made.values()) figure.setPicture?.(key, state, items.filter((it) => figureOf(it.cmd) === figure));

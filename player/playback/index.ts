@@ -69,7 +69,7 @@ export function createPlayback({ ink, view, dock, live, signal, cps, pace, chose
     run.motions.add(karaoke);
     // 跳過逐步講解時，圖直接到最後一步的樣子（互動圖是老師的最後位置）；手動步進按鍵是看下一步，不算跳過
     if (cmd.explains) {
-      const finish = (): void => { if (!pace().manual) ink.finishWalk(cmd.explains); };
+      const finish = (): void => { if (!pace().manual) ink.skipWalk(cmd.explains); };
       run.motions.add({ finished: Promise.resolve(), pause() {}, play() {}, finish });
     }
     const done = stay(run, ms).then(() => {
@@ -214,8 +214,7 @@ export function createPlayback({ ink, view, dock, live, signal, cps, pace, chose
         const follows = onBoard(c) && !isRecapRewrite(c);
         if (follows) last = c;
         applySilently(c);
-        // 存檔裡只有整張圖：講過的每一步也要套上去，圖才是講完的樣子
-        for (const step of expandWalk(c, ink.canWalk)) if (step !== c && changesBoard(step)) ink.apply(step);
+        if (ink.canWalk(c)) ink.settleWalk(c.id);
         // 最後一回合寫入、標記過的也記下來：還原後才展開的選項面板要避開它們，跟邊播邊畫時一樣
         if (follows && c.turn === turn) touched.push(elOf(c));
       }

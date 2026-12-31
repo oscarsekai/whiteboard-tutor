@@ -4,16 +4,19 @@ import { fieldsOf, wordsProblems, type Fields, type WordLimits } from '../fields
 /** 只檢查一段程式的語法，不執行；合格回傳 null。要用 Node 的功能，所以由外面傳進來。 */
 export type SyntaxProblem = (code: string) => string | null;
 
-/** 檢查時看得到的東西；每一種圖都收得到，用不到就不用。 */
-export interface FigureContext {
-  /** 排在這一條前面的全部指令，turn 是現在這回合。 */
+/** 已經送過什麼。 */
+export interface SentBefore {
+  /** 排在前面的指令，turn 是現在這回合。 */
   history: Fields[]; turn: number;
+  /** 讀得到生圖 key。 */
+  hasImageKey: boolean;
+}
+/** 檢查時看得到的東西；每一種圖都收得到，用不到就不用。history 是全部指令。 */
+export interface FigureContext extends SentBefore {
   /** 同一個 id 之前的樣子；沒出現過是 undefined。 */
   prev: { placeholder: boolean } | undefined;
   /** 是不是回合的前段。 */
   part: boolean;
-  /** 讀得到生圖 key。 */
-  hasImageKey: boolean;
   limits: WordLimits;
   syntaxProblem: SyntaxProblem;
 }
@@ -24,17 +27,18 @@ export interface FigureCheck {
   problems(c: Fields, context: FigureContext): string[];
   /** 檢查 walk；有這一個的才能逐步講解。 */
   walk?(c: Fields, context: FigureContext): string[];
-  /** 檢查占位（soon）；有這一個的才能先送占位。 */
+  /** 檢查占位（soon）；有這一個的才能先送占位。現在只有互動圖：換上與收掉占位的地方認的是 interactive.ts 的 isPlaceholder。 */
   placeholder?(c: Fields, context: FigureContext): string[];
   /** 自己不能送占位，但可以換掉別種圖的占位。 */
   replacesPlaceholder?: true;
   /** 有數量上限的才有。 */
   quota?: Quota;
 }
-export interface Quota {
-  perTurn: number; perLesson: number;
-  /** 加上這次要送的 incoming（至少一條）之後，有沒有超過；history 只有這種圖以前送過的。 */
-  problems(incoming: Fields[], context: { history: Fields[]; turn: number; hasImageKey: boolean }): string[];
+/** 每回合、每堂課最多幾個。 */
+export interface Limits { perTurn: number; perLesson: number }
+export interface Quota extends Limits {
+  /** 加上這次要送的 incoming（至少一條）之後，有沒有超過上限；history 只有這種圖以前送過的。 */
+  problems(incoming: Fields[], context: SentBefore & Limits): string[];
 }
 
 /** walk 的每一項：shape 是該有的樣子，own 檢查這種圖自己的欄位，at 是「walk 第幾項」。 */
