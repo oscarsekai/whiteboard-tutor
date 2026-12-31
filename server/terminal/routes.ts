@@ -11,7 +11,7 @@ import { builtInTutor } from '../library/preferences.ts';
 import { readLessonHead } from '../library/store.ts';
 import { fontReply, framed, pictureReply, type Reply } from '../http/files.ts';
 import { newNonce, pageCsp } from '../page/limits.ts';
-import { buildPage } from '../page/page.ts';
+import type { Pages } from '../page/page.ts';
 import type { Feed } from './feed.ts';
 import { addMaterialFile, addMaterialUrl } from './materials.ts';
 import { readJson, readUpload, whyRefused } from './requests.ts';
@@ -33,7 +33,7 @@ function sendPage(res: http.ServerResponse, html: string, headers: Record<string
 
 interface Request { req: http.IncomingMessage; res: http.ServerResponse; url: URL; nonce: string }
 
-export function lessonRoutes(dir: string, feed: Feed) {
+export function lessonRoutes(dir: string, { feed, pages }: { feed: Feed; pages: Pick<Pages, 'terminal'> }) {
   /** 這一頁只認得內建老師；選的是自訂的時由內建的講，課程的紀錄不改。 */
   const headForTerminal = () => {
     const head = readLessonHead(dir);
@@ -41,7 +41,7 @@ export function lessonRoutes(dir: string, feed: Feed) {
   };
 
   const routes: Record<string, (r: Request) => void | Promise<void>> = {
-    'GET /': ({ res, nonce }) => sendPage(res, buildPage({ mode: 'live', data: { head: headForTerminal() }, nonce })),
+    'GET /': ({ res, nonce }) => sendPage(res, pages.terminal(headForTerminal(), nonce)),
     [`GET ${FRAME_PATH}`]({ res }) {
       const { html, headers } = framed();
       sendPage(res, html, headers);

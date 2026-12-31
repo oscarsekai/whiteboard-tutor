@@ -74,13 +74,10 @@ export function importsOf(program) {
 export const cssImports = (code) => [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)/g)]
   .map((m) => ({ to: m[1], typeOnly: false }));
 
-const ALIASES = [['@shared/', 'shared/'], ['@/', 'web/src/']];
-/** 打包時才組出來的模組，算成它真正的來源。 */
-const VIRTUAL = { 'whiteboard-player': 'player/core.js' };
+const ALIASES = [['@shared/', 'shared/'], ['@player/', 'player/'], ['@/', 'web/src/']];
 
 /** 引用的對象：{ file } 是專案裡的檔，{ pkg } 是套件或 Node 內建模組。 */
 export function resolveImport(from, to) {
-  if (VIRTUAL[to]) return { file: VIRTUAL[to] };
   if (to.startsWith('.')) return { file: path.posix.join(path.posix.dirname(from), to) };
   const alias = from.startsWith('web/') && ALIASES.find(([start]) => to.startsWith(start));
   return alias ? { file: path.posix.normalize(alias[1] + to.slice(alias[0].length)) } : { pkg: to };

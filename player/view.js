@@ -1,6 +1,6 @@
 // 白板區：白板與欄位、三欄／兩欄／一欄、列對齊、鏡頭、縮放、拖曳、滾輪、跟隨與「跟我來」。
 // 鏡頭的位置與縮放、有沒有在跟著老師、是不是手機寬度，都只有這裡能改。計算在 layout.js。
-import { h } from './dom.js';
+import { h } from './dom.ts';
 import { COLUMNS, FIT_W, ITEM_GAP, PHONE_MAX, arrangement, boardX, menuLift, scaleToFollow, rowMargins, sheetSpots } from './layout.js';
 
 // main 與 visual 按回合排成一列一列

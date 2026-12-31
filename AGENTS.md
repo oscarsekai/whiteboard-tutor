@@ -14,7 +14,7 @@
     - `readable.ts`：AI 能不能帶這些教材的判斷表；`slow-check.ts`：要等幾分鐘的看圖測試。
     - 其他是終端機的事件與回合、生圖。
   - `server/teacher/`：老師，在檔案鎖裡執行 AI。
-  - `server/page/`：把播放器打包成白板頁（`page.ts` 的合併清單）、首頁前端的成品、字型、內容安全限制；播放器本身在 `player/`。
+  - `server/page/`：用 Vite 把首頁、終端機白板頁、複習包一次打包好（`bundle.ts`），決定成品放哪裡、留幾版（`build.ts`），組成網頁（`page.ts`）；字型、內容安全限制也在這裡。播放器本身在 `player/`。
   - `server/review/`：單檔複習包。
   - `server/http/`：首頁與終端機共用的來源檢查、推送的傳送方式、送檔案。
   - `server/home/`：首頁 server：啟動、進門鑰匙、HTTP（`app.ts` 照順序接起來）。只轉呼叫課程庫、老師、上課流程，不放上課邏輯。
@@ -22,16 +22,16 @@
 - `shared/`：server 和瀏覽器共用的規則與型別，不能用 Node 的功能。
   - `shared/board/`：白板指令與教案的規則，都是純函式；檢查程式語法要用 Node，由 `server/classroom/syntax.ts` 傳進去。函數圖的算式與座標在 `shared/board/plot/`。
   - `shared/schemas/`：外面進來的資料的格式（Zod），型別從這裡產生。`web/`、`player/` 只能拿型別。
-- `player/`：播放器，原生 JavaScript。各檔只能用單行 `import`、行首 `export`，不能改名匯入；新檔要照相依順序加進合併清單。
+- `player/`：播放器，不用 React。`dom.ts`、`view/frame/` 是 TypeScript，其他還是原生 JavaScript。
   - `core.js`：組裝，只有 `createPlayer`；各塊之間由它接線，外面只用它。
   - `texts.js`：播放器自己的字，中英各一份，分白板上的（課程語言）與外圍的（介面語言）。
   - `view.js`、`layout.js`：白板區，欄位、鏡頭、縮放、拖曳、跟隨；`layout.js` 是不碰畫面的排版計算。改窄視窗的排法只動這兩個和 `player.css`。
-  - `ink.js`、`interactive.js`：畫上白板的內容；互動圖的隔離框。
+  - `ink.js`：畫上白板的內容。
+  - `view/frame/`：互動圖的隔離框；`runtime.ts` 在框裡執行，用 `?script` 單獨打包成一段文字。
   - `playback.js`：播放順序、暫停、跳過、還原。
   - `dock.js`、`bars.js`、`ask.js`：底部作答面板；側欄與各個按鈕；點段落發問的選單。
-  - `pen.js`、`dom.js`：不記狀態的小工具。
-  - `live.js`、`review.js`：白板頁與複習包各自的外掛。
-- `web/`：首頁前端，React，照 feature 分資料夾。成品在 `web/dist/<版本>/`，程式一改就會重新建置。
+  - `pen.js`、`dom.ts`：不記狀態的小工具。
+- `web/`：首頁前端，React，照 feature 分資料夾。`src/boards/` 是終端機白板頁與複習包的入口，不用 React。成品在 `web/dist/<版本>/`（專案不能寫時在課程資料的 `pages/`），程式一改就會重新打包。
 - `SKILL.md`、`references/`：老師的規則。
 - `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`，「執行一次」用記憶體裡的假 AI 測（`test/classroom/run-once.test.mjs`）。
 

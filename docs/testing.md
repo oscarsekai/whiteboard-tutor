@@ -1,6 +1,6 @@
 # 測試
 
-指令見 README 的 Development 一節。改過 `web/` 要先跑 `node bin/build.ts`。這裡只寫容易讓測試時好時壞、或假通過的地方。
+指令見 README 的 Development 一節。改過任何程式要先跑 `node bin/build.ts`：三個網頁一起打包，沒先跑的話第一批測試要等它。這裡只寫容易讓測試時好時壞、或假通過的地方。
 
 ## 瀏覽器測試
 

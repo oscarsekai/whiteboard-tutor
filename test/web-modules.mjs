@@ -1,7 +1,8 @@
-// 讓測試直接載入前端的純函式：把前端的 @/ 與 @shared/ 路徑對到檔案，跟 web/vite.config.ts 的設定一樣。
+// 讓測試直接載入前端的純函式：把前端的 @/、@shared/ 與 @player/ 路徑對到檔案，跟 web/vite.config.ts 的設定一樣。
 import { registerHooks } from 'node:module';
 
-const ROOTS = { '@/': new URL('../web/src/', import.meta.url), '@shared/': new URL('../shared/', import.meta.url) };
+const at = (dir) => new URL(dir, import.meta.url);
+const ROOTS = { '@/': at('../web/src/'), '@shared/': at('../shared/'), '@player/': at('../player/') };
 
 registerHooks({
   resolve(name, context, next) {

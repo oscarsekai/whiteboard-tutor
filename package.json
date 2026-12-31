@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node bin/home.cjs",
     "build": "node bin/build.ts",
-    "typecheck": "tsc -p . && tsc -p web",
+    "typecheck": "tsc -p . && tsc -p player && tsc -p web",
     "test": "node bin/build.ts && node --test --test-concurrency=4 \"test/**/*.test.mjs\"",
     "check-teachers": "node bin/check-teachers.ts"
   },

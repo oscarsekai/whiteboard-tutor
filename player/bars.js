@@ -2,7 +2,7 @@
 // 播放的速度與自動／手動、側欄開關，只有這裡能改。
 import { DEFAULT_TUTOR, QUICK_REPLIES, TUTORS, tutorIn } from '../shared/rules.ts';
 import { tutorFaceSvg } from '../shared/tutor-face.ts';
-import { closeOnOutside, h } from './dom.js';
+import { closeOnOutside, h } from './dom.ts';
 
 // 側欄開或關記在瀏覽器裡
 const SIDE_KEY = 'whiteboard-tutor:side';

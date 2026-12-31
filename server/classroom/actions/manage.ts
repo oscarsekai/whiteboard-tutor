@@ -7,11 +7,10 @@ import { learnerBlueprint } from '../../library/blueprint.ts';
 import { LessonError } from '../../library/errors.ts';
 import { reviewFile } from '../../library/review-file.ts';
 import { stopServer } from '../../library/terminal.ts';
-import { exportReview } from '../../review/review.ts';
 import type { Language } from '../../../shared/lesson.ts';
 import { lessonTitle } from '../../../shared/title.ts';
 
-export function manageActions({ library, teachers, queue, push, state, runs }: Room, { adopt, blockTerminal }: Checks) {
+export function manageActions({ library, reviews, teachers, queue, push, state, runs }: Room, { adopt, blockTerminal }: Checks) {
   const { save, settle } = state;
   /** 停掉正在寫的或拿出佇列，狀態變成停掉之後的樣子。沒在寫時不做事。 */
   async function stop(id: string): Promise<void> {
@@ -109,7 +108,7 @@ export function manageActions({ library, teachers, queue, push, state, runs }: R
         await push.pictures(id).settled();
       }
       const f = library.read(id); // 等插圖的時候可能又繼續上了
-      if (f.status === 'done') return exportReview(f.dir);
+      if (f.status === 'done') return reviews.save(f.dir);
       if (!library.summary(id).hasReview) throw new FlowProblem(409, 'no_review', '這堂課還沒上完，沒有複習包');
       return reviewFile(f.dir);
     },

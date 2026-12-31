@@ -16,13 +16,14 @@ import type { Times } from './settings.ts';
 import { openSlowCheck } from './slow-check.ts';
 import type { Library } from '../library/index.ts';
 import type { Uploads } from '../library/uploads.ts';
+import type { Reviews } from '../review/review.ts';
 import type { Teachers } from '../teacher/index.ts';
 
 export { FlowProblem } from './problem.ts';
 
-export interface ClassroomOptions { library: Library; uploads: Uploads; teachers: Teachers; times: Times }
+export interface ClassroomOptions { library: Library; uploads: Uploads; reviews: Reviews; teachers: Teachers; times: Times }
 
-export function openClassroom({ library, uploads, teachers, times }: ClassroomOptions) {
+export function openClassroom({ library, uploads, reviews, teachers, times }: ClassroomOptions) {
   /** 首頁關掉時，不等換老師途中的看圖測試做完。 */
   const shutdown = new AbortController();
   // 排隊、推送、執行互相要用到，所以用函式晚一點再找
@@ -33,11 +34,11 @@ export function openClassroom({ library, uploads, teachers, times }: ClassroomOp
     library, teachers, live: { queue, progress: (id) => runs.get(id)?.progress, unsaved: (id) => runs.unsaved(id) },
     opening: (id) => state.opened(id),
   });
-  const state = openState({ library, push });
+  const state = openState({ library, push, reviews });
   const lessonFor = openLessonFor(library, teachers);
   const runs: Runs = openRuns({ library, teachers, times, queue, push, state, lessonFor });
   const slowCheck = openSlowCheck({ teachers, inOrder: queue.inOrder, closing: shutdown.signal });
-  const room: Room = { library, uploads, teachers, queue, push, state, runs, slowCheck, lessonFor };
+  const room: Room = { library, uploads, reviews, teachers, queue, push, state, runs, slowCheck, lessonFor };
   const checks = openChecks(room);
   const manage = manageActions(room, checks);
 

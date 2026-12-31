@@ -1,0 +1,19 @@
+:root {
+  --paper: #fbf8f0; --paper-deep: #f4eee0; --line: #e3dac6; --ink: #2a3140; --ink-soft: #34425f; --graphite: #6b7280;
+  --red: #b4472a; --blue: #2563a8; --green: #3b7d4f; --yellow: #f8cf5b;
+  --hand: 'Iansui', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+}
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+body {
+  margin: 0; padding: 14px 18px; font: 20px/1.4 var(--hand); color: var(--ink); background: #fff;
+  -webkit-user-select: none; user-select: none;
+}
+input[type=range] { width: 100%; height: 30px; margin: 2px 0; accent-color: var(--blue); cursor: pointer; }
+input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-color: var(--blue); }
+button, select {
+  font: inherit; color: inherit; border: 2px solid var(--ink); border-radius: 12px; background: #fff; padding: 3px 14px; cursor: pointer;
+}
+button:hover { background: var(--paper-deep); }
+button:disabled { opacity: .45; cursor: default; }
+small { font-size: 16px; color: var(--graphite); }

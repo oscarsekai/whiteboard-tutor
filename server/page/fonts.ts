@@ -26,7 +26,8 @@ function load(): { css: string; files: Map<string, string> } {
 }
 
 /** 白板頁用：字型檔由同一個 server 提供，瀏覽器用到哪段字才拿哪個檔。 */
-export const linkedFonts = (): string => load().css.replace(/\{\{([^}]+)\}\}/g, (_, name: string) => `${FONT_PATH}${name}`);
+export const linkedFonts = (): string =>
+  load().css.replace(/\{\{([^}]+)\}\}/g, (_, name: string) => `${FONT_PATH}${name}`);
 
 /** 複習包用：整個檔案帶著走，只內嵌 text 裡用得到的那幾個檔。 */
 export function embeddedFonts(text: string): string {
@@ -40,4 +41,5 @@ export function embeddedFonts(text: string): string {
 }
 
 /** 網址對到的字型檔完整路徑；不是白板用的字型就沒有。 */
-export const fontAt = (pathname: string): string | undefined => (pathname.startsWith(FONT_PATH) ? load().files.get(pathname.slice(FONT_PATH.length)) : undefined);
+export const fontAt = (pathname: string): string | undefined =>
+  (pathname.startsWith(FONT_PATH) ? load().files.get(pathname.slice(FONT_PATH.length)) : undefined);

@@ -15,7 +15,7 @@
     "skipLibCheck": true,
     "allowJs": true,
     "checkJs": false,
-    "paths": { "@/*": ["./src/*"], "@shared/*": ["../shared/*"] }
+    "paths": { "@/*": ["./src/*"], "@shared/*": ["../shared/*"], "@player/*": ["../player/*"] }
   },
-  "include": ["src"]
+  "include": ["src", "../player/assets.d.ts"]
 }

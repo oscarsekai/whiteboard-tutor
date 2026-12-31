@@ -2,7 +2,7 @@
 // 還沒播的指令只有這裡能改。畫東西請內容做，鏡頭請白板區做，講稿與選項請作答面板做。
 import { charCount } from '../shared/rules.ts';
 import { isInteractive } from '../shared/board/interactive.ts';
-import { ticker } from './dom.js';
+import { ticker } from './dom.ts';
 
 const MIN_DWELL_MS = 1200;
 // 重播時學習者寫的內容：每個字多停多久、最多多停多久

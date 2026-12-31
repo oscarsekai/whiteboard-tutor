@@ -17,8 +17,10 @@ export async function closeBrowser() {
   browserPromise = undefined;
 }
 
-/** 讓頁面拿不到 svg2roughjs：結構圖不手繪化，直接顯示原圖。 */
-export const withoutRough = (context) => context.addInitScript(() => Object.defineProperty(window, 'svg2roughjs', { get: () => undefined, set() {} }));
+/** 讓結構圖手繪化一開始就失敗，直接顯示原圖：svg2roughjs 打包在網頁裡，擋它要用的瀏覽器功能。播放器自己沒有用到這一個。 */
+export const withoutRough = (context) => context.addInitScript(() => {
+  SVGSVGElement.prototype.createSVGTransformFromMatrix = () => { throw new Error('測試：不手繪化'); };
+});
 
 /**
  * 開一堂課、開 server、開白板頁。

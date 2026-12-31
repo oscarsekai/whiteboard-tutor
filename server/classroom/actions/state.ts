@@ -1,6 +1,6 @@
 // 課程狀態怎麼變：開始新的一回合、停下來、收尾、上完。每一步先存檔再通知網頁。
 import type { HomeRecord, Library } from '../../library/index.ts';
-import { exportReview } from '../../review/review.ts';
+import type { Reviews } from '../../review/review.ts';
 import type { LessonStatus } from '../../../shared/lesson.ts';
 import type { Push } from '../push.ts';
 import { withoutAnswer } from '../without-answer.ts';
@@ -15,7 +15,9 @@ export const STOPPED = { preparing: 'not_ready', writing: 'interrupted', closing
 export const newTurn = (): Partial<HomeRecord> =>
   ({ phase: 'writing', queued: true, turn: null, error: null, reopened: false, writerPid: process.pid });
 
-export function openState({ library, push }: { library: Library; push: Pick<Push, 'changed'> }) {
+interface StateParts { library: Library; push: Pick<Push, 'changed'>; reviews: Reviews }
+
+export function openState({ library, push, reviews }: StateParts) {
   function save(id: string, change: Partial<HomeRecord> | ((h: HomeRecord) => Partial<HomeRecord>)): HomeRecord {
     const home = library.update(id, typeof change === 'function' ? change : () => change);
     push.changed(id);
@@ -24,7 +26,7 @@ export function openState({ library, push }: { library: Library; push: Pick<Push
   /** 做一份複習包；做不成時記下原因並回傳 false，上課照常。 */
   function tryReview(id: string): boolean {
     try {
-      exportReview(library.dirOf(id));
+      reviews.save(library.dirOf(id));
       return true;
     } catch (e) {
       process.stderr.write(`複習包沒有做成（${id}）：${e instanceof Error ? e.stack : e}\n`);

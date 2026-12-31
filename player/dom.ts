@@ -1,36 +1,42 @@
 // 播放器各塊共用的小工具：建立元素、收選單、依時間推進的進度。不記任何狀態。
 
+type Props = Record<string, string | ((e: Event) => void)>;
+
 /** 建立一個元素：props 的 class、text、on 開頭的監聽另外處理，其他都當成屬性。 */
-export const h = (tag, props = {}, ...children) => {
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K, props: Props = {}, ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
-    if (k === 'class') el.className = v;
+    if (typeof v !== 'string') el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v);
   }
   el.append(...children);
   return el;
-};
+}
 
 /** 在選單（含它的按鈕）以外的地方按下時收起選單。 */
-export function closeOnOutside(menu, signal) {
+export function closeOnOutside(menu: HTMLElement, signal: AbortSignal): void {
   document.addEventListener('pointerdown', (e) => {
-    if (!menu.contains(e.target)) menu.classList.remove('is-open');
+    if (!(e.target instanceof Node && menu.contains(e.target))) menu.classList.remove('is-open');
   }, { signal });
 }
 
+/** 一段進行中的動作，可以暫停、繼續、直接做完。瀏覽器的 Animation 也符合。 */
+export interface Motion { finished: Promise<unknown>; pause(): void; play(): void; finish(): void }
+
 /**
- * 依時間推進的進度（0→1），介面跟 Web Animation 一樣有 finished、pause、play、finish，
- * 可以跟其他動畫一起被暫停、跳過。onFrame(p) 每次推進都呼叫，p 到 1 時呼叫最後一次。
+ * 依時間推進的進度（0→1），可以跟其他動畫一起被暫停、跳過。
+ * onFrame(p) 每次推進都呼叫，p 到 1 時呼叫最後一次。
  */
-export function ticker(duration, onFrame) {
+export function ticker(duration: number, onFrame: (p: number) => void): Motion {
   let elapsed = 0;
   let last = performance.now();
   let running = true;
   let done = false;
-  let resolve;
-  const finished = new Promise((r) => (resolve = r));
+  const { promise: finished, resolve } = Promise.withResolvers<void>();
   const end = () => {
     if (done) return;
     done = true;

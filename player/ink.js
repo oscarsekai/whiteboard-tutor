@@ -1,12 +1,13 @@
 // 內容：畫過的東西的登記表，以及板書、圖、標記、互動圖、插圖、占位怎麼畫上去、怎麼進場。
 // 畫過什麼只有這裡能改。放在哪裡由白板區決定；誰先誰後、講解多長由播放順序決定。
+import katex from 'katex';
 import { isPicture, isQuestionNote, nonEmpty, pictureKey } from '../shared/rules.ts';
 import { letteredList, matchBoard, parseBoard, plainText } from '../shared/board/board.ts';
 import { graphProblems, graphSvg } from '../shared/board/plot/graph.ts';
 import { isInteractive, isPlaceholder } from '../shared/board/interactive.ts';
-import { h, ticker } from './dom.js';
+import { h, ticker } from './dom.ts';
 import { DRAW, SVG_NS, drawUnits, handEllipse, hash, makePen, placePen, roughen, sanitizeSvg, topLayers, viewBoxWidth } from './pen.js';
-import { createWidget } from './interactive.js';
+import { createWidget } from './view/frame/index.ts';
 
 const FIGURE_MAX_W = 480;
 // 老師操作互動圖的一步，在這句講解的前六成時間內移到；留一點給訊息來回
@@ -34,9 +35,8 @@ export function createInk({ language, words, view, live, signal, wcps, pace, ass
 
   // ---- 板書 ----
   function renderMath(span) {
-    if (!window.katex) return;
     try {
-      window.katex.render(span.dataset.tex, span, { throwOnError: false });
+      katex.render(span.dataset.tex, span, { throwOnError: false });
     } catch {
       // KaTeX 失敗時保留原始式子
     }

@@ -5,15 +5,10 @@
   "player/core.js": 2,
   "player/dock.js": 7,
   "player/ink.js": 9,
-  "player/interactive.js": 5,
-  "player/live.js": 5,
   "player/pen.js": 3,
   "player/player.css": 36,
   "player/texts.js": 8,
   "player/view.js": 7,
-  "server/page/fonts.ts": 1,
-  "server/page/limits.ts": 4,
-  "server/page/source.ts": 1,
   "server/teacher/adapters/models.ts": 7,
   "server/teacher/agents/index.ts": 14,
   "server/teacher/agents/models.ts": 2,
@@ -33,7 +28,7 @@
   "test/board-dock.test.mjs": 3,
   "test/board-page.test.mjs": 15,
   "test/board-side.test.mjs": 31,
-  "test/browser.mjs": 11,
+  "test/browser.mjs": 10,
   "test/camera-pacing.test.mjs": 7,
   "test/cli-baseline.test.mjs": 1,
   "test/english-fixes.test.mjs": 3,
@@ -174,13 +169,11 @@
   "web/src/shared/text/en.ts": 70,
   "web/src/shared/text/index.ts": 1,
   "web/src/shared/text/zh.ts": 25,
-  "web/src/shared/utils/findTutor/index.ts": 1,
-  "web/src/whiteboard-player.d.ts": 1
+  "web/src/shared/utils/findTutor/index.ts": 1
  },
  "太長的檔": {
   "player/dock.js": 318,
   "player/ink.js": 573,
-  "player/interactive.js": 335,
   "player/player.css": 420,
   "player/view.js": 649,
   "test/board-side.test.mjs": 578,
@@ -200,17 +193,6 @@
    "@ai-sdk/google：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
    "@ai-sdk/openai：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
    "@ai-sdk/openai-compatible：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1
-  },
-  "web/src/features/classroom/components/whiteboard/mount.ts": {
-   "katex：web 只能用 React 與 TanStack 的查詢、路由": 1,
-   "katex/dist/katex.min.css：web 只能用 React 與 TanStack 的查詢、路由": 1,
-   "svg2roughjs：web 只能用 React 與 TanStack 的查詢、路由": 1
-  },
-  "web/src/main.tsx": {
-   "@fontsource/iansui/400.css：web 只能用 React 與 TanStack 的查詢、路由": 1
-  },
-  "web/vite.config.ts": {
-   "../server/page/page.ts：web 不能引用 server/page": 1
   }
  }
 }

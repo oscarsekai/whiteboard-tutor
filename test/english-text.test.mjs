@@ -37,7 +37,7 @@ test('英文版 T3 網頁、播放器與共用規則的英文，沒有一條有�
 
 /** 網頁與播放器的程式（含子資料夾）裡，直接寫在文字檔以外的中文。root 是專案資料夾。 */
 function strayChinese(root) {
-  const allowed = ['shared/text/zh.ts', 'shared/domain/serverText/index.ts', 'home/components/languageSwitch/index.tsx', 'player/texts.js', 'player/live.js'];
+  const allowed = ['shared/text/zh.ts', 'shared/domain/serverText/index.ts', 'home/components/languageSwitch/index.tsx', 'player/texts.js', 'boards/terminal/texts.ts'];
   const files = [path.join('web', 'src'), 'player'].flatMap((dir) => fs.readdirSync(path.join(root, dir), { recursive: true }).map((f) => path.join(dir, f)))
     .filter((f) => /\.(tsx?|js)$/.test(f) && !allowed.some((a) => f.endsWith(a)));
   const found = files.flatMap((file) => {

@@ -101,7 +101,7 @@ test('引用表的每一列：不准的引用都擋得住，各種寫法都算',
     ['shared/a.ts', "import './b.ts';"], ['player/view/a.ts', "import '../../shared/a.ts'; import '../b.ts';"],
     ['server/classroom/a.ts', "import '../review/r.ts'; import '../teacher/t.ts'; import '../library/l.ts';"],
     ['server/home/a.ts', "import '../classroom/c.ts'; import '../http/h.ts';"], ['server/terminal/a.ts', "import '../classroom/c.ts';"],
-    ['web/src/a.tsx', "import '@/b.ts'; import '@shared/a.ts'; import 'whiteboard-player';"], ['bin/a.ts', "import '../server/home/a.ts';"],
+    ['web/src/a.tsx', "import '@/b.ts'; import '@shared/a.ts'; import '@player/core.ts';"], ['bin/a.ts', "import '../server/home/a.ts';"],
     ['test/a.mjs', "import '../server/home/a.ts'; import '../player/core.js';"],
   ]);
 });

@@ -1,4 +1,4 @@
-// `export`：單檔複習包。
+// 單檔複習包：放哪些內容、存成檔案。
 import fs from 'node:fs';
 import { isReopened } from '../../shared/board/history.ts';
 import { withoutPlaceholders } from '../../shared/board/interactive.ts';
@@ -11,7 +11,7 @@ import { pictureFile, readPictures } from '../library/pictures.ts';
 import { saveReview } from '../library/review-file.ts';
 import { readCommands, readEvents, readLessonHead } from '../library/store.ts';
 import { newNonce } from '../page/limits.ts';
-import { buildPage } from '../page/page.ts';
+import type { Pages } from '../page/page.ts';
 import { withoutLocalPaths } from './local-paths.ts';
 
 /** 每回合被選的選項：forTurn 是該回合的最後一筆 choice 事件的 optionIndex。 */
@@ -34,21 +34,13 @@ function embedded(dir: string, file: string, mimeType: string | undefined): { st
 const embeddedAssets = (dir: string) => Object.fromEntries(Object.entries(readPictures(dir)).map(([key, { status, file, mimeType }]) =>
   [key, status === 'ready' && file && !file.includes('/') ? embedded(dir, file, mimeType) : { status: 'failed' }]));
 
-/** 終端機那邊重做複習包；網頁接手或再繼續上的課留著上一次的，丟錯說明原因。要在終端機寫入裡呼叫。 */
-export function terminalReview(dir: string): string {
-  if (isReopened(readEvents(dir))) {
-    throw new LessonError('這堂課從網頁再繼續上了，還沒下課：複習包留著上一次的，下課後再匯出', { status: 409 });
-  }
-  return exportReview(dir);
-}
-
-/** 產生或覆寫複習包，回傳絕對路徑。 */
-export function exportReview(dir: string): string {
+/** 複習包裡放什麼。課程讀不出來時丟錯。 */
+function reviewData(dir: string) {
   const events = readEvents(dir);
   const saved = readLessonHead(dir);
   const language = lessonLanguage(saved);
   const plan = learnerBlueprint(dir);
-  const data = {
+  return {
     head: { title: saved.title, language }, // 其他欄位有本機路徑，複習包用不到
     blueprint: plan && withoutLocalPaths(plan, language),
     commands: withoutPlaceholders(readCommands(dir)),
@@ -57,5 +49,27 @@ export function exportReview(dir: string): string {
     assets: embeddedAssets(dir),
     webCheck: readWebCheck(dir),
   };
-  return saveReview(dir, buildPage({ mode: 'review', data, nonce: newNonce() }));
 }
+
+/** 終端機那邊能不能重做這堂課的複習包：網頁接手或再繼續上的課留著上一次的，課程讀不出來也不行；不行時丟錯說明原因。要在終端機寫入裡呼叫。 */
+export function checkTerminalReview(dir: string): void {
+  if (isReopened(readEvents(dir))) {
+    throw new LessonError('這堂課從網頁再繼續上了，還沒下課：複習包留著上一次的，下課後再匯出', { status: 409 });
+  }
+  reviewData(dir);
+}
+
+/** 做複習包；pages 是這一版打包好的網頁。 */
+export function openReviews(pages: Pick<Pages, 'review'>) {
+  /** 產生或覆寫複習包，回傳絕對路徑。 */
+  const save = (dir: string): string => saveReview(dir, pages.review(reviewData(dir), newNonce()));
+  return {
+    save,
+    /** 同上，給終端機用：先看能不能做。 */
+    saveFromTerminal(dir: string): string {
+      checkTerminalReview(dir);
+      return save(dir);
+    },
+  };
+}
+export type Reviews = ReturnType<typeof openReviews>;

@@ -7,9 +7,11 @@ import { LessonError } from '../library/errors.ts';
 import { readCommands, readEvents } from '../library/store.ts';
 import { registeredServer, registerServer, unregisterServer } from '../library/terminal.ts';
 import { terminalWrite } from '../library/writes.ts';
-import { terminalReview } from '../review/review.ts';
+import { openReviews } from '../review/review.ts';
+import type { Pages } from '../page/page.ts';
 import { openFeed } from './feed.ts';
 import { listen } from './listen.ts';
+import { terminalPages } from './pages.ts';
 import { lessonRoutes } from './routes.ts';
 
 const DEFAULT_PORT = 4317;
@@ -36,7 +38,9 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
   readEvents(dir);
   readCommands(dir);
   const feed = openFeed(dir);
-  const answer = lessonRoutes(dir, feed);
+  /** 網頁準備好才答得了；port 先占住，被占用的話不必等打包就說得出來。 */
+  const { promise: routes, resolve: open } = Promise.withResolvers<ReturnType<typeof lessonRoutes>>();
+  const answer: http.RequestListener = async (req, res) => (await routes)(req, res);
   const servers: [http.Server, http.Server] = [http.createServer(answer), http.createServer(answer)];
   const closeAll = (): void => {
     for (const s of servers) {
@@ -46,7 +50,11 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
   };
 
   const actual = await openPort(servers, port);
+  let pages: Pages;
   try {
+    // 收尾做複習包也用這一份：之後程式更新、舊的成品被清掉都不影響
+    pages = await terminalPages();
+    open(lessonRoutes(dir, { feed, pages }));
     await registerServer(dir, actual);
   } catch (e) {
     closeAll();
@@ -62,7 +70,7 @@ export async function serve(dir: string, { port }: { port?: number } = {}): Prom
     clearInterval(polling);
     try {
       await feed.finish();
-      await terminalWrite(dir, () => terminalReview(dir)).catch((e) => {
+      await terminalWrite(dir, () => openReviews(pages).saveFromTerminal(dir)).catch((e) => {
         // 網頁接手或再繼續上的課，複習包歸網頁管，留著上一次的
         if (!(e instanceof LessonError && e.status === 409)) throw e;
       });

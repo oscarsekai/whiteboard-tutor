@@ -17,6 +17,7 @@ async function startOnFreePort(h, dir) {
 
 /**
  * 開 serve，等到印出 ready，回傳 {child, url, port, stop}。
+ * h.readyMs 是最多等多久；還沒打包過的專案要久一點。
  * 沒指定 --port 時自己選一個空的，不去占預設的 4317；要驗預設值的測試用 withDefaultPort 排隊，再給 defaultPort。
  */
 export const startServer = (h, dir, extra = [], { defaultPort = false } = {}) => (defaultPort || extra.includes('--port') ? launchServer(h, dir, extra) : startOnFreePort(h, dir));
@@ -45,7 +46,7 @@ function launchServer(h, dir, extra) {
   let out = '';
   let err = '';
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`serve 沒有印 ready：${out}${err}`)), 5000);
+    const timer = setTimeout(() => reject(new Error(`serve 沒有印 ready：${out}${err}`)), h.readyMs ?? 5000);
     child.stderr.on('data', (d) => (err += d));
     child.stdout.on('data', (d) => {
       out += d;

@@ -1,17 +1,12 @@
+// 首頁、終端機白板頁、複習包共用的設定；三個入口各自的輸出與打包由 server/page/bundle.ts 決定。
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
-import { playerModule } from '../server/page/page.ts';
+import { defineConfig } from 'vite';
 
-/** 播放器是一段原生 JavaScript，跟複習包用同一份原始碼，在這裡包成一個模組。 */
-const player = (): Plugin => ({
-  name: 'whiteboard-player',
-  resolveId: (id) => (id === 'whiteboard-player' ? '\0whiteboard-player' : null),
-  load: (id) => (id === '\0whiteboard-player' ? playerModule() : null),
-});
+const at = (dir: string): string => path.join(import.meta.dirname, dir);
 
 export default defineConfig({
-  plugins: [react(), player()],
-  resolve: { alias: { '@': path.join(import.meta.dirname, 'src'), '@shared': path.join(import.meta.dirname, '..', 'shared') } },
+  plugins: [react()],
+  resolve: { alias: { '@': at('src'), '@shared': at('../shared'), '@player': at('../player') } },
   build: { chunkSizeWarningLimit: 1500 },
 });

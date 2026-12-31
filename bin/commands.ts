@@ -81,8 +81,11 @@ const COMMANDS: Record<string, Command> = {
   async export(args) {
     const { positional: [folder] } = parseArgs(args);
     const dir = lessonDir(folder);
-    const { terminalReview } = await import('../server/review/review.ts');
-    print(terminalWriteSync(dir, () => terminalReview(dir)));
+    const { checkTerminalReview, openReviews } = await import('../server/review/review.ts');
+    terminalWriteSync(dir, () => checkTerminalReview(dir)); // 做不了的先說，不必等打包
+    const { terminalPages } = await import('../server/terminal/pages.ts');
+    const reviews = openReviews(await terminalPages());
+    print(terminalWriteSync(dir, () => reviews.saveFromTerminal(dir)));
     return 0;
   },
   async serve(args) {

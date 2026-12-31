@@ -15,7 +15,10 @@ import { homeApp } from './app.ts';
 import { claimHome, type RunningHome } from './claim.ts';
 import { isErrno } from '../files/index.ts';
 import { openKey, type HomeKey } from './key.ts';
-import { builtWeb, sourceVersion } from '../page/source.ts';
+import { builtPages } from '../page/build.ts';
+import { openPages } from '../page/page.ts';
+import { sourceVersion } from '../page/source.ts';
+import { openReviews } from '../review/review.ts';
 import { StartProblem } from './startProblem.ts';
 
 const DEFAULT_PORT = 4317;
@@ -77,8 +80,9 @@ export async function startHome({ port }: { port?: number }): Promise<void> {
   const { claim } = claimed;
   process.on('exit', claim.release);
 
-  const webDir = await builtWeb(version, () =>
-    say('正在準備網頁，第一次會久一點…', 'Getting the pages ready. The first time takes a little longer…'));
+  const built = await builtPages({ version, dataRoot: root, onBuild: () =>
+    say('正在準備網頁，第一次會久一點…', 'Getting the pages ready. The first time takes a little longer…') });
+  const reviews = openReviews(openPages(built.board));
   const times = readTimes();
   const library = openLibrary(root);
   const uploads = openUploads(root, times.material);
@@ -88,10 +92,10 @@ export async function startHome({ port }: { port?: number }): Promise<void> {
   });
   teachers.cleanUp();
   uploads.sweep();
-  const classroom = openClassroom({ library, uploads, teachers, times });
+  const classroom = openClassroom({ library, uploads, reviews, teachers, times });
 
   let actual = 0;
-  const app = homeApp({ library, classroom, teachers, key, webDir, port: () => actual });
+  const app = homeApp({ library, classroom, teachers, key, webDir: built.home, port: () => actual });
   const server = createAdaptorServer({ fetch: app.fetch });
   if (!(server instanceof http.Server)) throw new Error('首頁只用一般的 HTTP');
   const wanted = port ?? DEFAULT_PORT;

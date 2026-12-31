@@ -1,6 +1,7 @@
 // 畫筆：清理 SVG、算筆畫、手繪線條、白板筆的圖示。給資料就回結果，不記任何狀態。
+import { Svg2Roughjs } from 'svg2roughjs';
 import { SVG_FORBIDDEN } from '../shared/rules.ts';
-import { h } from './dom.js';
+import { h } from './dom.ts';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 // 筆畫圖的速度（viewBox 單位／毫秒）、一筆的長短範圍、填色與標籤出現的時間、沒配講解時整張圖最多畫多久
@@ -166,14 +167,12 @@ export function drawUnits(root, skip) {
   return units;
 }
 
-// ---- 結構圖手繪化：沒有 svg2roughjs 或轉換出錯就顯示原圖 ----
+// ---- 結構圖手繪化：轉換出錯就顯示原圖 ----
 /**
  * 把一張結構圖轉成手繪風。為了保留「逐層畫出」，不在群組裡的內容和每個最外層 data-layer 群組各自轉換，
  * 再組回一張 SVG：底圖一個 <g>，每個群組一個 <g data-layer>。轉換失敗回傳 null。
  */
 export async function roughen(svg, seed) {
-  const lib = window.svg2roughjs;
-  if (!lib?.Svg2Roughjs) return null;
   try {
     const layers = topLayers(svg);
     // 只留下第 keep 層（-1 是底圖）：其他最外層群組刪掉；轉某一層時，不在那層裡、也不是它祖先的圖形也刪掉
@@ -200,7 +199,7 @@ export async function roughen(svg, seed) {
       host.replaceChildren(src);
       const out = document.createElementNS(SVG_NS, 'svg');
       host.append(out);
-      const c = new lib.Svg2Roughjs(out);
+      const c = new Svg2Roughjs(out);
       c.svg = src;
       c.roughConfig = { roughness: 1, bowing: 1, fillStyle: 'solid' };
       c.fontFamily = getComputedStyle(document.documentElement).getPropertyValue('--hand').trim() || 'Iansui, cursive';

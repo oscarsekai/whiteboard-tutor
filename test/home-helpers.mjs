@@ -249,10 +249,10 @@ export function launch(h, { env = {}, args = [], program = entry } = {}) {
   };
 }
 
-/** 不經過 fetch：要能自己填 Host、Origin。 */
+/** 不經過 fetch：要能自己填 Host、Origin。不重用連線：server 正忙時，閒置的連線可能在請求送到的同時被關掉（ECONNRESET）。 */
 export function raw(base, target, { method = 'GET', headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.request(new URL(target, base), { method, headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers } }, (res) => {
+    const req = http.request(new URL(target, base), { method, agent: false, headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers } }, (res) => {
       let text = '';
       res.setEncoding('utf8');
       res.on('data', (d) => (text += d));
