@@ -17,7 +17,7 @@ const QUESTION_W = COLUMNS.visual[0] + COLUMNS.visual[1] - COLUMNS.main[0];
 const SHEETS_PER_ROW = 2;
 const SHEET_GAP = 0;
 const ROW_GAP = 120;
-// 視窗到這麼寬都算手機寬度，斷點只寫在這裡。鏡頭把一欄縮到放得進畫面，左右各留 12px
+// 視窗到這麼寬都算手機寬度；樣式檔讀不到這個值，side/drawer.css 的 640px 要一起改。鏡頭把一欄縮到放得進畫面，左右各留 12px
 export const PHONE_MAX = 640;
 const PHONE_MARGIN = 12;
 // 板書加圖連同左右各留的一點空白放得進白板區，就把兩欄一起框住；白板自己的邊距可以落在畫面外，側欄打開時兩欄才不會被切到
@@ -88,8 +88,9 @@ export interface RowItem { row: number; height: number; question: boolean }
  * main、visual 是各欄由上到下的內容，rows 是總共幾列；回傳兩欄每個元素的上邊距。
  */
 export function rowMargins({ main, visual }: { main: RowItem[]; visual: RowItem[] }, rows: number, oneColumn: boolean) {
-  const column = (list: RowItem[]) => ({ list, margins: [] as number[], bottom: null as number | null });
-  type Placed = ReturnType<typeof column>; // bottom 是這一欄目前最後一個元素的底部（欄內座標）；還沒有元素是 null
+  /** bottom 是這一欄目前最後一個元素的底部（欄內座標）；還沒有元素是 null。 */
+  interface Placed { list: RowItem[]; margins: number[]; bottom: number | null }
+  const column = (list: RowItem[]): Placed => ({ list, margins: [], bottom: null });
   const [a, b] = [column(main), column(visual)];
   let questionBottom: number | null = null;
   const below = (): number => Math.max(...[a.bottom, b.bottom, questionBottom].map((y) => (y === null ? 0 : y + ITEM_GAP)));

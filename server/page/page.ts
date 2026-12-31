@@ -35,9 +35,10 @@ const compose = ({ mode, head, limits = '', styles, data = '', script }: Parts):
  * nonce 是每次組頁都要換新的隨機值：帶著它的程式才能執行，老師寫的內容猜不到。錯誤：成品讀不到就丟出。
  */
 export function openPages(dir: string) {
-  const read = (name: BoardPage, type: 'js' | 'css'): string => fs.readFileSync(path.join(dir, `${name}.${type}`), 'utf8');
+  const read = (name: BoardPage, type: 'js' | 'css' | 'txt'): string => fs.readFileSync(path.join(dir, `${name}.${type}`), 'utf8');
   const both = (name: BoardPage) => ({ js: read(name, 'js'), css: read(name, 'css') });
   const [terminal, review] = [both('terminal'), both('review')];
+  const letters = read('review', 'txt');
   return {
     /** 終端機白板頁。內容限制由 server 用 header 送。 */
     terminal: (head: Head, nonce: string): string =>
@@ -46,7 +47,7 @@ export function openPages(dir: string) {
     review: (data: { head: Head }, nonce: string): string => compose({
       mode: 'review', head: data.head,
       limits: reviewCsp(nonce).map((csp) => `<meta http-equiv="Content-Security-Policy" content="${csp}">`).join('\n'),
-      styles: [embeddedFonts(review.js + JSON.stringify(data)), review.css],
+      styles: [embeddedFonts(letters + JSON.stringify(data)), review.css],
       data: `<script type="application/json" id="wb-data">${embedJson(data)}</script>`,
       script: inlineScript(review.js, nonce),
     }),

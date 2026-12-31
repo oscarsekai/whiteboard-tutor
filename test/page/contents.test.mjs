@@ -29,3 +29,14 @@ test('中文照原樣寫在程式裡，不是跳脫碼：複習包靠掃描文�
     assert.doesNotMatch(code, /\\u(?:4e|5|6|7|8|9[0-9a])[0-9a-f]{2}/i, name);
   }
 });
+
+test('複習包只照自己的程式與課程挑字型，套件裡的符號表不算', () => {
+  const letters = fs.readFileSync(path.join(board, 'review.txt'), 'utf8');
+  for (const c of '正在為你畫圖') assert.ok(letters.includes(c), c);
+  assert.ok(fs.readFileSync(path.join(board, 'review.js'), 'utf8').includes('ℵ'), '數學套件裡有這個字');
+  assert.ok(!letters.includes('ℵ'));
+});
+
+test('白板頁與複習包不用太新的瀏覽器功能：複習包會交給別人打開', () => {
+  for (const [name, code] of scripts) if (name.startsWith('board')) assert.doesNotMatch(code, /\bgroupBy\(|\.withResolvers\b/, name);
+});

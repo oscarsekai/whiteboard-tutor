@@ -2,10 +2,9 @@
 // 檔案是唯一正本：server 輪詢課程的檔案，把新的推給白板頁。
 import http from 'node:http';
 import { isErrno } from '../files/index.ts';
-import { pidAlive } from '../files/process.ts';
 import { LessonError } from '../library/errors.ts';
 import { readCommands, readEvents } from '../library/store.ts';
-import { registeredServer, registerServer, unregisterServer } from '../library/terminal.ts';
+import { mustNotBeServed, registerServer, unregisterServer } from '../library/terminal.ts';
 import { terminalWrite } from '../library/writes.ts';
 import { openReviews } from '../review/review.ts';
 import type { Pages } from '../page/page.ts';
@@ -30,10 +29,7 @@ async function openPort(servers: [http.Server, http.Server], port: number | unde
 
 /** `serve`：收到 SIGINT／SIGTERM 時先把已寫入的指令推完、等還在生的插圖、匯出複習包，再結束。 */
 export async function serve(dir: string, { port }: { port?: number } = {}): Promise<{ url: string }> {
-  const existing = registeredServer(dir);
-  if (existing && existing.pid !== process.pid && pidAlive(existing.pid)) {
-    throw new LessonError(`這堂課已經有 server 在跑（pid ${existing.pid}，port ${existing.port}）`);
-  }
+  mustNotBeServed(dir);
   // 紀錄讀不懂的課現在就說，不要等白板頁打開了才停掉
   readEvents(dir);
   readCommands(dir);

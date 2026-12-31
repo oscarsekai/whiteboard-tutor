@@ -36,7 +36,9 @@ export function ticker(duration: number, onFrame: (p: number) => void): Motion {
   let last = performance.now();
   let running = true;
   let done = false;
-  const { promise: finished, resolve } = Promise.withResolvers<void>();
+  // 複習包會交給別人用各種瀏覽器打開：Promise.withResolvers、Map.groupBy 這類 2024 年才有的不用
+  let resolve = (): void => {};
+  const finished = new Promise<void>((r) => { resolve = r; });
   const end = () => {
     if (done) return;
     done = true;

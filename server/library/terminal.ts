@@ -62,9 +62,19 @@ export function terminalServer(dir: string): TerminalServer | null {
   return pidAlive(pid) && isWhiteboardServer(pid, startedAt) ? { pid, port } : null;
 }
 
-/** 登記這個程序是這堂課的白板 server。啟動途中網頁可能開始寫或接手了，那時丟 LessonError。 */
-export const registerServer = (dir: string, port: number): Promise<void> => terminalWrite(dir, () =>
-  fs.writeFileSync(fileOf(dir), JSON.stringify({ port, pid: process.pid, startedAt: new Date().toISOString() }) + '\n'));
+/** 別的程序已經在開這堂課的白板 server 時丟 LessonError。 */
+export function mustNotBeServed(dir: string): void {
+  const existing = registeredServer(dir);
+  if (existing && existing.pid !== process.pid && pidAlive(existing.pid)) {
+    throw new LessonError(`這堂課已經有 server 在跑（pid ${existing.pid}，port ${existing.port}）`);
+  }
+}
+
+/** 登記這個程序是這堂課的白板 server。啟動途中網頁可能開始寫或接手了，或另一個 server 先登記了，那時丟 LessonError。 */
+export const registerServer = (dir: string, port: number): Promise<void> => terminalWrite(dir, () => {
+  mustNotBeServed(dir);
+  fs.writeFileSync(fileOf(dir), JSON.stringify({ port, pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
+});
 
 /** 這個程序不再是這堂課的白板 server；登記的是別的程序時不動。 */
 export function unregisterServer(dir: string): void {

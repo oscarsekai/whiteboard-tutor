@@ -30,7 +30,9 @@ export function stickVisuals({ sheets, camera, area }: { sheets: Sheets; camera:
   const top = area.safeTop();
   for (const sp of sheets.all()) {
     const { end, question } = rowEdges(sp);
-    for (const [row, els] of Map.groupBy(rowItems(sp.cols.visual), (el) => el.dataset.row)) {
+    const rows = new Map<string | undefined, HTMLElement[]>();
+    for (const el of rowItems(sp.cols.visual)) rows.set(el.dataset.row, [...rows.get(el.dataset.row) ?? [], el]);
+    for (const [row, els] of rows) {
       let shift = 0;
       const textEnd = end.get(row);
       if (wide && textEnd !== undefined) {

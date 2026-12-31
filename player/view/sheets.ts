@@ -183,11 +183,11 @@ export function createSheets(options: SheetsOptions) {
   }
   /** 這一塊在哪塊白板上。 */
   const of = (el: HTMLElement): Sheet | undefined => sheets.get(el.dataset.board ?? '');
+  const get = (name: string | null): Sheet | undefined => (name === null ? undefined : sheets.get(name));
   return {
-    put, remove, of, shape, arrange, checkPhone,
-    get: (name: string | null): Sheet | undefined => (name === null ? undefined : sheets.get(name)),
+    put, remove, of, get, shape, arrange, checkPhone,
     all: (): Sheet[] => [...sheets.values()],
-    hasNotes: (name: string | null): boolean => ((name === null ? undefined : sheets.get(name))?.cols.notes.childElementCount ?? 0) > 0,
+    hasNotes: (name: string | null): boolean => (get(name)?.cols.notes.childElementCount ?? 0) > 0,
     isPhone: (): boolean => phone === true,
   };
 }

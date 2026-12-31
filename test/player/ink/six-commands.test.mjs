@@ -1,32 +1,13 @@
 // 六種指令、四種圖、顏色與字型、同一個 id 換掉、占位換上：設計 T38、T39、T65–T67。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { choices, commands, events, jsonl, sleep, say, write } from '../../helpers.mjs';
-import { browser, closeBrowser, liveSession, recordTimeline, rect, written } from '../../browser.mjs';
+import { closeBrowser, liveSession, recordTimeline, rect, written } from '../../browser.mjs';
 import { card, interactive, placeholder, session, usable } from '../../interactive-helpers.mjs';
 import { fakeImageService } from '../../fake-image.mjs';
+import { intro, sketch, openReview } from '../board-helpers.mjs';
 
 after(closeBrowser);
-const sketch = (id = 'd') => ({ do: 'show', id, as: 'sketch', caption: '結構圖', board: 'redis_arch',
-  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">'
-    + '<rect x="20" y="20" width="360" height="260" fill="none" stroke="#2563A8" stroke-width="3"/></svg>' });
-const intro = (id = 'a', html = '<p>資料都放在記憶體</p>') => write(id, html, 'redis_arch', 'Redis 架構');
-
-/** 下課、匯出複習包，用檔案直接開；fn(page) 做檢查。 */
-async function openReview(s, fn, { width = 1440, height = 900 } = {}) {
-  const r = s.h.run(['export', s.dir]);
-  assert.equal(r.status, 0, r.stderr);
-  const context = await (await browser()).newContext({ viewport: { width, height } });
-  try {
-    const page = await context.newPage();
-    await page.goto(`${pathToFileURL(r.stdout.trim()).href}?cps=1000&wcps=1000`);
-    await fn(page);
-  } finally {
-    await context.close();
-  }
-}
 
 test('T38 六種指令：講稿、板書、圖、標記、選項都出現；rest 之後的內容晚那麼多秒', async () => {
   const s = await liveSession({ width: 1440 });

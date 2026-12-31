@@ -249,7 +249,7 @@ test('T70 file:// 開含收尾回合的 review.html：播到收尾講稿時畫�
   sendTurn(h, dir, [say('收尾：重點整理')], { final: true });
   const r = h.run(['export', dir]);
   assert.equal(r.status, 0, r.stderr);
-  const context = await (await browser()).newContext({ viewport: { width: 1400, height: 900 } });
+  const context = await (await browser()).newContext({ locale: 'zh-TW', viewport: { width: 1400, height: 900 } });
   try {
     const page = await context.newPage();
     await page.goto(pathToFileURL(r.stdout.trim()).href + '?cps=200&wcps=1000');

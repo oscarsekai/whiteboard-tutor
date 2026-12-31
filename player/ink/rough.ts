@@ -6,7 +6,7 @@ import { topLayers } from './strokes.ts';
 
 /** 只留下第 keep 層（-1 是底圖）：其他最外層群組刪掉；轉某一層時，不在那層裡、也不是它祖先的圖形也刪掉。 */
 function onlyLayer(svg: SVGSVGElement, keep: number): SVGSVGElement {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const clone = document.importNode(svg, true);
   const layers = topLayers(clone);
   layers.forEach((g, i) => { if (i !== keep) g.remove(); });
   if (keep < 0) return clone;

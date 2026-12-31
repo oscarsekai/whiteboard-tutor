@@ -3,39 +3,11 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { choices, sleep, write } from '../../helpers.mjs';
-import { browser, closeBrowser, liveSession, rect, sideItems } from '../../browser.mjs';
+import { closeBrowser, liveSession, rect, sideItems } from '../../browser.mjs';
+import { intro, openSide, closeSide, stage, settled, assertNoSideScroll, openReview } from '../board-helpers.mjs';
 
 after(closeBrowser);
-const intro = (id = 'a', html = '<p>資料都放在記憶體</p>') => write(id, html, 'redis_arch', 'Redis 架構');
-const openSide = (page) => page.getByRole('button', { name: '打開側欄' });
-const closeSide = (page) => page.getByRole('button', { name: '收起側欄' });
-/** 白板區：側欄右邊、放白板的那一塊。 */
-const stage = (page) => rect(page, '.wb-viewport');
-/** 等選項出現、鏡頭停下來。 */
-const settled = async (page) => {
-  await page.waitForSelector('.wb-choice');
-  await sleep(1250);
-};
-/** 頁面沒有左右捲動。 */
-const assertNoSideScroll = async (page) =>
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth),
-  '沒有左右捲動');
-
-/** 下課、匯出複習包，用檔案直接開；fn(page) 做檢查。 */
-async function openReview(s, fn, { width = 1440, height = 900 } = {}) {
-  const r = s.h.run(['export', s.dir]);
-  assert.equal(r.status, 0, r.stderr);
-  const context = await (await browser()).newContext({ viewport: { width, height } });
-  try {
-    const page = await context.newPage();
-    await page.goto(`${pathToFileURL(r.stdout.trim()).href}?cps=1000&wcps=1000`);
-    await fn(page);
-  } finally {
-    await context.close();
-  }
-}
 
 test('T1 第一次打開：641 以上側欄是開的、把白板往右推；640 以下是收起的，打開時蓋在白板上，每次都從收起開始', async () => {
   for (const [width, open] of [[1280, true], [641, true], [640, false], [390, false]]) {

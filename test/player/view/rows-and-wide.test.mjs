@@ -179,7 +179,7 @@ test('T79 下課後沒有暫停：即時白板頁收到 lesson_ended、收尾回
     assert.equal(await s.page.locator('.wb-pause').isVisible(), false, '下課後看不到暫停');
     const r = s.h.run(['export', s.dir]);
     assert.equal(r.status, 0, r.stderr);
-    const context = await (await browser()).newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await (await browser()).newContext({ locale: 'zh-TW', viewport: { width: 1440, height: 900 } });
     try {
       const page = await context.newPage();
       await page.goto(pathToFileURL(r.stdout.trim()).href + '?cps=1000&wcps=1000');

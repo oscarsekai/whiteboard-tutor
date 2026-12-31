@@ -1,44 +1,11 @@
 // 白板在各種寬度怎麼排：開關側欄、三欄縮小、兩欄、一欄。設計 T3 的各條。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { choices, question, sleep, write } from '../../helpers.mjs';
-import { browser, closeBrowser, liveSession, rect } from '../../browser.mjs';
+import { closeBrowser, liveSession, rect } from '../../browser.mjs';
+import { intro, recap, sketch, openSide, closeSide, stage, settled, assertNoSideScroll, openReview } from '../board-helpers.mjs';
 
 after(closeBrowser);
-const recap = (id, html, board = 'redis_arch') => ({ do: 'note', id, board, place: 'recap', html });
-const sketch = (id = 'd') => ({ do: 'show', id, as: 'sketch', caption: '結構圖', board: 'redis_arch',
-  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">'
-    + '<rect x="20" y="20" width="360" height="260" fill="none" stroke="#2563A8" stroke-width="3"/></svg>' });
-const intro = (id = 'a', html = '<p>資料都放在記憶體</p>') => write(id, html, 'redis_arch', 'Redis 架構');
-const openSide = (page) => page.getByRole('button', { name: '打開側欄' });
-const closeSide = (page) => page.getByRole('button', { name: '收起側欄' });
-/** 白板區：側欄右邊、放白板的那一塊。 */
-const stage = (page) => rect(page, '.wb-viewport');
-/** 等選項出現、鏡頭停下來。 */
-const settled = async (page) => {
-  await page.waitForSelector('.wb-choice');
-  await sleep(1250);
-};
-/** 頁面沒有左右捲動。 */
-const assertNoSideScroll = async (page) =>
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth),
-  '沒有左右捲動');
-
-/** 下課、匯出複習包，用檔案直接開；fn(page) 做檢查。 */
-async function openReview(s, fn, { width = 1440, height = 900 } = {}) {
-  const r = s.h.run(['export', s.dir]);
-  assert.equal(r.status, 0, r.stderr);
-  const context = await (await browser()).newContext({ viewport: { width, height } });
-  try {
-    const page = await context.newPage();
-    await page.goto(`${pathToFileURL(r.stdout.trim()).href}?cps=1000&wcps=1000`);
-    await fn(page);
-  } finally {
-    await context.close();
-  }
-}
 
 for (const width of [1440, 1280]) {
   test(`T3 ${width} 寬開關側欄：板書和圖都沒被切到，仍在白板區的中間`, async () => {

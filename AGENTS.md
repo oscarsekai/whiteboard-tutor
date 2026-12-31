@@ -25,7 +25,7 @@
 - `player/`：播放器，不用 React。外面只用 `core.ts` 的 `createPlayer`，參數與回傳寫在 `types.ts`。
   - `core.ts`：組裝，各塊之間由它接線；`keys.ts` 是按鍵。
   - `texts.ts`：播放器自己的字，中英各一份，分白板上的（課程語言）與外圍的（介面語言）。
-  - `view/`：白板區，欄位、鏡頭、縮放、拖曳、跟隨、點段落發問；`layout.ts` 是不碰畫面的排版計算。改窄視窗的排法只動 `layout.ts`、`sheets.ts` 和 `board.css`。
+  - `view/`：白板區，欄位、鏡頭、縮放、拖曳、跟隨、點段落發問；`layout.ts` 是不碰畫面的排版計算。改窄視窗的白板排法只動 `layout.ts`、`sheets.ts` 和 `board.css`；手機寬度的按鈕與面板在 `small.css`、`side/`。
     - `svg.ts` 清理老師寫的 SVG、`frame/` 是互動圖的隔離框：每一種圖都要經過這兩個，不能自己放。`frame/runtime.ts` 在框裡執行，用 `?script` 單獨打包成一段文字。
   - `ink/`：畫上白板的內容，板書、標記、四種圖（`figures.ts`）、白板筆；畫過什麼記在 `index.ts`。
   - `playback/`：播放順序、暫停、跳過、還原。

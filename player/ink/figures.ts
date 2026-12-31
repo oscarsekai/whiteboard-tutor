@@ -1,5 +1,5 @@
 // 四種圖怎麼畫上去、怎麼進場：結構圖、函數圖、插圖、互動圖。SVG 一律先經過 view/svg.ts 清理，互動圖一律放進 view/frame 的隔離框。
-import { graphProblems, graphSvg, type GraphSpec } from '../../shared/board/plot/graph.ts';
+import { graphSvg, isGraph } from '../../shared/board/plot/graph.ts';
 import { isInteractive, isPlaceholder } from '../../shared/board/interactive.ts';
 import type { BoardCommand, Language, Target } from '../../shared/lesson.ts';
 import { isPicture, pictureKey } from '../../shared/rules.ts';
@@ -77,6 +77,7 @@ export function createFigures(options: FiguresOptions) {
   }
   function drawSketch(it: Item, silent: boolean): Drawn {
     const { el, cmd } = it;
+    const maxMs = DRAW_CAP_MS / speed(); // 放上去時的速度；等手繪版時改速度不影響這個上限
     const rough = putDiagram(it, cmd.svg);
     addCaption(it, cmd.caption);
     const animate: Drawn['animate'] = ({ later }) => {
@@ -87,7 +88,7 @@ export function createFigures(options: FiguresOptions) {
       const now = layers.filter((g) => !later.has(g.dataset.layer));
       for (const g of layers) if (!now.includes(g)) g.style.opacity = '0';
       const parts = [{ root: shown, skip: new Set(layers) }, ...now.map((root) => ({ root }))];
-      return [drawByPen(el, parts, { speed: speed(), maxMs: DRAW_CAP_MS / speed() })];
+      return [drawByPen(el, parts, { speed: speed(), maxMs })];
     };
     if (silent || !rough) return { el, animate };
     // 等手繪版換好再進場；等的時候先藏起來，不閃一下原圖
@@ -108,8 +109,8 @@ export function createFigures(options: FiguresOptions) {
   function drawPlot(it: Item): Drawn {
     const { el, cmd } = it;
     // 繞過驗證寫進檔案的不合格函數圖不畫，只留說明
-    if (!graphProblems(cmd.plot).length) {
-      putSvg(it, sanitizeSvg(graphSvg(cmd.plot as GraphSpec, `wbg-${hash(String(cmd.id))}-${cmd.turn}-${cmd.n}`)));
+    if (isGraph(cmd.plot)) {
+      putSvg(it, sanitizeSvg(graphSvg(cmd.plot, `wbg-${hash(String(cmd.id))}-${cmd.turn}-${cmd.n}`)));
     }
     addCaption(it, cmd.caption);
     return { el, animate() {

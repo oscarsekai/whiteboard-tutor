@@ -130,6 +130,20 @@ test('T10 4317 被占用時自動換；指定 --port 被占用、同資料夾重
   }
 }));
 
+test('T10 同一堂課同時開好幾個 serve：只有一個開得起來，其他說已經有了', async () => {
+  const h = makeHome();
+  const dir = newLesson(h, 'server');
+  const tried = await Promise.allSettled([1, 2, 3].map(() => startServer(h, dir)));
+  const opened = tried.filter((t) => t.status === 'fulfilled').map((t) => t.value);
+  try {
+    assert.equal(opened.length, 1);
+    for (const t of tried) if (t.status === 'rejected') assert.match(t.reason.stderr, /這堂課已經有 server 在跑/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'server.json'), 'utf8')).pid, opened[0].child.pid);
+  } finally {
+    await Promise.all(opened.map((s) => s.stop()));
+  }
+});
+
 test('T11 連線時重播、replay_done，之後即時推送 command、student、ended', async () => {
   await withServer(async ({ h, dir, s }) => {
     sendTurn(h, dir, firstTurn);

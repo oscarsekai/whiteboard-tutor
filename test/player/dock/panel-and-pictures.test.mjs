@@ -200,7 +200,7 @@ test('T53 export：ready 的圖用 data URI 內嵌；file:// 開，第一張顯�
   const file = r.stdout.trim();
   const html = fs.readFileSync(file, 'utf8');
   assert.ok(html.includes(`data:image/png;base64,${PNG_BASE64}`), '內嵌 data URI');
-  const context = await (await browser()).newContext({ viewport: { width: 1440, height: 900 } });
+  const context = await (await browser()).newContext({ locale: 'zh-TW', viewport: { width: 1440, height: 900 } });
   const requests = [];
   context.on('request', (req) => requests.push(req.url()));
   try {

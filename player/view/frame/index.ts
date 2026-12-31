@@ -52,7 +52,8 @@ export function createWidget(cmd: BoardCommand, hooks: WidgetHooks) {
   let current: Report | null = null; // 最後一次合格的回報
   let touched = false;
   let finished = false; // 老師的操作已經跳到最後位置，後面各步不再動
-  const { promise: ready, resolve: resolveReady } = Promise.withResolvers<void>();
+  let resolveReady = (): void => {};
+  const ready = new Promise<void>((r) => { resolveReady = r; });
   const post = (set: Values): void => {
     if (Object.keys(set).length) frame.contentWindow?.postMessage({ wbFrame: token, set }, '*');
   };
@@ -126,7 +127,8 @@ export function createWidget(cmd: BoardCommand, hooks: WidgetHooks) {
     touch(): void { touched = true; },
     /** 等到有第一次合格的回報，或換成靜態圖。 */
     untilReady(): Motion {
-      const { promise: skipped, resolve: skip } = Promise.withResolvers<void>();
+      let skip = (): void => {};
+      const skipped = new Promise<void>((r) => { skip = r; });
       return skippable({ finished: Promise.race([ready, skipped]), pause() {}, play() {}, finish: skip });
     },
     /** 老師操作一步：兩邊都是數字的平滑移過去，其他的直接設定。 */

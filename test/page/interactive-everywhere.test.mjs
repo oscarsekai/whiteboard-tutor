@@ -56,7 +56,7 @@ function assertAsked(dir, label) {
   assert.ok(Math.abs(values.a - 70) <= 3, `${label}：${JSON.stringify(values)}`);
 }
 async function openReview(file, { offline = false } = {}) {
-  const context = await (await browser()).newContext({ viewport: { width: 1440, height: 900 }, offline });
+  const context = await (await browser()).newContext({ locale: 'zh-TW', viewport: { width: 1440, height: 900 }, offline });
   const page = await context.newPage();
   const asked = [];
   page.on('request', (r) => asked.push(r.url()));

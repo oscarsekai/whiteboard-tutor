@@ -173,9 +173,10 @@ export function createCamera({ world, area, sheets, focusColumn, onApplied }: Ca
     keepInSight();
   }
 
+  const now: Readonly<typeof cam> = cam;
   return {
     /** 現在的位置與縮放；只能看，要改用下面的函式。 */
-    now: cam as Readonly<typeof cam>,
+    now,
     board: (): string | null => board,
     /** 忘記現在在哪塊白板：下次移到焦點時重新對齊那塊的頂端。 */
     leave(): void { board = null; },

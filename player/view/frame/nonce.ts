@@ -21,7 +21,7 @@ export function keepNonce(nonce: string): (html: string) => void {
   addEventListener('securitypolicyviolation', (e) => apply(stopEvent, e, []), true);
 
   const run = (code: string): void => {
-    const script = apply(createElement, document, ['script']) as HTMLScriptElement;
+    const script = apply(createElement, document, ['script']);
     apply(setNonce, script, [nonce]);
     script.textContent = code;
     document.head.append(script);
@@ -52,7 +52,7 @@ export function keepNonce(nonce: string): (html: string) => void {
   const handle = (changes: MutationRecord[]): void => {
     for (const { type, target, attributeName, addedNodes } of changes) {
       if (type === 'attributes') {
-        if (attributeName?.startsWith('on')) bind(target as Element);
+        if (attributeName?.startsWith('on') && target instanceof Element) bind(target);
       } else for (const n of addedNodes) if (n instanceof Element) {
         bind(n);
         if (n.shadowRoot) watch(n.shadowRoot);

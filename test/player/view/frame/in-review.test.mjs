@@ -22,7 +22,7 @@ async function review(build, fn, query = '?cps=1000&wcps=1000') {
   build((cmds, opts) => sendTurn(h, dir, cmds, opts));
   h.run(['end', dir]);
   const file = h.run(['export', dir]).stdout.trim();
-  const context = await (await browser()).newContext({ viewport: { width: 1440, height: 900 } });
+  const context = await (await browser()).newContext({ locale: 'zh-TW', viewport: { width: 1440, height: 900 } });
   await withoutRough(context);
   try {
     const page = await context.newPage();

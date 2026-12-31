@@ -39,6 +39,16 @@ function scriptText(): Plugin {
   };
 }
 
+/** 記下自己的程式裡有哪些字，複習包照這些帶字型。套件裡的符號表不算：那些字畫面上用不到，算進去會多帶十幾個字型檔。 */
+const ownLetters = (page: BoardPage): Plugin => ({
+  name: 'own-letters',
+  generateBundle(_, output) {
+    const modules = Object.values(output).flatMap((o) => (o.type === 'chunk' ? Object.entries(o.modules) : []));
+    const code = modules.filter(([id]) => !id.includes('node_modules')).map(([, m]) => m.code ?? '').join('');
+    this.emitFile({ type: 'asset', fileName: `${page}.txt`, source: [...new Set(code)].sort().join('') });
+  },
+});
+
 /** 白板頁的程式要直接寫在 HTML 裡：每一頁各打包成一個不引用別人的檔。 */
 const boardOutput = (page: BoardPage): InlineConfig['build'] => ({
   emptyOutDir: false, modulePreload: false, cssCodeSplit: false,
@@ -52,10 +62,10 @@ const boardOutput = (page: BoardPage): InlineConfig['build'] => ({
 export async function bundleInto(outDir: string, logLevel: LogLevel): Promise<void> {
   const { build } = await import('vite');
   const plugins = [scriptText()];
-  const run = (dir: string, options: InlineConfig['build']) => build({
-    root: web, configFile: path.join(web, 'vite.config.ts'), configLoader: 'native', logLevel, plugins,
+  const run = (dir: string, options: InlineConfig['build'], more: Plugin[] = []) => build({
+    root: web, configFile: path.join(web, 'vite.config.ts'), configLoader: 'native', logLevel, plugins: [...plugins, ...more],
     build: { ...options, outDir: path.join(outDir, dir) },
   });
   await run(HOME_DIR, { emptyOutDir: true });
-  for (const page of BOARD_PAGES) await run(BOARD_DIR, boardOutput(page));
+  for (const page of BOARD_PAGES) await run(BOARD_DIR, boardOutput(page), [ownLetters(page)]);
 }

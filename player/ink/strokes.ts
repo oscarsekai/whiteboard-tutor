@@ -77,7 +77,7 @@ function lineUnits(el: SVGGeometryElement, cs: CSSStyleDeclaration, restore: () 
   const parts: SVGGeometryElement[] = [];
   /** 拆開的筆畫用臨時的 path 畫，全部畫完才換回原本那條。 */
   const partOf = (d: string): SVGGeometryElement => {
-    const c = el.cloneNode(false) as SVGGeometryElement;
+    const c = document.importNode(el, false);
     c.removeAttribute('id');
     c.setAttribute('d', d);
     c.dataset.stroke = '';

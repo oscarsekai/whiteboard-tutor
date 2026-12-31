@@ -166,6 +166,9 @@ function pointsPart({ xRange: [a, b], yRange: [c, d], points = [] }: GraphSpec, 
   }).join(''));
 }
 
+/** 合格的函數圖。 */
+export const isGraph = (given: unknown): given is GraphSpec => !graphProblems(given).length;
+
 /** 產生函數圖的 SVG 字串；idPrefix 讓同一頁的 clipPath id 不撞。spec 要先通過 graphProblems，不合格時會丟錯。 */
 export function graphSvg(spec: GraphSpec, idPrefix: string): string {
   const [a, b] = spec.xRange;

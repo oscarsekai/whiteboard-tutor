@@ -178,8 +178,8 @@ contract('設計 T14 清單問不到：仍列出預設模型和現在用的，�
   await page.getByLabel('想學什麼').fill('光');
   await button(page, '開始上課').click();
   await page.waitForURL(/\/lessons\//);
-  // 同一頁收起再打開就再問一次；上課頁也一樣
-  await modelButton(page).click();
+  // 同一頁收起再打開就再問一次；上課頁也一樣。看到的說明是上次留下的，要等這次也問完才收起
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith('/models')), modelButton(page).click()]);
   await modelMenu(page).getByText('讀不到 Claude Code 的模型清單').waitFor();
   await page.keyboard.press('Escape');
   await gone(modelMenu(page));

@@ -51,11 +51,16 @@ function reviewData(dir: string) {
   };
 }
 
-/** 終端機那邊能不能重做這堂課的複習包：網頁接手或再繼續上的課留著上一次的，課程讀不出來也不行；不行時丟錯說明原因。要在終端機寫入裡呼叫。 */
-export function checkTerminalReview(dir: string): void {
+/** 從網頁再繼續上、還沒下課的，複習包留著上一次的：丟錯說明。 */
+function mustBeOver(dir: string): void {
   if (isReopened(readEvents(dir))) {
     throw new LessonError('這堂課從網頁再繼續上了，還沒下課：複習包留著上一次的，下課後再匯出', { status: 409 });
   }
+}
+
+/** 終端機那邊能不能重做這堂課的複習包：再繼續上的、讀不出來的都不行，丟錯說明原因。要在終端機寫入裡呼叫。 */
+export function checkTerminalReview(dir: string): void {
+  mustBeOver(dir);
   reviewData(dir);
 }
 
@@ -65,9 +70,9 @@ export function openReviews(pages: Pick<Pages, 'review'>) {
   const save = (dir: string): string => saveReview(dir, pages.review(reviewData(dir), newNonce()));
   return {
     save,
-    /** 同上，給終端機用：先看能不能做。 */
+    /** 同上，給終端機用；再繼續上的不做。 */
     saveFromTerminal(dir: string): string {
-      checkTerminalReview(dir);
+      mustBeOver(dir);
       return save(dir);
     },
   };

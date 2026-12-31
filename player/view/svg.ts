@@ -27,5 +27,6 @@ export function sanitizeSvg(markup: string): SVGSVGElement | null {
     }
   };
   walk(svg);
-  return document.importNode(svg, true) as SVGSVGElement;
+  const copy = document.importNode(svg, true);
+  return copy instanceof SVGSVGElement ? copy : null;
 }
