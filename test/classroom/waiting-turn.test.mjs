@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { choices, commands, write } from '../helpers.mjs';
-import { asked, closeBrowser, freePort, gate, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { asked, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { closeBrowser, freePort, withHome } from '../home-helpers.mjs';
 import { item, post, resume, say, end } from './lesson-page-helpers.mjs';
 
 after(closeBrowser);

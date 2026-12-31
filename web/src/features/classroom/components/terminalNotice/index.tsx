@@ -11,7 +11,14 @@ export function TerminalNotice({ lesson }: { lesson: LessonView }) {
   const [confirming, setConfirming] = useState(false);
   const { taking, problem, take } = useTakeover(lesson.id);
   const { title, terminalUrl } = lesson;
-  if (!terminalUrl) return <main className={styles.page}><h1>{t.terminalPreparing}</h1><p className={styles.title}>{title}</p><p>{t.terminalPreparingText}</p></main>;
+  if (!terminalUrl)
+    return (
+      <main className={styles.page}>
+        <h1>{t.terminalPreparing}</h1>
+        <p className={styles.title}>{title}</p>
+        <p>{t.terminalPreparingText}</p>
+      </main>
+    );
   return (
     <>
       <main className={styles.page}>

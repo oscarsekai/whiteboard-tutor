@@ -5,7 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
 import { tempDir } from '../helpers.mjs';
-import { closeBrowser, COMMAND_TEACHER, enterWith, raw, startHome, TOKEN_KEY, until, withHome } from '../home-helpers.mjs';
+import { closeBrowser, enterWith, raw, startHome, TOKEN_KEY, withHome } from '../home-helpers.mjs';
+import { COMMAND_TEACHER, until } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

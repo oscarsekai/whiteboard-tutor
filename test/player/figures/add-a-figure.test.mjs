@@ -10,7 +10,7 @@ import { browser, closeBrowser } from '../../browser.mjs';
 import { choices, commands, freshCopy, jsonl, newLesson, say, sendTurn } from '../../helpers.mjs';
 import { using } from '../../page/project-helpers.mjs';
 import { startServer } from '../../server-helpers.mjs';
-import { compareKnown, problemsIn } from '../../structure/rules.mjs';
+import { problemsIn } from '../../structure/rules.mjs';
 
 after(closeBrowser);
 
@@ -91,8 +91,7 @@ test('T18 照說明加一種圖：檢查、逐步講解、重新整理、複習�
     'player/figures/index.ts', 'player/figures/timeline/index.ts', 'player/figures/timeline/timeline.css',
     'references/whiteboard-dsl.md', 'shared/board/figures/index.ts', 'shared/board/figures/timeline/index.ts',
   ]);
-  const known = JSON.parse(fs.readFileSync(path.join(project, 'test', 'structure', 'known-problems.json'), 'utf8'));
-  assert.deepEqual(compareKnown(problemsIn(project), known).more, [], '結構測試照樣過');
+  assert.deepEqual(problemsIn(project), [], '結構測試照樣過');
   const tsc = path.join(project, 'node_modules', 'typescript', 'bin', 'tsc');
   await Promise.all(['.', 'player'].map((dir) => promisify(execFile)(process.execPath, [tsc, '-p', dir], { cwd: project })));
 

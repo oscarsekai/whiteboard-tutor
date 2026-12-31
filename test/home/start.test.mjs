@@ -8,7 +8,8 @@ import { after, test } from 'node:test';
 import { chromium } from 'playwright';
 import { processStart } from '../../server/teacher/processes.ts';
 import { freshCopy, makeHome, skillDir, tempDir } from '../helpers.mjs';
-import { closeBrowser, enter, entry, freePort, launch, raw, startHome, until } from '../home-helpers.mjs';
+import { closeBrowser, enter, entry, freePort, launch, raw, startHome } from '../home-helpers.mjs';
+import { until } from '../fake-teacher.mjs';
 import { DEFAULT_PORT, occupy, withDefaultPort } from '../server-helpers.mjs';
 
 after(closeBrowser);

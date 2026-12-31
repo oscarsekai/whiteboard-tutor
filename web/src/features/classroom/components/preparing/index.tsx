@@ -38,7 +38,13 @@ export function Preparing({ queuedText, children, ...props }: TeacherNoticeProps
       {!failed && (
         <>
           {queuedText && <p>{queuedText}</p>}
-          <ol className={styles.steps}>{steps.map((s, i) => <li key={s} data-state={state(i)} aria-current={state(i) === 'now' ? 'step' : undefined}>{t.steps[s]}</li>)}</ol>
+          <ol className={styles.steps}>
+            {steps.map((s, i) => (
+              <li key={s} data-state={state(i)} aria-current={state(i) === 'now' ? 'step' : undefined}>
+                {t.steps[s]}
+              </li>
+            ))}
+          </ol>
           <p className="gray">{progress && <Waited since={progress.startedAt} />}{t.canLeave}</p>
         </>
       )}

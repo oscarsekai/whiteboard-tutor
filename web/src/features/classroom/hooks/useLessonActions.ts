@@ -8,10 +8,48 @@ import type { Confirming } from './useUnreadable.ts';
 
 const SEEN_RETRY_MS = 1000;
 
-/** tutor_deleted：選的自訂老師已經刪掉了；answered：這一題已經答過；no_teacher：這堂課的老師不能用；over_limit：這堂課的教材超過上限；too_long：這段話加上教材，老師收不下；terminal：剛剛在終端機打開了；check_failed：老師沒通過檢查；unconfirmed：老師讀不到一些教材，學習者沒有要繼續；no_entry：通行證失效；network：連不到；broken_file：存檔壞了；failed：沒送成，可以再試。 */
-export type Sent = 'ok' | 'answered' | 'no_teacher' | 'over_limit' | 'too_long' | 'terminal' | 'tutor_deleted' | 'check_failed' | 'unconfirmed' | 'no_entry' | 'network' | 'broken_file' | 'failed';
+/**
+ * - tutor_deleted：選的自訂老師已經刪掉了
+ * - answered：這一題已經答過
+ * - no_teacher：這堂課的老師不能用
+ * - over_limit：這堂課的教材超過上限
+ * - too_long：這段話加上教材，老師收不下
+ * - terminal：剛剛在終端機打開了
+ * - check_failed：老師沒通過檢查
+ * - unconfirmed：老師讀不到一些教材，學習者沒有要繼續
+ * - no_entry：通行證失效
+ * - network：連不到
+ * - broken_file：存檔壞了
+ * - failed：沒送成，可以再試
+ */
+export type Sent =
+  | 'ok'
+  | 'answered'
+  | 'no_teacher'
+  | 'over_limit'
+  | 'too_long'
+  | 'terminal'
+  | 'tutor_deleted'
+  | 'check_failed'
+  | 'unconfirmed'
+  | 'no_entry'
+  | 'network'
+  | 'broken_file'
+  | 'failed';
 /** API 的錯誤碼是哪一種沒送成；不在裡面的是 failed。 */
-const NOT_SENT: Record<string, Sent> = { answered: 'answered', teacher_unavailable: 'no_teacher', over_limit: 'over_limit', too_long: 'too_long', terminal: 'terminal', tutor_deleted: 'tutor_deleted', check_failed: 'check_failed', confirm: 'unconfirmed', no_entry: 'no_entry', network: 'network', broken_file: 'broken_file' };
+const NOT_SENT: Record<string, Sent> = {
+  answered: 'answered',
+  teacher_unavailable: 'no_teacher',
+  over_limit: 'over_limit',
+  too_long: 'too_long',
+  terminal: 'terminal',
+  tutor_deleted: 'tutor_deleted',
+  check_failed: 'check_failed',
+  confirm: 'unconfirmed',
+  no_entry: 'no_entry',
+  network: 'network',
+  broken_file: 'broken_file',
+};
 const notSent = (e: unknown): Sent => NOT_SENT[errorCode(e) ?? ''] ?? 'failed';
 
 /**
@@ -22,7 +60,9 @@ const notSent = (e: unknown): Sent => NOT_SENT[errorCode(e) ?? ''] ?? 'failed';
  * 副作用：寫入這堂課的事件、口吻與看到哪一條。回傳的函式都是穩定的參考。
  */
 export function useLessonActions(id: string, confirming: Confirming) {
-  const { mutateAsync, isPending } = useMutation({ mutationFn: ({ event, confirmed }: { event: LearnerEvent; confirmed: boolean }) => createEvent(id, event, confirmed) });
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: ({ event, confirmed }: { event: LearnerEvent; confirmed: boolean }) => createEvent(id, event, confirmed),
+  });
   const busy = useRef(false);
   const send = useCallback(async (event: LearnerEvent): Promise<Sent> => {
     if (busy.current) return 'failed';
@@ -59,7 +99,11 @@ export function useLessonActions(id: string, confirming: Confirming) {
 
   // 看到哪一條：一次只送一個，途中又往前就接著送最新的
   const seen = useRef({ latest: 0, saved: 0, sending: false });
-  const { mutateAsync: putSeen, isError: seenFailed } = useMutation({ mutationFn: (count: number) => updateSeen(id, count), retry: (_n, e) => errorCode(e) === 'network', retryDelay: SEEN_RETRY_MS });
+  const { mutateAsync: putSeen, isError: seenFailed } = useMutation({
+    mutationFn: (count: number) => updateSeen(id, count),
+    retry: (_n, e) => errorCode(e) === 'network',
+    retryDelay: SEEN_RETRY_MS,
+  });
   const saveSeen = useCallback(async (count: number): Promise<void> => {
     const s = seen.current;
     s.latest = Math.max(s.latest, count);

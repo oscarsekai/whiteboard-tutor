@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { choices, commands, question, say, write } from '../helpers.mjs';
-import { asked, until, withHome } from '../home-helpers.mjs';
+import { asked, until } from '../fake-teacher.mjs';
+import { withHome } from '../home-helpers.mjs';
 import { STATIC_SVG } from '../interactive-helpers.mjs';
 
 const DEFAULT_ASK = ['繼續', '換個方式講'];

@@ -24,7 +24,12 @@ import styles from './styles.module.css';
 export interface StartPageProps {
   TeacherSettings: ComponentType<{ onClose(): void }>;
   TeacherMenu: ComponentType<{ className: string; onSettings(): void }>;
-  TutorEditor: ComponentType<{ tutorId: string | null; onClose(): void; onSaved(tutor: TutorView, added: boolean): void; onDeleted(): void }>;
+  TutorEditor: ComponentType<{
+    tutorId: string | null;
+    onClose(): void;
+    onSaved(tutor: TutorView, added: boolean): void;
+    onDeleted(): void;
+  }>;
   afterPick: AfterPick;
 }
 
@@ -48,7 +53,9 @@ export function StartPage({ TeacherSettings, TeacherMenu, TutorEditor, afterPick
   const overview = useHomeOverview();
   const records = useRecordsPanel(overview.lessons.length + overview.unreadable > 0);
   const materials = useMaterials();
-  const form = useStartLesson({ tutor: voice.newLessonTutorId, sourceId: overview.sourceId, materials }, afterPick, () => setSettingTeacher(true));
+  const form = useStartLesson({ tutor: voice.newLessonTutorId, sourceId: overview.sourceId, materials }, afterPick, () =>
+    setSettingTeacher(true),
+  );
   const { next } = overview;
   const goal = t.goals[form.mode];
   const followUp = t.followUp[form.mode];
@@ -76,11 +83,29 @@ export function StartPage({ TeacherSettings, TeacherMenu, TutorEditor, afterPick
   return (
     <div className={`${styles.home} ${records.open ? styles.withRecords : ''}`}>
       <header className={styles.top}>
-        <button ref={records.toggleRef} type="button" className={styles.square} aria-controls="lesson-records" aria-expanded={records.open} aria-label={records.open ? t.closeRecords : t.openRecords} onClick={records.toggle}><Icon name="panel" /></button>
+        <button
+          ref={records.toggleRef}
+          type="button"
+          className={styles.square}
+          aria-controls="lesson-records"
+          aria-expanded={records.open}
+          aria-label={records.open ? t.closeRecords : t.openRecords}
+          onClick={records.toggle}
+        >
+          <Icon name="panel" />
+        </button>
         <span className={styles.name}>{app}</span>
         <LanguageSwitch />
       </header>
-      <LessonRecords id="lesson-records" open={records.open} lessons={overview.lessons} unreadable={overview.unreadable} loaded={overview.status === 'success'} onNew={startNew} onDelete={(id, byKeyboard) => setFocusUndo(byKeyboard ? id : null)} />
+      <LessonRecords
+        id="lesson-records"
+        open={records.open}
+        lessons={overview.lessons}
+        unreadable={overview.unreadable}
+        loaded={overview.status === 'success'}
+        onNew={startNew}
+        onDelete={(id, byKeyboard) => setFocusUndo(byKeyboard ? id : null)}
+      />
       <UndoDelete focusId={focusUndo} onUndone={() => records.toggleRef.current?.focus()} />
       {records.covering && <div className={styles.veil} onClick={records.close} />}
       <main className={styles.main} inert={records.covering}>
@@ -89,26 +114,65 @@ export function StartPage({ TeacherSettings, TeacherMenu, TutorEditor, afterPick
           <form className={styles.form} onSubmit={(e) => { e.preventDefault(); form.submit(); }}>
             <div className={styles.goals} role="radiogroup" aria-label={t.goalLabel}>
               {LESSON_MODES.map((m) => (
-                <label key={m}><input type="radio" name="goal" checked={form.mode === m} onChange={() => form.setMode(m)} /><span>{t.goals[m].name}</span></label>
+                <label key={m}>
+                  <input type="radio" name="goal" checked={form.mode === m} onChange={() => form.setMode(m)} />
+                  <span>{t.goals[m].name}</span>
+                </label>
               ))}
             </div>
-            <textarea ref={topicBox} className={styles.topic} aria-label={t.topic} placeholder={goal.example} value={form.topic} onChange={(e) => form.setTopic(e.target.value)}
+            <textarea
+              ref={topicBox}
+              className={styles.topic}
+              aria-label={t.topic}
+              placeholder={goal.example}
+              value={form.topic}
+              onChange={(e) => form.setTopic(e.target.value)}
               onKeyDown={(e) => { if (sendsForm(e)) { e.preventDefault(); form.submit(); } }} />
             {followUp && (
               <div className={styles.more} role="radiogroup" aria-label={followUp.question}>
                 <span aria-hidden="true">{followUp.question}</span>
                 {Object.entries(followUp.answers).map(([id, name]) => (
-                  <label key={id}><input type="radio" name={form.mode} checked={form.detail === id} onChange={() => form.setDetail(id)} /><span>{name}</span></label>
+                  <label key={id}>
+                    <input type="radio" name={form.mode} checked={form.detail === id} onChange={() => form.setDetail(id)} />
+                    <span>{name}</span>
+                  </label>
                 ))}
               </div>
             )}
             <MaterialList list={materials.list} testing={materials.testing} disabled={form.starting} onRemove={materials.remove} />
             <div className={styles.tools}>
-              <button type="button" className={styles.tool} aria-label={t.attachFile} title={t.attachFile} disabled={form.starting} onClick={() => fileInput.current?.click()}><Icon name="clip" /></button>
-              <button type="button" className={styles.tool} aria-label={t.attachUrl} title={t.attachUrl} disabled={form.starting} onClick={() => setAddingUrl(true)}><Icon name="link" /></button>
+              <button
+                type="button"
+                className={styles.tool}
+                aria-label={t.attachFile}
+                title={t.attachFile}
+                disabled={form.starting}
+                onClick={() => fileInput.current?.click()}
+              >
+                <Icon name="clip" />
+              </button>
+              <button
+                type="button"
+                className={styles.tool}
+                aria-label={t.attachUrl}
+                title={t.attachUrl}
+                disabled={form.starting}
+                onClick={() => setAddingUrl(true)}
+              >
+                <Icon name="link" />
+              </button>
               {voice.tutor && (
-                <button type="button" className={styles.tool} aria-label={t.changeTutor(voice.tutor.name)} onClick={() => setChoosing('list')}>
-                  <span className={styles.face}><TutorFace id={voice.tutor.id} color={voice.tutor.color} /></span>{voice.tutor.name}<Icon name="down" />
+                <button
+                  type="button"
+                  className={styles.tool}
+                  aria-label={t.changeTutor(voice.tutor.name)}
+                  onClick={() => setChoosing('list')}
+                >
+                  <span className={styles.face}>
+                    <TutorFace id={voice.tutor.id} color={voice.tutor.color} />
+                  </span>
+                  {voice.tutor.name}
+                  <Icon name="down" />
                 </button>
               )}
               <TeacherMenu className={`${styles.tool} ${styles.ai}`} onSettings={() => setSettingTeacher(true)} />
@@ -119,10 +183,21 @@ export function StartPage({ TeacherSettings, TeacherMenu, TutorEditor, afterPick
           {problem && <p role="alert" className={styles.problem}>{problem}</p>}
           {notPicked && <p role="alert" className={styles.problem}>{t.tutorNotPicked}</p>}
           {!notPicked && voice.problem && <p role="alert" className={styles.problem}>{voice.problem}</p>}
-          {overview.teacherFailed && <p role="alert" className={styles.problem}>{overview.teacherFailed === 'no_entry' ? t.noEntry : t.teachersUnread}</p>}
+          {overview.teacherFailed && (
+            <p role="alert" className={styles.problem}>
+              {overview.teacherFailed === 'no_entry' ? t.noEntry : t.teachersUnread}
+            </p>
+          )}
           <p className={styles.how} role="status">{form.starting ? t.starting : goal.how}</p>
           {next && <p className={styles.back}>{t.next}<Link to="/lessons/$id" params={{ id: next.id }}>{t.resume(next.title)}</Link></p>}
-          {overview.status === 'error' && <p role="alert" className={styles.back}>{t.lessonsUnread}<button type="button" onClick={() => void overview.retry()}>{retry}</button></p>}
+          {overview.status === 'error' && (
+            <p role="alert" className={styles.back}>
+              {t.lessonsUnread}
+              <button type="button" onClick={() => void overview.retry()}>
+                {retry}
+              </button>
+            </p>
+          )}
           {overview.status === 'success' && !overview.lessons.length && !overview.unreadable && (
             <section className={styles.examples}>
               <h2>{t.firstTime}</h2>
@@ -131,10 +206,37 @@ export function StartPage({ TeacherSettings, TeacherMenu, TutorEditor, afterPick
           )}
         </div>
       </main>
-      <input ref={fileInput} type="file" hidden multiple accept={ACCEPTED} onChange={(e) => { materials.attachFiles([...e.target.files ?? []]); e.target.value = ''; }} />
+      <input
+        ref={fileInput}
+        type="file"
+        hidden
+        multiple
+        accept={ACCEPTED}
+        onChange={(e) => {
+          materials.attachFiles([...(e.target.files ?? [])]);
+          e.target.value = '';
+        }}
+      />
       {settingTeacher && <TeacherSettings onClose={() => setSettingTeacher(false)} />}
-      {addingUrl && <UrlDialog onClose={() => setAddingUrl(false)} onAttach={(url) => { materials.attachUrl(url); setAddingUrl(false); }} />}
-      {choosing === 'list' && voice.tutor && <TutorDialog tutors={voice.tutors} chosen={voice.tutor.id} broken={voice.customBroken} onClose={() => setChoosing(null)} onChoose={(id) => void chooseTutor(id)} onEdit={(edit) => setChoosing({ edit })} />}
+      {addingUrl && (
+        <UrlDialog
+          onClose={() => setAddingUrl(false)}
+          onAttach={(url) => {
+            materials.attachUrl(url);
+            setAddingUrl(false);
+          }}
+        />
+      )}
+      {choosing === 'list' && voice.tutor && (
+        <TutorDialog
+          tutors={voice.tutors}
+          chosen={voice.tutor.id}
+          broken={voice.customBroken}
+          onClose={() => setChoosing(null)}
+          onChoose={(id) => void chooseTutor(id)}
+          onEdit={(edit) => setChoosing({ edit })}
+        />
+      )}
       {choosing !== null && choosing !== 'list' && (
         <TutorEditor
           tutorId={choosing.edit} onClose={() => setChoosing('list')} onDeleted={() => setChoosing('list')}

@@ -18,12 +18,33 @@ export function UndoDelete({ focusId, onUndone }: { focusId: string | null; onUn
   };
   return (
     <div role="status" className={styles.place}>
-      {shown && <Note key={shown.deletedAt} lesson={shown} focus={shown.id === focusId} onHold={() => setHeld(shown)} onRelease={() => setHeld(null)} onDone={finish} />}
+      {shown && (
+        <Note
+          key={shown.deletedAt}
+          lesson={shown}
+          focus={shown.id === focusId}
+          onHold={() => setHeld(shown)}
+          onRelease={() => setHeld(null)}
+          onDone={finish}
+        />
+      )}
     </div>
   );
 }
 
-function Note({ lesson, focus, onHold, onRelease, onDone }: { lesson: JustDeleted; focus: boolean; onHold(): void; onRelease(): void; onDone(): void }) {
+function Note({
+  lesson,
+  focus,
+  onHold,
+  onRelease,
+  onDone,
+}: {
+  lesson: JustDeleted;
+  focus: boolean;
+  onHold(): void;
+  onRelease(): void;
+  onDone(): void;
+}) {
   const { home: t, close } = useText();
   const { busy, problem, restore } = useLessonChange(lesson.id, onDone);
   const undo = useRef<HTMLButtonElement>(null);
@@ -31,7 +52,21 @@ function Note({ lesson, focus, onHold, onRelease, onDone }: { lesson: JustDelete
   return (
     <div className={styles.note}>
       <span className={styles.text}>{problem ?? t.justDeleted(lesson.title)}</span>
-      <button ref={undo} type="button" aria-disabled={busy} onFocus={onHold} onBlur={() => { if (!busy && !problem) onRelease(); }} onClick={() => { onHold(); restore(lesson.deletedAt); }}>{t.undo}</button>
+      <button
+        ref={undo}
+        type="button"
+        aria-disabled={busy}
+        onFocus={onHold}
+        onBlur={() => {
+          if (!busy && !problem) onRelease();
+        }}
+        onClick={() => {
+          onHold();
+          restore(lesson.deletedAt);
+        }}
+      >
+        {t.undo}
+      </button>
       {problem && <button type="button" onClick={onRelease}>{close}</button>}
     </div>
   );

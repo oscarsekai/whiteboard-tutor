@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { events, newLesson, sendTurn, sleep, tempDir } from '../helpers.mjs';
-import { plainTurn, withHome } from '../home-helpers.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
+import { withHome } from '../home-helpers.mjs';
 
 const children = [];
 after(() => children.forEach((c) => c.kill('SIGKILL')));

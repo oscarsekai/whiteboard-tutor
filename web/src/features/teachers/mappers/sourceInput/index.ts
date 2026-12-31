@@ -16,6 +16,21 @@ export function toSourceInput(kind: SourceKind, f: SourceFields): SourceInput {
   const common = { model: f.model, effort: f.effort };
   if (kind === 'agent') return common;
   const named = { ...common, kind, name: f.name, maxChars: f.maxChars.trim() ? Number(f.maxChars) : null };
-  if (kind === 'command') return { ...named, command: { ...(f.file.trim() ? { file: f.file } : {}), ...(f.clearArgs ? { args: [] } : f.args ? { args: lines(f.args) } : {}), folders: lines(f.folders) } };
-  return { ...named, api: { provider: f.provider, baseUrl: f.provider === 'compatible' ? f.baseUrl : '', ...(f.clearKey && f.provider === 'compatible' ? { key: '' } : f.key ? { key: f.key } : {}) } };
+  if (kind === 'command')
+    return {
+      ...named,
+      command: {
+        ...(f.file.trim() ? { file: f.file } : {}),
+        ...(f.clearArgs ? { args: [] } : f.args ? { args: lines(f.args) } : {}),
+        folders: lines(f.folders),
+      },
+    };
+  return {
+    ...named,
+    api: {
+      provider: f.provider,
+      baseUrl: f.provider === 'compatible' ? f.baseUrl : '',
+      ...(f.clearKey && f.provider === 'compatible' ? { key: '' } : f.key ? { key: f.key } : {}),
+    },
+  };
 }

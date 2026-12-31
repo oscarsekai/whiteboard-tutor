@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { contract, digitsIn, gate, until, withHome } from '../home-helpers.mjs';
+import { contract, withHome } from '../home-helpers.mjs';
+import { digitsIn, gate, until } from '../fake-teacher.mjs';
 import { answerCheck, check, list, passed, READ_EVENTS } from './teacher-helpers.mjs';
 
 contract('T52 看圖測試沒過、其他都過：可以使用，標示不能看圖；看得懂的標示可以看圖', () => withHome({}, async (home) => {

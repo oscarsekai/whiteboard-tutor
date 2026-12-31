@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { choices, commands, plan, PLAN_PARTS, question, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
-import { asked, attach, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { asked, plainTurn, until } from '../fake-teacher.mjs';
+import { attach, withHome } from '../home-helpers.mjs';
 import { STATIC_SVG } from '../interactive-helpers.mjs';
 
 const TITLES = Object.keys(PLAN_PARTS);

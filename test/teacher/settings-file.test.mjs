@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { addModel, closeBrowser, COMMAND_TEACHER, contract, fakeComputer, withHome, withModel } from '../home-helpers.mjs';
+import { addModel } from '../fake-model.mjs';
+import { closeBrowser, contract, fakeComputer, withHome, withModel } from '../home-helpers.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

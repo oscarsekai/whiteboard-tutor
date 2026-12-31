@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { COMMAND_TEACHER, contract, fakeComputer, until, withHome } from '../home-helpers.mjs';
+import { COMMAND_TEACHER, until } from '../fake-teacher.mjs';
+import { contract, fakeComputer, withHome } from '../home-helpers.mjs';
 import { reason, rejecting } from './teacher-helpers.mjs';
 
 /** 一個資料夾底下全部檔案的內容（檔名也算）。 */

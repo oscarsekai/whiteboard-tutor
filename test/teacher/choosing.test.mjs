@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { commands } from '../helpers.mjs';
-import { COMMAND_TEACHER, contract, fakeComputer, fakeModel, until, withHome } from '../home-helpers.mjs';
+import { COMMAND_TEACHER, until } from '../fake-teacher.mjs';
+import { contract, fakeComputer, withHome } from '../home-helpers.mjs';
+import { fakeModel } from '../fake-model.mjs';
 import { check, list } from './teacher-helpers.mjs';
 
 contract('T41 電腦上有兩家：依 Claude Code、Codex、Antigravity 的順序選第一個；沒測過就直接開課，會先檢查再備課', () =>

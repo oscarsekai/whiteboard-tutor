@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { choices, makeHome, newLesson, sendTurn, write } from '../helpers.mjs';
-import { plainTurn, until, withHome } from '../home-helpers.mjs';
+import { plainTurn, until } from '../fake-teacher.mjs';
+import { withHome } from '../home-helpers.mjs';
 
 const lessonWith = (home, title) => {
   const dir = newLesson(home.h, title);

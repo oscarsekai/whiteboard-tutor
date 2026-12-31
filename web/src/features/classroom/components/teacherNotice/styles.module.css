@@ -1,3 +1,17 @@
 .text { overflow-wrap: anywhere; }
 /* 在白板底部自己占一行，太長時在裡面捲動，不把按鈕擠出畫面 */
-.detail { flex: 0 1 100%; box-sizing: border-box; max-width: min(640px, 100%); max-height: 30vh; overflow: auto; margin: 0; border-radius: 12px; padding: 12px; font-size: 13px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper-deep); }
+.detail {
+  flex: 0 1 100%;
+  box-sizing: border-box;
+  max-width: min(640px, 100%);
+  max-height: 30vh;
+  overflow: auto;
+  margin: 0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 13px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--paper-deep);
+}

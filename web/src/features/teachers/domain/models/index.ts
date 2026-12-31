@@ -8,14 +8,20 @@ type Level = ModelOption['levels'][number];
 /** 思考強度的名字；不認得的照原樣。 */
 export const levelName = (id: string, names: Record<string, string>): string => names[id] ?? id;
 
-export const toPicked = (o: TeacherChoice | null | undefined): Picked | null => (o ? { sourceId: o.sourceId, model: o.model ?? '', effort: o.effort ?? '' } : null);
-export const samePicked = (a: Picked | null, b: Picked | null): boolean => a !== null && b !== null && a.sourceId === b.sourceId && a.model === b.model && a.effort === b.effort;
+export const toPicked = (o: TeacherChoice | null | undefined): Picked | null =>
+  o ? { sourceId: o.sourceId, model: o.model ?? '', effort: o.effort ?? '' } : null;
+export const samePicked = (a: Picked | null, b: Picked | null): boolean =>
+  a !== null && b !== null && a.sourceId === b.sourceId && a.model === b.model && a.effort === b.effort;
 
 /** 模型留空代表用它自己的預設，也就是標了 preset 的那一個。 */
 export const isOption = (o: ModelOption, model: string): boolean => (model === '' ? o.preset : o.levels.some((l) => l.model === model));
 
 /** 只知道強度是什麼、不知道還支援哪些時的一列。 */
-const single = (model: string, effort: string): ModelOption => ({ name: model || PRESET_NAME, preset: model === '', levels: [{ id: effort, model, effort }] });
+const single = (model: string, effort: string): ModelOption => ({
+  name: model || PRESET_NAME,
+  preset: model === '',
+  levels: [{ id: effort, model, effort }],
+});
 
 /**
  * 一個來源可以選的模型。value 是現在用的那一個。
@@ -27,13 +33,23 @@ export function optionsOf(source: SourceView, models: ModelOption[] | null, valu
   const effort = current?.effort ?? '';
   const list = source.kind !== 'agent' ? [ownModel(source)] : models ?? [single('', effort)];
   if (!current || list.some((o) => isOption(o, current.model))) return list;
-  return [...list, source.kind !== 'agent' ? ownModel({ name: PRESET_NAME, model: current.model, efforts: source.efforts }) : single(current.model, effort)];
+  return [
+    ...list,
+    source.kind !== 'agent'
+      ? ownModel({ name: PRESET_NAME, model: current.model, efforts: source.efforts })
+      : single(current.model, effort),
+  ];
 }
 
 /** 現在的強度是拉桿的第幾格。 */
-export const levelAt = (o: ModelOption, p: Picked): number => Math.max(0, o.levels.findIndex((l) => l.effort === p.effort && (p.model === '' || l.model === p.model)));
+export const levelAt = (o: ModelOption, p: Picked): number =>
+  Math.max(
+    0,
+    o.levels.findIndex((l) => l.effort === p.effort && (p.model === '' || l.model === p.model)),
+  );
 
-const failedAt = (source: SourceView, model: string, effort: string): CheckItemId[] | null => source.failed.find((f) => f.model === model && f.effort === effort)?.items ?? null;
+const failedAt = (source: SourceView, model: string, effort: string): CheckItemId[] | null =>
+  source.failed.find((f) => f.model === model && f.effort === effort)?.items ?? null;
 
 /**
  * 換到這一格會不會用不了：測過沒通過的是哪幾項，沒有就是 null。
@@ -45,7 +61,8 @@ export function failedItems(source: SourceView, o: ModelOption, level: Level): C
   return own ?? (o.preset && !passed ? failedAt(source, '', level.effort) : null);
 }
 /** 正在用的那一個沒通過的是哪幾項；模型留空時只看留空的紀錄。 */
-export const usedFailedItems = (source: SourceView, o: ModelOption, value: Picked): CheckItemId[] | null => (value.model === '' ? failedAt(source, '', value.effort) : failedItems(source, o, o.levels[levelAt(o, value)]));
+export const usedFailedItems = (source: SourceView, o: ModelOption, value: Picked): CheckItemId[] | null =>
+  value.model === '' ? failedAt(source, '', value.effort) : failedItems(source, o, o.levels[levelAt(o, value)]);
 
 /** 換到這個模型時用哪一格：原本的強度，不支援就不指定（第一格）；那一格沒通過就換第一個能用的。每一格都沒通過是 null。 */
 export function levelFor(source: SourceView, o: ModelOption, id: string): Level | null {

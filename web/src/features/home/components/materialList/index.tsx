@@ -2,7 +2,12 @@ import type { Attached } from '@/features/home/hooks/useMaterials.ts';
 import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';
 
-export interface MaterialListProps { list: Attached[]; /** 正在確認老師看不看得懂圖。 */ testing: boolean; disabled: boolean; onRemove(material: Attached): void }
+export interface MaterialListProps {
+  list: Attached[];
+  /** 正在確認老師看不看得懂圖。 */ testing: boolean;
+  disabled: boolean;
+  onRemove(material: Attached): void;
+}
 
 /** 附上的教材，按一下就移除；沒附上的另外說明原因。 */
 export function MaterialList({ list, testing, disabled, onRemove }: MaterialListProps) {
@@ -15,7 +20,15 @@ export function MaterialList({ list, testing, disabled, onRemove }: MaterialList
       {kept.length > 0 && (
         <div className={styles.list}>
           {kept.map((a) => (
-            <button key={a.key} type="button" className={styles.item} disabled={disabled || a.state === 'removing'} aria-label={text.materials.remove(a.name)} title={a.name} onClick={() => onRemove(a)}>
+            <button
+              key={a.key}
+              type="button"
+              className={styles.item}
+              disabled={disabled || a.state === 'removing'}
+              aria-label={text.materials.remove(a.name)}
+              title={a.name}
+              onClick={() => onRemove(a)}
+            >
               <span className={styles.name}>{a.name}</span>
               {a.state === 'checking' && <small>{a !== current ? t.waitingCheck : testing ? t.checkingImages : t.checking}</small>}
               <span aria-hidden="true">×</span>

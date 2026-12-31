@@ -7,7 +7,19 @@ import { lookup } from '@/shared/text/index.ts';
 import styles from './styles.module.css';
 
 /** 問題出在來源本身的原因：直接給老師設定。crashed 是認不出來的。 */
-const TEACHER_FAULTS = ['login', 'quota', 'model', 'network', 'start', 'lock', 'check_failed', 'too_long', 'tool', 'crashed', 'teacher_unavailable'];
+const TEACHER_FAULTS = [
+  'login',
+  'quota',
+  'model',
+  'network',
+  'start',
+  'lock',
+  'check_failed',
+  'too_long',
+  'tool',
+  'crashed',
+  'teacher_unavailable',
+];
 /** 原因已經說清楚的，不再附程式的錯誤訊息。 */
 const SELF_EXPLAINED = ['login', 'quota', 'model', 'network', 'quiet', 'slow', 'restarted', 'stopped'];
 
@@ -41,10 +53,26 @@ export function TeacherNotice({ lesson, ...actions }: TeacherNoticeProps) {
   const asWritten = AS_WRITTEN.includes(code) || (code === 'bad_plan' && lesson.language !== 'en');
   const detail = asWritten ? said : serverText(said, language);
   // 狀況變了就換一個新的，上一次「沒有送成」才不會留著
-  return <Notice key={`${kind}-${code}`} kind={kind} text={text} detail={!unusable && stopped && !SELF_EXPLAINED.includes(code) ? detail : ''} canRetry={stopped || kind === 'stalled'} fault={unusable || (stopped && TEACHER_FAULTS.includes(code))} {...actions} />;
+  return (
+    <Notice
+      key={`${kind}-${code}`}
+      kind={kind}
+      text={text}
+      detail={!unusable && stopped && !SELF_EXPLAINED.includes(code) ? detail : ''}
+      canRetry={stopped || kind === 'stalled'}
+      fault={unusable || (stopped && TEACHER_FAULTS.includes(code))}
+      {...actions}
+    />
+  );
 }
 
-interface NoticeProps extends Omit<TeacherNoticeProps, 'lesson'> { kind: 'unusable' | 'stopped' | 'stalled'; text: string; detail: string; canRetry: boolean; fault: boolean }
+interface NoticeProps extends Omit<TeacherNoticeProps, 'lesson'> {
+  kind: 'unusable' | 'stopped' | 'stalled';
+  text: string;
+  detail: string;
+  canRetry: boolean;
+  fault: boolean;
+}
 
 /** fault：問題出在來源本身，重試多半還是一樣，所以直接給老師設定。 */
 function Notice({ kind, text, detail, canRetry, fault, sending, onSend, onChangeTeacher, onSettings }: NoticeProps) {
@@ -55,9 +83,21 @@ function Notice({ kind, text, detail, canRetry, fault, sending, onSend, onChange
     <>
       <span className={styles.text} role={kind === 'stalled' ? 'status' : 'alert'}>{text}</span>
       {detail && <pre className={styles.detail}>{detail}</pre>}
-      {kind === 'stalled' && <button type="button" className="btn" disabled={sending} onClick={() => void act('wait')}>{t.keepWaiting}</button>}
-      {canRetry && <button type="button" className={kind === 'unusable' ? 'btn' : 'main'} disabled={sending} onClick={() => void act('retry')}>{retry}</button>}
-      {kind !== 'stalled' && <button type="button" className={kind === 'unusable' ? 'main' : 'btn'} onClick={onChangeTeacher}>{t.changeTeacher}</button>}
+      {kind === 'stalled' && (
+        <button type="button" className="btn" disabled={sending} onClick={() => void act('wait')}>
+          {t.keepWaiting}
+        </button>
+      )}
+      {canRetry && (
+        <button type="button" className={kind === 'unusable' ? 'btn' : 'main'} disabled={sending} onClick={() => void act('retry')}>
+          {retry}
+        </button>
+      )}
+      {kind !== 'stalled' && (
+        <button type="button" className={kind === 'unusable' ? 'main' : 'btn'} onClick={onChangeTeacher}>
+          {t.changeTeacher}
+        </button>
+      )}
       {fault && <button type="button" className="btn" onClick={onSettings}>{t.settings}</button>}
       {sent !== 'ok' && sent !== 'unconfirmed' && <span role="alert">{t.press[sent]}</span>}
     </>

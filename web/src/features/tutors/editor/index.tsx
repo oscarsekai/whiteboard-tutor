@@ -42,7 +42,17 @@ export function TutorEditor({ tutorId, lesson, onClose, onSaved, onDeleted, Test
               <input value={draft.name} placeholder={t.nameExample} autoFocus onChange={(e) => form.setName(e.target.value)} />
             </label>
             <div className={styles.colors} role="radiogroup" aria-label={t.color}>
-              {TUTOR_COLORS.map((c) => <label key={c.color} title={lookup(t.colors, c.color)} style={{ background: c.color }}><input type="radio" name="color" aria-label={lookup(t.colors, c.color)} checked={draft.color === c.color} onChange={() => form.setColor(c.color)} /></label>)}
+              {TUTOR_COLORS.map((c) => (
+                <label key={c.color} title={lookup(t.colors, c.color)} style={{ background: c.color }}>
+                  <input
+                    type="radio"
+                    name="color"
+                    aria-label={lookup(t.colors, c.color)}
+                    checked={draft.color === c.color}
+                    onChange={() => form.setColor(c.color)}
+                  />
+                </label>
+              ))}
             </div>
           </div>
         </div>
@@ -50,10 +60,19 @@ export function TutorEditor({ tutorId, lesson, onClose, onSaved, onDeleted, Test
           <textarea rows={3} value={draft.how} placeholder={t.howHint} onChange={(e) => form.setHow(e.target.value)} />
         </label>
         {tutorId === null && !draft.how && (
-          <p className={styles.examples}><span className="gray">{t.stuck}</span>{t.examples.map((x) => <button key={x.name} type="button" className="btn" onClick={() => form.fill(x)}>{x.name}</button>)}</p>
+          <p className={styles.examples}>
+            <span className="gray">{t.stuck}</span>
+            {t.examples.map((x) => (
+              <button key={x.name} type="button" className="btn" onClick={() => form.fill(x)}>
+                {x.name}
+              </button>
+            ))}
+          </p>
         )}
         <div className={styles.trial}>
-          <button type="button" className="btn" disabled={!form.canTry} onClick={form.tryOut}>{trying ? t.tryRestart : sample ? t.tryAgain : t.tryStart}</button>
+          <button type="button" className="btn" disabled={!form.canTry} onClick={form.tryOut}>
+            {trying ? t.tryRestart : sample ? t.tryAgain : t.tryStart}
+          </button>
           <span className="gray">{lesson ? t.costsLesson : t.costs}</span>
           <div className={styles.said} role="status">{said}</div>
           {form.trialProblem && <p role="alert" className={styles.why}>{form.trialProblem}{'\n'}{t.saveAnyway}</p>}
@@ -62,7 +81,11 @@ export function TutorEditor({ tutorId, lesson, onClose, onSaved, onDeleted, Test
         {!deleting && (
           <div className={styles.actions}>
             <button type="submit" className="main" disabled={!form.canSave}>{tutorId === null ? t.saveNew : t.save}</button>
-            {tutorId !== null && <button type="button" className="link" disabled={broken} onClick={() => setDeleting(true)}>{t.remove}</button>}
+            {tutorId !== null && (
+              <button type="button" className="link" disabled={broken} onClick={() => setDeleting(true)}>
+                {t.remove}
+              </button>
+            )}
           </div>
         )}
         {deleting && (

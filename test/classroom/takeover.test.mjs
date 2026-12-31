@@ -6,7 +6,8 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { jsonl, newLesson, VALID_BLUEPRINT } from '../helpers.mjs';
 import { postEvent } from '../server-helpers.mjs';
-import { asked, closeBrowser, plainTurn, withHome } from '../home-helpers.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
+import { closeBrowser, withHome } from '../home-helpers.mjs';
 import { servers, serve, post, terminalLesson } from './terminal-helpers.mjs';
 
 after(closeBrowser);

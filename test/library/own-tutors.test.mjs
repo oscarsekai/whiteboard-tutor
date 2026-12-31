@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { choices, events, makeHome, newLesson, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
-import { contract, gate, raw, until, withHome } from '../home-helpers.mjs';
+import { contract, raw, withHome } from '../home-helpers.mjs';
+import { gate, until } from '../fake-teacher.mjs';
 
 const GRANNY = { name: '阿嬤', how: '講話慢慢來，常常說「你看喔」。', color: '#f3c9c0' };
 const file = (home) => path.join(home.h.home, 'tutors.json');

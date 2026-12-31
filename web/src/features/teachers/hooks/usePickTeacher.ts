@@ -38,7 +38,8 @@ export function usePickTeacher() {
     mutationKey: PICK_KEY,
     scope: PICK_SCOPE,
     // 自己填的指令沒有模型可改，只換預設
-    mutationFn: ({ source, next }: { source: SourceView; next: Picked }) => updateDefaultTeacher(source.kind === 'command' ? { sourceId: source.id } : next),
+    mutationFn: ({ source, next }: { source: SourceView; next: Picked }) =>
+      updateDefaultTeacher(source.kind === 'command' ? { sourceId: source.id } : next),
     // 回傳 promise：重抓完才算做完，畫面不會先閃回舊的，下一個也不會被舊回應蓋掉
     onSettled: () => queryClient.invalidateQueries({ queryKey: teachersQueryOptions.queryKey }),
   });

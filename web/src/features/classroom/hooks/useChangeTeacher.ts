@@ -34,6 +34,10 @@ export function useChangeTeacher(id: string) {
     notChanged: error && variables ? explain(error, variables.choice, t) : null,
     // 只收掉已經說明過的：剛點完就收起選單時，畫面還不知道正在換，照樣要等它的結果
     dismiss: () => { if (error) reset(); },
-    change: (choice: TeacherChoice, confirmed: boolean): Promise<NotChanged | null> => mutateAsync({ choice, confirmed }).then(() => null, (e: Error) => explain(e, choice, t)),
+    change: (choice: TeacherChoice, confirmed: boolean): Promise<NotChanged | null> =>
+      mutateAsync({ choice, confirmed }).then(
+        () => null,
+        (e: Error) => explain(e, choice, t),
+      ),
   };
 }

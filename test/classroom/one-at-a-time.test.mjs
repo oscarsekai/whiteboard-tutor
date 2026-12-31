@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { choices, write } from '../helpers.mjs';
-import { asked, gate, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { asked, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { withHome } from '../home-helpers.mjs';
 
 const post = (home, id, event) => home.api('POST', `/api/lessons/${id}/events`, event);
 

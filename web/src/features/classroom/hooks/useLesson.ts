@@ -10,7 +10,8 @@ import { lookup, type Text } from '@/shared/text/index.ts';
 /** 打開時老師已經寫完：先停在上次看到的地方，等學習者按「繼續上課」。中斷、收尾沒寫成不算寫完，直接看得到原因與重試。 */
 const isWritten = ({ status, closeFailed }: LessonView): boolean => status === 'ready' || (status === 'done' && !closeFailed);
 
-const queuedText = ({ waitingFor }: LessonView, t: Text['lesson']): string => (waitingFor.length ? t.queuedBehind(waitingFor.map((l) => l.title)) : t.queued);
+const queuedText = ({ waitingFor }: LessonView, t: Text['lesson']): string =>
+  waitingFor.length ? t.queuedBehind(waitingFor.map((l) => l.title)) : t.queued;
 
 /** 白板上一張插圖要顯示什麼；src 只有畫好時才有。 */
 export interface AssetView { status: AssetEntry['status']; src: string | null }
@@ -78,7 +79,16 @@ export function useLesson(id: string) {
       },
     });
   }, [id]);
-  const assets = useMemo(() => Object.fromEntries(Object.entries(state.assets).map(([key, a]): [string, AssetView] => [key, { status: a.status, src: a.status === 'ready' && a.file ? assetUrl(id, a.file) : null }])), [id, state.assets]);
+  const assets = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(state.assets).map(([key, a]): [string, AssetView] => [
+          key,
+          { status: a.status, src: a.status === 'ready' && a.file ? assetUrl(id, a.file) : null },
+        ]),
+      ),
+    [id, state.assets],
+  );
   // 狀態一直在推，內容沒變就沿用同一個物件，展開的來源清單才不會收起來
   const { verified = null, webSources = [] } = state.lesson ?? {};
   const listed = webSources.join('\n');
@@ -87,7 +97,13 @@ export function useLesson(id: string) {
   // 推送連線被拒時瀏覽器不說原因，另外問一次
   const reason = useQuery({ queryKey: ['lesson', id], queryFn: () => getLesson(id), enabled: refused, retry: false });
   return {
-    lesson: state.lesson, inTerminal: state.lesson !== null && inTerminal(state.lesson.status), opened: state.opened, commands: state.commands, assets, lost: state.connection === 'lost', queuedText: state.lesson?.queued ? queuedText(state.lesson, t) : null,
+    lesson: state.lesson,
+    inTerminal: state.lesson !== null && inTerminal(state.lesson.status),
+    opened: state.opened,
+    commands: state.commands,
+    assets,
+    lost: state.connection === 'lost',
+    queuedText: state.lesson?.queued ? queuedText(state.lesson, t) : null,
     reviewHref: state.lesson?.hasReview ? reviewUrl(id) : null,
     webCheck, problem: refused && !reason.isFetching ? lookup(t.problem, errorCode(reason.error)) ?? t.problemDefault : null,
   };

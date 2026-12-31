@@ -2,7 +2,15 @@ import type { CheckItemId, ModelOption, SourceView } from '@shared/lesson.ts';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { SourceIcon } from '@/features/teachers/components/sourceIcon/index.tsx';
 import { isNotInstalled } from '@/features/teachers/domain/isNotInstalled/index.ts';
-import { failedItems, isOption, levelAt, levelFor, levelName, optionsOf, usedFailedItems } from '@/features/teachers/domain/models/index.ts';
+import {
+  failedItems,
+  isOption,
+  levelAt,
+  levelFor,
+  levelName,
+  optionsOf,
+  usedFailedItems,
+} from '@/features/teachers/domain/models/index.ts';
 import { useModels } from '@/features/teachers/hooks/useModels.ts';
 import type { Picked } from '@/features/teachers/types/index.ts';
 import { serverName, serverText } from '@/shared/domain/serverText/index.ts';
@@ -41,7 +49,14 @@ export function ModelPicker({ sources, value, onPick, onSettings }: Props) {
   const list = (s: SourceView) => optionsOf(s, modelsOf(s.id), value);
   const words = query.trim().toLowerCase();
   const shown = words
-    ? usable.map((s) => ({ s, options: list(s).filter((o) => `${shownName(s)} ${o.name} ${o.levels.map((l) => l.model).join(' ')}`.toLowerCase().includes(words)) })).filter((g) => g.options.length)
+    ? usable
+        .map((s) => ({
+          s,
+          options: list(s).filter((o) =>
+            `${shownName(s)} ${o.name} ${o.levels.map((l) => l.model).join(' ')}`.toLowerCase().includes(words),
+          ),
+        }))
+        .filter((g) => g.options.length)
     : viewing?.available ? [{ s: viewing, options: list(viewing) }] : [];
   const inUse = usable.find((s) => s.id === value?.sourceId);
   const option = inUse && value ? list(inUse).find((o) => isOption(o, value.model)) : undefined;
@@ -125,20 +140,48 @@ export function ModelPicker({ sources, value, onPick, onSettings }: Props) {
     <div onKeyDown={move}>
       <div className={styles.search}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-        <input type="text" value={query} placeholder={t.searchHint} aria-label={t.search} autoComplete="off" spellCheck={false} onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && words) { e.preventDefault(); enter(); } }} />
+        <input
+          type="text"
+          value={query}
+          placeholder={t.searchHint}
+          aria-label={t.search}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && words) {
+              e.preventDefault();
+              enter();
+            }
+          }}
+        />
       </div>
       <div className={styles.columns}>
         <div className={styles.sources} role="group" aria-label={t.which}>
           {sources.map((s) => (
-            <button key={s.id} type="button" className={s.available ? undefined : styles.off} aria-label={s.available ? shownName(s) : t.sourceProblem(shownName(s), reason(s))} title={s.available ? shownName(s) : t.sourceProblem(shownName(s), reason(s))} aria-pressed={!words && s.id === viewing?.id} onClick={() => { setQuery(''); setTab(s.id); }}>
+            <button
+              key={s.id}
+              type="button"
+              className={s.available ? undefined : styles.off}
+              aria-label={s.available ? shownName(s) : t.sourceProblem(shownName(s), reason(s))}
+              title={s.available ? shownName(s) : t.sourceProblem(shownName(s), reason(s))}
+              aria-pressed={!words && s.id === viewing?.id}
+              onClick={() => {
+                setQuery('');
+                setTab(s.id);
+              }}
+            >
               <SourceIcon source={s} />
               <small>{shownName(s)}</small>
               {!s.available && <small>{isNotInstalled(s) ? t.notInstalled : t.unusable}</small>}
             </button>
           ))}
           <button type="button" className={styles.gear} aria-label={t.settingsHint} title={t.settingsHint} onClick={onSettings}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+              <circle cx="15" cy="7" r="2" />
+              <circle cx="9" cy="17" r="2" />
+            </svg>
           </button>
         </div>
         <div className={styles.models} role="group" aria-label={t.models}>
@@ -148,9 +191,23 @@ export function ModelPicker({ sources, value, onPick, onSettings }: Props) {
           {shown.map(({ s, options }) => options.map((o) => {
             const on = value?.sourceId === s.id && isOption(o, value.model);
             const none = target(s, o) === null;
-            const failed = on && value ? usedFailedItems(s, o, value) : none ? [...new Set(o.levels.flatMap((l) => failedItems(s, o, l) ?? []))] : null;
+            const failed =
+              on && value
+                ? usedFailedItems(s, o, value)
+                : none
+                  ? [...new Set(o.levels.flatMap((l) => failedItems(s, o, l) ?? []))]
+                  : null;
             return (
-              <button key={`${s.id} ${o.name} ${o.levels[0].model}`} type="button" data-row aria-pressed={on} disabled={none && !on} onClick={() => { if (!on) choose(s, o); }}>
+              <button
+                key={`${s.id} ${o.name} ${o.levels[0].model}`}
+                type="button"
+                data-row
+                aria-pressed={on}
+                disabled={none && !on}
+                onClick={() => {
+                  if (!on) choose(s, o);
+                }}
+              >
                 {words && <SourceIcon source={s} size={16} />}
                 <span>{serverName(o.name, language)}{failed && <small>{t.failed(names(failed))}{on && !none ? t.retest : ''}</small>}</span>
                 {on && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg>}
@@ -165,9 +222,26 @@ export function ModelPicker({ sources, value, onPick, onSettings }: Props) {
         <>
           <div className={styles.effort}>
             <b>{levelName(option.levels[at].id, t.levels)}</b>
-            <input type="range" aria-label={t.effort} aria-valuetext={levelName(option.levels[at].id, t.levels)} min={0} max={option.levels.length - 1} step={1} value={at} style={track(at, option.levels.length - 1)} onKeyDown={step} onChange={(e) => slide(Number(e.target.value))} />
+            <input
+              type="range"
+              aria-label={t.effort}
+              aria-valuetext={levelName(option.levels[at].id, t.levels)}
+              min={0}
+              max={option.levels.length - 1}
+              step={1}
+              value={at}
+              style={track(at, option.levels.length - 1)}
+              onKeyDown={step}
+              onChange={(e) => slide(Number(e.target.value))}
+            />
           </div>
-          {blocked.length > 0 && <ul className={styles.blocked}>{blocked.map((b) => <li key={b.id}>{t.blocked(levelName(b.id, t.levels), names(b.items))}</li>)}</ul>}
+          {blocked.length > 0 && (
+            <ul className={styles.blocked}>
+              {blocked.map((b) => (
+                <li key={b.id}>{t.blocked(levelName(b.id, t.levels), names(b.items))}</li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </div>

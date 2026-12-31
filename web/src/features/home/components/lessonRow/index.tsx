@@ -6,7 +6,17 @@ import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';
 
 /** 課程紀錄的一堂課：打開、改名、刪除。onDelete 在按下刪除時叫，byKeyboard 是用鍵盤按的；onDeleted 在刪掉之後叫，這一列已經不在了。 */
-export function LessonRow({ row, onRename, onDelete, onDeleted }: { row: Row; onRename(): void; onDelete(byKeyboard: boolean): void; onDeleted(): void }) {
+export function LessonRow({
+  row,
+  onRename,
+  onDelete,
+  onDeleted,
+}: {
+  row: Row;
+  onRename(): void;
+  onDelete(byKeyboard: boolean): void;
+  onDeleted(): void;
+}) {
   const { home: t } = useText();
   const { id, title, about, terminalUrl } = row;
   const { busy, problem, remove } = useLessonChange(id, onDeleted);
@@ -24,7 +34,18 @@ export function LessonRow({ row, onRename, onDelete, onDeleted }: { row: Row; on
       {!row.locked && (
         <span className={styles.actions}>
           <button type="button" aria-label={t.renameOne(title)} title={t.rename} onClick={onRename}><Icon name="pencil" /></button>
-          <button type="button" aria-label={t.removeOne(title)} title={t.remove} aria-disabled={busy} onClick={(e) => { onDelete(e.detail === 0); remove(); }}><Icon name="bin" /></button>
+          <button
+            type="button"
+            aria-label={t.removeOne(title)}
+            title={t.remove}
+            aria-disabled={busy}
+            onClick={(e) => {
+              onDelete(e.detail === 0);
+              remove();
+            }}
+          >
+            <Icon name="bin" />
+          </button>
         </span>
       )}
       {problem && <small role="alert" className={styles.problem}>{problem}</small>}

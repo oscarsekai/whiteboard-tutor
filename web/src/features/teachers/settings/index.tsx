@@ -20,7 +20,14 @@ export function TeacherSettings({ onClose }: TeacherSettingsProps) {
   return (
     <Dialog title={t.title} onClose={onClose}>
       {settings.status === 'pending' && <p className="gray">{t.loading}</p>}
-      {settings.status === 'error' && <p role="alert">{t.unread}<button type="button" className="link" onClick={() => void settings.retry()}>{retry}</button></p>}
+      {settings.status === 'error' && (
+        <p role="alert">
+          {t.unread}
+          <button type="button" className="link" onClick={() => void settings.retry()}>
+            {retry}
+          </button>
+        </p>
+      )}
       {settings.list && <Sources list={settings.list} settings={settings} onUsed={onClose} />}
     </Dialog>
   );
@@ -37,7 +44,8 @@ function Sources({ list, settings, onUsed }: { list: TeacherList; settings: Teac
   const [version, setVersion] = useState(0);
   const sources = list.sources.filter((s) => s.kind === kind);
   const usable = kind === 'agent' ? sources.filter((s) => s.available) : sources;
-  const chosen = picked === '' ? null : usable.find((s) => s.id === picked) ?? usable.find((s) => s.id === list.defaultId) ?? usable[0] ?? null;
+  const chosen =
+    picked === '' ? null : (usable.find((s) => s.id === picked) ?? usable.find((s) => s.id === list.defaultId) ?? usable[0] ?? null);
   const pick = (id: string | null) => {
     settings.clearProblem();
     setPicked(id);
@@ -47,18 +55,55 @@ function Sources({ list, settings, onUsed }: { list: TeacherList; settings: Teac
   return (
     <>
       <div className={styles.tabs} role="group" aria-label={t.kindLabel}>
-        {KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); pick(null); }}>{t.kinds[k]}</button>)}
+        {KINDS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => {
+              setKind(k);
+              pick(null);
+            }}
+          >
+            {t.kinds[k]}
+          </button>
+        ))}
       </div>
       {/* 自己填的不能用時還是點得開，才能修改或刪除 */}
-      {sources.map((s) => <SourceOption key={s.id} source={s} chosen={s === chosen} disabled={!s.available && s.kind === 'agent'} mark={s === inUse ? t.inUse : null} onChoose={() => pick(s.id)} />)}
-      {kind !== 'agent' && sources.length > 0 && <button type="button" className={`btn ${styles.add}`} aria-pressed={chosen === null} onClick={() => pick('')}>{t.add}</button>}
+      {sources.map((s) => (
+        <SourceOption
+          key={s.id}
+          source={s}
+          chosen={s === chosen}
+          disabled={!s.available && s.kind === 'agent'}
+          mark={s === inUse ? t.inUse : null}
+          onChoose={() => pick(s.id)}
+        />
+      ))}
+      {kind !== 'agent' && sources.length > 0 && (
+        <button type="button" className={`btn ${styles.add}`} aria-pressed={chosen === null} onClick={() => pick('')}>
+          {t.add}
+        </button>
+      )}
       {kind === 'agent' && !usable.length && <p>{t.noAgents}</p>}
       {lockReason && <p role="alert">{t.lock(serverText(lockReason, language) || t.checkProblem.agent.lock)}</p>}
       {(chosen || (kind !== 'agent' && !lockReason)) && (
         <SourcePanel
-          key={`${kind}-${chosen?.id}-${version}`} kind={kind} source={chosen} inUse={chosen !== null && chosen === inUse} busy={settings.busy}
+          key={`${kind}-${chosen?.id}-${version}`}
+          kind={kind}
+          source={chosen}
+          inUse={chosen !== null && chosen === inUse}
+          busy={settings.busy}
           onApply={async (input, goal) => {
-            const result = await settings.apply({ source: chosen, input, goal, onSaved: (id) => { setPicked(id); setVersion((v) => v + 1); } });
+            const result = await settings.apply({
+              source: chosen,
+              input,
+              goal,
+              onSaved: (id) => {
+                setPicked(id);
+                setVersion((v) => v + 1);
+              },
+            });
             if (result.used) onUsed();
             return result;
           }}

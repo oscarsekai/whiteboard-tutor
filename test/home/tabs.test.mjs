@@ -1,7 +1,8 @@
 // 同一個瀏覽器對同一個網站最多 6 條連線：背景的上課分頁要放掉推送連線，切回來再接上。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { closeBrowser, until, withHome } from '../home-helpers.mjs';
+import { closeBrowser, withHome } from '../home-helpers.mjs';
+import { until } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { COMMAND_TEACHER, fakeComputer } from '../home-helpers.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
+import { fakeComputer } from '../home-helpers.mjs';
 
 export const list = async (home) => (await home.api('GET', '/api/teachers')).json;
 

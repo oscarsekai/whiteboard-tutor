@@ -22,15 +22,21 @@ export const SourceOption = ({ source, chosen, disabled, mark, onChoose }: Props
   const name = serverName(source.name, language);
   const guide = isNotInstalled(source) ? INSTALL_GUIDES[source.id] : undefined;
   return (
-  <div className={styles.row}>
-  <button type="button" className={styles.option} aria-pressed={chosen} disabled={disabled} onClick={onChoose}>
-    <span className={styles.text}>
-      <b>{name}</b>
-      <small>{source.available ? [source.model || (source.kind === 'agent' && t.ownDefault), checkText(source, t), !source.canSearch && t.cantSearch].filter(Boolean).join(t.separator) : serverText(source.reason ?? '', language) || t.unusable}</small>
-    </span>
-    {mark && <span className={styles.mark}>{mark}</span>}
-  </button>
-  {guide && <a href={guide} target="_blank" rel="noopener noreferrer" aria-label={t.installGuideFor(name)}>{t.installGuide}</a>}
-  </div>
-  );
-};
+    <div className={styles.row}>
+      <button type="button" className={styles.option} aria-pressed={chosen} disabled={disabled} onClick={onChoose}>
+        <span className={styles.text}>
+          <b>{name}</b>
+          <small>
+            {source.available
+              ? [source.model || (source.kind === 'agent' && t.ownDefault), checkText(source, t), !source.canSearch && t.cantSearch]
+                  .filter(Boolean)
+                  .join(t.separator)
+              : serverText(source.reason ?? '', language) || t.unusable}
+          </small>
+        </span>
+        {mark && <span className={styles.mark}>{mark}</span>}
+      </button>
+      {guide && <a href={guide} target="_blank" rel="noopener noreferrer" aria-label={t.installGuideFor(name)}>{t.installGuide}</a>}
+      </div>
+      );
+    };

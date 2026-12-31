@@ -42,8 +42,17 @@ export function ChangeTeacher({ anchor, current, changing, notChanged, onChange,
   return (
     <Popover anchor={anchor} label={lesson.changeModel} onClose={onClose}>
       {status === 'pending' && <p className={styles.note}>{t.loadingModels}</p>}
-      {status === 'error' && <p role="alert" className={styles.note}>{t.unread}<button type="button" className="link" onClick={() => void retry()}>{retryText}</button></p>}
-      {status === 'success' && <ModelPicker sources={sources} value={value} onPick={(_source, next) => pick(next)} onSettings={onSettings} />}
+      {status === 'error' && (
+        <p role="alert" className={styles.note}>
+          {t.unread}
+          <button type="button" className="link" onClick={() => void retry()}>
+            {retryText}
+          </button>
+        </p>
+      )}
+      {status === 'success' && (
+        <ModelPicker sources={sources} value={value} onPick={(_source, next) => pick(next)} onSettings={onSettings} />
+      )}
       {notChanged && <p role="alert" className={styles.note}>{notChanged}</p>}
       {changing && <Slow />}
     </Popover>

@@ -91,6 +91,7 @@ npm run typecheck
 npm test
 ```
 
+- Where things are: `bin/` starts the programs, `server/` is the back end, `web/` the home page and lesson page, `player/` the whiteboard player, `shared/` the rules both sides use, `references/` the teacher’s rules, and `test/` follows the same folders. [AGENTS.md](AGENTS.md) (in Chinese) goes into each one.
 - `npm test` uses a fake teacher and a fake picture service, never a real AI. Tests that need the file lock are skipped, with the reason, on computers without one.
 - `npm run check-teachers` uses real AI to check the three agents on your computer: it runs the source test, writes one turn, and confirms that they can’t read your personal rules or history. **It uses your AI quota.** To check only one: `npm run check-teachers -- claude` (or `codex`, `agy`).
 

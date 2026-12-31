@@ -14,5 +14,11 @@ import { lookup } from '@/shared/text/index.ts';
 export function useTakeover(id: string) {
   const { lesson: t } = useText();
   const { mutate, isPending, error } = useMutation({ mutationFn: () => createTakeover(id) });
-  return { taking: isPending, problem: error ? lookup(t.takeoverProblem, errorCode(error)) ?? t.takeoverProblemDefault : null, take: () => { if (!isPending) mutate(); } };
+  return {
+    taking: isPending,
+    problem: error ? (lookup(t.takeoverProblem, errorCode(error)) ?? t.takeoverProblemDefault) : null,
+    take: () => {
+      if (!isPending) mutate();
+    },
+  };
 }

@@ -1,6 +1,7 @@
 // 換模型與強度：沒通過的不收、一次存好、只改這一堂。設計 T13、T60、T69。
 import assert from 'node:assert/strict';
-import { contract, until, withHome } from '../home-helpers.mjs';
+import { contract, withHome } from '../home-helpers.mjs';
+import { until } from '../fake-teacher.mjs';
 
 const source = async (home, id) => (await home.api('GET', '/api/teachers')).json.sources.find((s) => s.id === id);
 

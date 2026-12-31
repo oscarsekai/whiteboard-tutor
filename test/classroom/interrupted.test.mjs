@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { choices, commands, PLAN_PARTS, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
-import { asked, closeBrowser, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { asked, plainTurn, until } from '../fake-teacher.mjs';
+import { closeBrowser, withHome } from '../home-helpers.mjs';
 import { item, saved, bad, again } from './recover-helpers.mjs';
 
 after(closeBrowser);

@@ -34,7 +34,11 @@ export function useTutorChoice() {
   if (query.isError) problem = t.tutorsUnread;
   else if (save.error) problem = errorCode(save.error) === 'tutor_deleted' ? t.tutorDeleted : t.tutorNotChanged;
   return {
-    tutors, tutor: shownId === null ? null : findTutor(tutors, shownId), newLessonTutorId: customBroken ? picking : shownId, customBroken, problem,
+    tutors,
+    tutor: shownId === null ? null : findTutor(tutors, shownId),
+    newLessonTutorId: customBroken ? picking : shownId,
+    customBroken,
+    problem,
     choose: (id: string): Promise<boolean> => save.mutateAsync(id).then(() => true, () => false),
   };
 }

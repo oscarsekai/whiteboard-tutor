@@ -6,7 +6,12 @@ import type { Sent } from './useLessonActions.ts';
 /** 這些狀態老師停著，可以從頭重播。 */
 const REPLAYABLE: LessonView['status'][] = ['ready', 'interrupted', 'done'];
 
-interface Visit { latest: LessonView | null; opened: Opened | null; send(event: LearnerEvent): Promise<Sent>; saveSeen(count: number): Promise<void> }
+interface Visit {
+  latest: LessonView | null;
+  opened: Opened | null;
+  send(event: LearnerEvent): Promise<Sent>;
+  saveSeen(count: number): Promise<void>;
+}
 
 /**
  * 這一次打開課程頁的進度：停著、接著上、從頭重播、再繼續上。

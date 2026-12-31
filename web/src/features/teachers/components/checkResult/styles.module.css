@@ -3,5 +3,14 @@
 .result li::before { content: '✓ '; color: var(--green); }
 .result li[data-ok='false']::before { content: '✗ '; color: var(--red); }
 .result li span { display: block; padding-left: 1.2em; }
-.detail { max-height: 8em; margin: 2px 0 4px; padding-left: 1.2em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; color: var(--graphite); }
+.detail {
+  max-height: 8em;
+  margin: 2px 0 4px;
+  padding-left: 1.2em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--graphite);
+}
 .bad { font-weight: 700; color: var(--red); }

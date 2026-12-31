@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { sendTurn } from '../helpers.mjs';
-import { attach, closeBrowser, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { attach, closeBrowser, withHome } from '../home-helpers.mjs';
+import { plainTurn, until } from '../fake-teacher.mjs';
 import { post, homeFile, edit, terminalLesson } from './saved-lesson-helpers.mjs';
 
 after(closeBrowser);

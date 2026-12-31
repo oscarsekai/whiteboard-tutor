@@ -18,7 +18,8 @@ export interface Changed { used: boolean; rejected: SourceView | null }
 const NOTHING: Changed = { used: false, rejected: null };
 
 function problemText(e: Error, { teachers: t, list }: Text): string {
-  const places = e instanceof ApiError ? e.items.flatMap((i) => (isPlaceProblem(i.reason) ? [t.placeProblem(i.name, t.places[i.reason])] : [])) : [];
+  const places =
+    e instanceof ApiError ? e.items.flatMap((i) => (isPlaceProblem(i.reason) ? [t.placeProblem(i.name, t.places[i.reason])] : [])) : [];
   return places.length ? list(places) : lookup(t.problem, errorCode(e)) ?? t.problemDefault;
 }
 
@@ -38,7 +39,17 @@ export function useTeacherSettings() {
   const query = useQuery(teachersQueryOptions);
   const { queryKey } = teachersQueryOptions;
   const keep = (list: TeacherList) => queryClient.setQueryData(queryKey, list);
-  const keepOne = (view: SourceView) => queryClient.setQueryData(queryKey, (list) => list && { ...list, sources: list.sources.some((s) => s.id === view.id) ? list.sources.map((s) => (s.id === view.id ? view : s)) : [...list.sources, view] });
+  const keepOne = (view: SourceView) =>
+    queryClient.setQueryData(
+      queryKey,
+      (list) =>
+        list && {
+          ...list,
+          sources: list.sources.some((s) => s.id === view.id)
+            ? list.sources.map((s) => (s.id === view.id ? view : s))
+            : [...list.sources, view],
+        },
+    );
 
   const change = useMutation({
     mutationKey: CHANGE_KEY,

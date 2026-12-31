@@ -19,4 +19,5 @@ export const removeTeacher = (id: string) => request<TeacherList>('DELETE', at(i
 /** 測一個來源，最久要幾分鐘；結果在回傳的 check。沒給 input 是測已存的；有給就測改過之後的，通過才存。錯誤：ApiError（不能用時 teacher_unavailable）。副作用：真的呼叫老師，記住結果。 */
 export const createTeacherTest = (id: string, input?: SourceInput) => request<SourceView>('POST', `${at(id)}/test`, { input });
 /** 設成新課要用的，有給模型、強度就一起換。錯誤：ApiError（測過沒通過是 check_failed），這時兩樣都沒變。副作用：之後新開的課都用它。 */
-export const updateDefaultTeacher = ({ sourceId: id, model, effort }: TeacherChoice) => request<TeacherList>('PUT', '/api/teachers/default', { id, model, effort });
+export const updateDefaultTeacher = ({ sourceId: id, model, effort }: TeacherChoice) =>
+  request<TeacherList>('PUT', '/api/teachers/default', { id, model, effort });

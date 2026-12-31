@@ -108,7 +108,10 @@ export const PLAN_PARTS = {
   查證來源: 'https://redis.io/docs/\n/tmp/notes.pdf',
   完整解答: '假設每秒 10 萬次請求、每次 0.01 毫秒，單執行緒 1 秒內做得完（100000 × 0.01ms = 1s）。\nNode.js 靠 event loop 等 I/O。',
 };
-export const plan = (parts = {}) => `${Object.entries({ ...PLAN_PARTS, ...parts }).map(([title, text]) => `## ${title}\n${text}`).join('\n\n')}\n`;
+export const plan = (parts = {}) =>
+  `${Object.entries({ ...PLAN_PARTS, ...parts })
+    .map(([title, text]) => `## ${title}\n${text}`)
+    .join('\n\n')}\n`;
 export const VALID_BLUEPRINT = plan();
 
 /** 建一堂課並寫好教案，回傳資料夾。 */
@@ -126,9 +129,19 @@ export function newLesson(h, title = 'Redis 為什麼快？', { plan = true } = 
 export const jsonl = (cmds) => cmds.map((c) => JSON.stringify(c)).join('\n') + '\n';
 
 export const choices = (options = ['繼續', '換個例子'], about = 'next') => ({ do: 'ask', about, options });
-export const write = (id, html, board = 'redis_arch', title) => ({ do: 'note', id, board, ...(title ? { title } : {}), place: 'body', html });
+export const write = (id, html, board = 'redis_arch', title) => ({
+  do: 'note',
+  id,
+  board,
+  ...(title ? { title } : {}),
+  place: 'body',
+  html,
+});
 /** 題目：以考題或自己寫結尾的回合一定要有。 */
-export const question = (id, html = '<p>選哪一個？</p>', board = 'redis_arch', title) => ({ ...write(id, html, board, title), place: 'question' });
+export const question = (id, html = '<p>選哪一個？</p>', board = 'redis_arch', title) => ({
+  ...write(id, html, board, title),
+  place: 'question',
+});
 export const say = (words) => ({ do: 'say', words });
 
 const turnArgs = (dir, { final = false, part = false }) => ['turn', dir, '-', ...(final ? ['--final'] : []), ...(part ? ['--part'] : [])];

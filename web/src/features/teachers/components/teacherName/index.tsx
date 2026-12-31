@@ -18,5 +18,13 @@ export function TeacherName({ choice }: { choice: TeacherChoice }) {
   if (!source || !p) return <span>{listed === 'success' ? t.deletedSource : '…'}</span>;
   const option = status(source.id) === 'loading' ? undefined : optionsOf(source, modelsOf(source.id), p).find((o) => isOption(o, p.model));
   const level = option?.levels[levelAt(option, p)]?.id;
-  return <span className={styles.name}><SourceIcon source={source} size={18} /><span>{serverName(option?.name ?? source.name, language)}{level && <small>{levelName(level, t.levels)}</small>}</span></span>;
+  return (
+    <span className={styles.name}>
+      <SourceIcon source={source} size={18} />
+      <span>
+        {serverName(option?.name ?? source.name, language)}
+        {level && <small>{levelName(level, t.levels)}</small>}
+      </span>
+    </span>
+  );
 }

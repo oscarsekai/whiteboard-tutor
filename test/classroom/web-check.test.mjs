@@ -5,7 +5,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
 import { choices, plan, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
-import { addModel, closeBrowser, gate, plainTurn, until, withHome, withModel } from '../home-helpers.mjs';
+import { addModel } from '../fake-model.mjs';
+import { closeBrowser, withHome, withModel } from '../home-helpers.mjs';
+import { gate, plainTurn, until } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

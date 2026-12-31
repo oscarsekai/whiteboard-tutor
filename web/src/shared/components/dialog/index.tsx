@@ -6,7 +6,17 @@ import styles from './styles.module.css';
  * 蓋在目前頁面上的對話框：Esc、點外面、按「關閉」都會收起，焦點回到原本的按鈕（瀏覽器的 dialog 內建）。
  * 錯誤：無。副作用：打開時把焦點移進對話框；careful 時停在「關閉」上，連按 Enter 不會直接做下去。
  */
-export function Dialog({ title, careful = false, onClose, children }: { title: string; careful?: boolean; onClose(): void; children: ReactNode }) {
+export function Dialog({
+  title,
+  careful = false,
+  onClose,
+  children,
+}: {
+  title: string;
+  careful?: boolean;
+  onClose(): void;
+  children: ReactNode;
+}) {
   const t = useText();
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -20,7 +30,21 @@ export function Dialog({ title, careful = false, onClose, children }: { title: s
     return () => dialog?.close();
   }, [careful]);
   return (
-    <dialog ref={ref} className={styles.dialog} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onPointerDown={(e) => { pressedOutside.current = e.target === e.currentTarget; }} onClick={(e) => { if (e.target === e.currentTarget && pressedOutside.current) onClose(); }}>
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onPointerDown={(e) => {
+        pressedOutside.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && pressedOutside.current) onClose();
+      }}
+    >
       <div className={styles.body}>
         <h2>{title}</h2>
         {children}

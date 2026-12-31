@@ -9,7 +9,15 @@ import { useLessonSearch } from '@/features/home/hooks/useLessonSearch.ts';
 import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';
 
-interface Props { id: string; open: boolean; lessons: LessonSummary[]; unreadable: number; loaded: boolean; onNew(): void; /** 按下刪除時叫；byKeyboard 是用鍵盤按的。 */ onDelete(id: string, byKeyboard: boolean): void }
+interface Props {
+  id: string;
+  open: boolean;
+  lessons: LessonSummary[];
+  unreadable: number;
+  loaded: boolean;
+  onNew(): void;
+  /** 按下刪除時叫；byKeyboard 是用鍵盤按的。 */ onDelete(id: string, byKeyboard: boolean): void;
+}
 
 /** 左邊的課程紀錄欄：開新課、找以前的課、依日期分組的課、改名、刪除；最下面換到最近刪除。 */
 export function LessonRecords({ id, open, lessons, unreadable, loaded, onNew, onDelete }: Props) {
@@ -39,15 +47,32 @@ export function LessonRecords({ id, open, lessons, unreadable, loaded, onNew, on
             {search.groups.map((g, i) => (
               <section key={g.name}>
                 <h2 id={`${heading}${i}`}>{g.name}</h2>
-                <ul aria-labelledby={`${heading}${i}`}>{g.rows.map((row) => <li key={row.id}><LessonRow row={row} onRename={() => setRenaming(row)} onDelete={(byKeyboard) => onDelete(row.id, byKeyboard)} onDeleted={keepFocus} /></li>)}</ul>
+                <ul aria-labelledby={`${heading}${i}`}>
+                  {g.rows.map((row) => (
+                    <li key={row.id}>
+                      <LessonRow
+                        row={row}
+                        onRename={() => setRenaming(row)}
+                        onDelete={(byKeyboard) => onDelete(row.id, byKeyboard)}
+                        onDeleted={keepFocus}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </section>
             ))}
-            {loaded && !search.groups.length && (search.notFound || !unreadable) && <p className={styles.none}>{search.notFound ? t.notFound : t.noLessons}</p>}
+            {loaded && !search.groups.length && (search.notFound || !unreadable) && (
+              <p className={styles.none}>{search.notFound ? t.notFound : t.noLessons}</p>
+            )}
             {unreadable > 0 && <p className={styles.none}>{t.unreadable(unreadable)}</p>}
           </>
         )}
       </div>
-      <button type="button" className={`${styles.wide} ${styles.switch}`} onClick={() => setShowing(showing === 'deleted' ? 'lessons' : 'deleted')}>
+      <button
+        type="button"
+        className={`${styles.wide} ${styles.switch}`}
+        onClick={() => setShowing(showing === 'deleted' ? 'lessons' : 'deleted')}
+      >
         <Icon name={showing === 'deleted' ? 'back' : 'bin'} />{showing === 'deleted' ? t.backToRecords : t.deleted}
       </button>
       {renaming && <RenameDialog id={renaming.id} title={renaming.title} onDone={renamed} onClose={() => setRenaming(null)} />}

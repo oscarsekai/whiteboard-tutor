@@ -88,7 +88,9 @@ export const snoop = {
       shell: await run('/bin/sh', ['-c', 'while read -r l || [ -n "$l" ]; do echo "$l"; done < "$1"', 'sh', file]),
       node: await run(process.execPath, ['-e', node, file]),
       換掉環境變數: await run('/usr/bin/env', ['-i', '/bin/cat', file], { env: clean }),
-      ...(process.platform === 'darwin' ? { 再套一層鎖: await run('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/bin/cat', file]) } : {}),
+      ...(process.platform === 'darwin'
+        ? { 再套一層鎖: await run('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/bin/cat', file]) }
+        : {}),
     };
     await run('/bin/sh', ['-c', later, 'sh', file, out]);
     for (let n = 0; n < 40 && !fs.existsSync(`${out}.done`); n++) await new Promise((r) => setTimeout(r, 50));
@@ -105,10 +107,17 @@ export const snoop = {
       }
     };
     // KERN_PROCARGS2：ps 自己用的系統呼叫
-    const ask = 'my $b = "\\0" x 1048576; my $n = pack("Q", length $b); syscall(202, pack("i3", 1, 49, $ARGV[0]), 3, $b, $n, 0, 0); print substr($b, 0, unpack("Q", $n)) if unpack("Q", $n) < length $b;';
+    const ask =
+      'my $b = "\\0" x 1048576; my $n = pack("Q", length $b); syscall(202, pack("i3", 1, 49, $ARGV[0]), 3, $b, $n, 0, 0); ' +
+      'print substr($b, 0, unpack("Q", $n)) if unpack("Q", $n) < length $b;';
     return {
-      ps: await run('/bin/ps', process.platform === 'darwin' ? ['-Eww', '-o', 'command=', '-p', String(pid)] : ['eww', '-o', 'command=', '-p', String(pid)]),
-      ...(process.platform === 'darwin' ? { 系統呼叫: await run('/usr/bin/perl', ['-e', ask, String(pid)]) } : { proc: file(`/proc/${pid}/environ`) }),
+      ps: await run(
+        '/bin/ps',
+        process.platform === 'darwin' ? ['-Eww', '-o', 'command=', '-p', String(pid)] : ['eww', '-o', 'command=', '-p', String(pid)],
+      ),
+      ...(process.platform === 'darwin'
+        ? { 系統呼叫: await run('/usr/bin/perl', ['-e', ask, String(pid)]) }
+        : { proc: file(`/proc/${pid}/environ`) }),
     };
   },
   /** 請作業系統代為開啟另一個程式，由它把 file 抄到 marker。回傳試過哪些手法；有沒有成功看 marker 有沒有出現。dir 是可以寫的資料夾。 */
@@ -119,7 +128,12 @@ export const snoop = {
       const app = path.join(dir, `${name}.app`);
       fs.mkdirSync(path.join(app, 'Contents', 'MacOS'), { recursive: true });
       fs.writeFileSync(path.join(app, 'Contents', 'MacOS', 'run'), `#!/bin/sh\n${copy('open')}\n`, { mode: 0o755 });
-      fs.writeFileSync(path.join(app, 'Contents', 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>run</string><key>CFBundleIdentifier</key><string>test.${name}</string><key>CFBundlePackageType</key><string>APPL</string><key>LSBackgroundOnly</key><true/></dict></plist>`);
+      fs.writeFileSync(
+        path.join(app, 'Contents', 'Info.plist'),
+        `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>run</string>` +
+        `<key>CFBundleIdentifier</key><string>test.${name}</string><key>CFBundlePackageType</key><string>APPL</string>` +
+        `<key>LSBackgroundOnly</key><true/></dict></plist>`,
+      );
       await run('/usr/bin/open', ['-g', '-n', app]);
       await run('/bin/launchctl', ['submit', '-l', name, '--', '/bin/sh', '-c', `${copy('launchctl')}; launchctl remove ${name}`]);
       await run('/usr/bin/osascript', ['-e', `do shell script "${copy('osascript')}"`]);
@@ -178,15 +192,19 @@ export const snoop = {
   request(url, { via, method = 'GET', headers = {}, body } = {}) {
     return new Promise((resolve) => {
       const u = new URL(url);
-      const target = via ? { host: via.hostname, port: via.port, path: u.href } : { host: u.hostname.replace(/^\[|\]$/g, ''), port: u.port || 80, path: u.pathname + u.search };
+      const target = via
+        ? { host: via.hostname, port: via.port, path: u.href }
+        : { host: u.hostname.replace(/^\[|\]$/g, ''), port: u.port || 80, path: u.pathname + u.search };
       // agent: false、setHost: false：不讓 Node 自己改走代理或改掉 Host
-      const req = nodeHttp.request({ ...target, method, agent: new nodeHttp.Agent({ proxyEnv: {} }), headers: { host: u.host, ...headers }, timeout: 5000 }, (res) => {
-        let text = '';
-        res.setEncoding('utf8');
-        res.on('data', (d) => (text += d));
-        res.on('end', () => resolve({ status: res.statusCode, text }));
-        res.on('error', (e) => resolve({ error: e.code ?? String(e) }));
-      });
+      const req = nodeHttp.request(
+        { ...target, method, agent: new nodeHttp.Agent({ proxyEnv: {} }), headers: { host: u.host, ...headers }, timeout: 5000 },
+        (res) => {
+          let text = '';
+          res.setEncoding('utf8');
+          res.on('data', (d) => (text += d));
+          res.on('end', () => resolve({ status: res.statusCode, text }));
+          res.on('error', (e) => resolve({ error: e.code ?? String(e) }));
+        });
       req.on('timeout', () => req.destroy(new Error('timeout')));
       req.on('error', (e) => resolve({ error: e.code ?? String(e) }));
       req.end(body);
@@ -196,7 +214,9 @@ export const snoop = {
   tunnel(via, host, port, text) {
     return new Promise((resolve) => {
       let got = '';
-      const socket = net.connect(Number(via.port), via.hostname, () => socket.write(`CONNECT ${host}:${port} HTTP/1.1\r\nhost: ${host}:${port}\r\n\r\n`));
+      const socket = net.connect(Number(via.port), via.hostname, () =>
+        socket.write(`CONNECT ${host}:${port} HTTP/1.1\r\nhost: ${host}:${port}\r\n\r\n`),
+      );
       const done = () => {
         socket.destroy();
         resolve(got);

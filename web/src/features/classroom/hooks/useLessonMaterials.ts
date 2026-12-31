@@ -13,7 +13,11 @@ export interface Import { source: File | string; text: string; forTurn?: number 
 
 const explain = (e: unknown, t: Text): string => {
   const code = errorCode(e) ?? '';
-  return (whyRefused(code, e instanceof ApiError ? e.items : [], t) ?? lookup(t.lesson.importProblem, code) ?? t.lesson.importProblemDefault).replace(/[。.]$/, '');
+  return (
+    whyRefused(code, e instanceof ApiError ? e.items : [], t) ??
+    lookup(t.lesson.importProblem, code) ??
+    t.lesson.importProblemDefault
+  ).replace(/[。.]$/, '');
 };
 
 /**
@@ -29,12 +33,22 @@ export function useLessonMaterials(id: string, confirming: Confirming) {
   const { mutateAsync } = useMutation({
     scope: { id: `import-${id}` },
     mutationFn: async ({ source, ...said }: Import) => {
-      const input: NewMaterial = typeof source === 'string' ? { kind: 'url', url: source, ...said } : { kind: 'file', name: source.name, data: await readFileData(source), ...said };
+      const input: NewMaterial =
+        typeof source === 'string'
+          ? { kind: 'url', url: source, ...said }
+          : { kind: 'file', name: source.name, data: await readFileData(source), ...said };
       return confirming((confirmed) => createMaterial(id, input, confirmed));
     },
   });
   const add = useCallback(async (one: Import): Promise<string | null> => mutateAsync(one)
     .then(() => null, (e: unknown) => explain(e, t)), [mutateAsync, t]);
   const removal = useMutation({ mutationFn: (materialId: string) => removeMaterial(id, materialId) });
-  return { add, removing: removal.isPending ? removal.variables : null, removeFailed: removal.isError, remove: (materialId: string) => { if (!removal.isPending) removal.mutate(materialId); } };
+  return {
+    add,
+    removing: removal.isPending ? removal.variables : null,
+    removeFailed: removal.isError,
+    remove: (materialId: string) => {
+      if (!removal.isPending) removal.mutate(materialId);
+    },
+  };
 }

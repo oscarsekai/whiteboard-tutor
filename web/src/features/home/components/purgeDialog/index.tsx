@@ -11,7 +11,9 @@ export function PurgeDialog({ lesson, onDone, onClose }: { lesson: DeletedRow; o
   return (
     <Dialog title={t.purgeTitle} careful onClose={onClose}>
       <p className={styles.text}>{t.purgeText(lesson.title)}</p>
-      <button type="button" className={`main ${styles.purge}`} disabled={busy} onClick={() => purge(lesson.deletedAt)}>{busy ? t.deleting : t.purge}</button>
+      <button type="button" className={`main ${styles.purge}`} disabled={busy} onClick={() => purge(lesson.deletedAt)}>
+        {busy ? t.deleting : t.purge}
+      </button>
       {problem && <p role="alert">{problem}</p>}
     </Dialog>
   );

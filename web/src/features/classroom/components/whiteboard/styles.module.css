@@ -3,7 +3,13 @@
 /* 左上角：裡面的東西跟縮放、目錄一起換行 */
 :global(.wb-top-left) > .slot { display: contents; }
 /* 停著的時候只留外面放進來的那一排：還沒開始播，沒有東西可以回答或打斷 */
-.parked :global(.wb-dock) > :not(.slot), .parked :global(.wb-raise), .parked :global(.wb-pause), .parked :global(.wb-tutor), .parked :global(.wb-end) { display: none; }
+.parked :global(.wb-dock) > :not(.slot),
+.parked :global(.wb-raise),
+.parked :global(.wb-pause),
+.parked :global(.wb-tutor),
+.parked :global(.wb-end) {
+  display: none;
+}
 /* 手機寬度時面板下面那一排按鈕也收起了，不用留位子 */
 .parked :global(.is-phone .wb-dock) { bottom: 12px; }
 .notImported { flex: 0 1 100%; text-align: center; overflow-wrap: anywhere; color: var(--red); }

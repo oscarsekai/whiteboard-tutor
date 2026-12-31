@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { after, test } from 'node:test';
 import { PLAN_PARTS } from '../helpers.mjs';
-import { addModel, closeBrowser, COMMAND_TEACHER, contract, fakeComputer, withHome, withModel } from '../home-helpers.mjs';
+import { addModel } from '../fake-model.mjs';
+import { closeBrowser, contract, fakeComputer, withHome, withModel } from '../home-helpers.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
 import { ANSWER, post, homeFile, edit, makeDefault } from './saved-lesson-helpers.mjs';
 
 after(closeBrowser);

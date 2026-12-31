@@ -21,10 +21,20 @@ export class ApiError extends Error {
  * 前端對 server 的唯一出口。
  * 錯誤：一律丟 ApiError；連不到、被 signal 中止時 code 是 network。副作用：發出 HTTP 請求。
  */
-export async function request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: object, signal?: AbortSignal): Promise<T> {
+export async function request<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: object,
+  signal?: AbortSignal,
+): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { method, signal, headers: { [PAGE_TOKEN_HEADER]: pageToken(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    res = await fetch(path, {
+      method,
+      signal,
+      headers: { [PAGE_TOKEN_HEADER]: pageToken(), ...(body ? { 'content-type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
   } catch {
     throw new ApiError('network', 0);
   }

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { commands, events, write } from '../helpers.mjs';
 import { chromium } from 'playwright';
-import { closeBrowser, gate, openUpdates, until, withHome } from '../home-helpers.mjs';
+import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
+import { gate, until } from '../fake-teacher.mjs';
 import { item, post, resume, end, download, again } from './lesson-page-helpers.mjs';
 
 after(closeBrowser);

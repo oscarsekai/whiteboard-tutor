@@ -1,15 +1,11 @@
 // 結構規則：每檔多長、誰能引用誰、課程資料夾只有課程庫能碰、不用 any。
-// 還沒改好的列在 known-problems.json，只能變少；檔案搬家時手動改檔名。改好後重存：
-//   WHITEBOARD_TUTOR_SAVE_BASELINE=1 node --test test/structure/structure.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { skillDir, tempDir } from '../helpers.mjs';
-import { compareKnown, problemsIn, summarize } from './rules.mjs';
-
-const knownFile = path.join(skillDir, 'test', 'structure', 'known-problems.json');
+import { problemsIn } from './rules.mjs';
 
 /** 一個新的小專案，只有這些檔；都還沒加進 git。 */
 function project(files) {
@@ -36,29 +32,8 @@ const assertCaught = (cases) => {
 };
 const assertFine = (cases) => assert.deepEqual(Object.entries(found(cases)).filter(([, p]) => p.length), []);
 
-test('專案裡沒有新的結構違規；清單上改好的要拿掉', () => {
-  const problems = problemsIn(skillDir);
-  const { more, less } = compareKnown(problems, JSON.parse(fs.readFileSync(knownFile, 'utf8')));
-  // 重存也一樣先檢查，新的違規不會被收進清單
-  assert.deepEqual(more, [], '這些檔多了違規，或比清單上的更長');
-  if (process.env.WHITEBOARD_TUTOR_SAVE_BASELINE) {
-    fs.writeFileSync(knownFile, `${JSON.stringify(summarize(problems), null, 1)}\n`);
-    return;
-  }
-  assert.deepEqual(less, [], '這些已經變少了，重存 known-problems.json（指令在這個檔開頭）');
-});
-
-test('清單只能變少：多一處、換成另一種、變長都算新的；變少要更新清單', () => {
-  const at = (rule, file, detail) => ({ rule, file, detail, lines: Number.parseInt(detail, 10) });
-  const old = [at('太長的檔', 'a.js', '310 行'), at('太長的行', 'a.js', '第 3 行 150 字元'), at('引用', 'b.ts', 'x：不行')];
-  const compare = (now) => compareKnown(now, summarize(old));
-  assert.deepEqual(compare(old), { more: [], less: [] });
-  assert.deepEqual(compare([...old.slice(1), at('太長的檔', 'a.js', '311 行')]).more, ['a.js：311 行（太長的檔）']);
-  assert.equal(compare([...old, at('太長的行', 'a.js', '第 9 行 141 字元')]).more.length, 2);
-  assert.deepEqual(compare([...old, at('引用', 'b.ts', 'x：不行')]).more.length, 2);
-  const swapped = compare([...old.slice(0, 2), at('引用', 'b.ts', 'y：不行')]);
-  assert.deepEqual(swapped, { more: ['b.ts：y：不行（引用）'], less: ['引用：b.ts：x：不行'] });
-  assert.deepEqual(compare(old.slice(1)).less, ['太長的檔：a.js']);
+test('專案裡沒有結構違規', () => {
+  assert.deepEqual(problemsIn(skillDir).map((p) => `${p.file}：${p.detail}（${p.rule}）`), []);
 });
 
 test('太長的檔說總行數，太長的一行說行號；剛好 300 行、140 字元可以；.gitignore 排除的與說明文件不算', () => {
@@ -89,7 +64,7 @@ test('引用表的每一列：不准的引用都擋得住，各種寫法都算',
     ['web/src/a.tsx', "import '@/../../server/home/app.ts';", /web 不能引用 server\/home/],
     ['web/src/a.css', "@import '../../server/page/a.css';", /web 不能引用 server\/page/],
     ['bin/a.ts', "import '../player/core.js';", /bin 不能引用 player/],
-    ['bin/b.cjs', "require('../test/helpers.mjs');", /bin 不能引用 這裡/],
+    ['bin/home.cjs', "require('../test/helpers.mjs');", /bin 不能引用 這裡/],
     ['server/home/b.ts', 'await import(name);', /看不出是誰/],
     ['server/home/c.ts', "const load = createRequire(import.meta.url);\nload('../terminal/x.ts');", /不能引用 server\/terminal/],
     ['server/home/d.ts', "createRequire(import.meta.url)('../terminal/x.ts');", /不能引用 server\/terminal/],
@@ -214,8 +189,19 @@ test('server、shared、player、bin 用 any 或關掉檢查的註解都擋得�
   assertCaught([
     ['server/files/a.ts', 'export const a = (x: any) => x;', /用了 any/], ['shared/a.ts', 'export type A = Array<any>;', /用了 any/],
     ['player/a.ts', '// @ts-ignore\nf();', /關掉檢查/], ['bin/a.ts', '/* @ts-expect-error */ f();', /關掉檢查/],
-    ['server/home/a.ts', '// @ts-nocheck', /關掉檢查/], ['player/b.js', '/** @type {any} */\nlet a;', /註解裡的型別用了 any/],
-    ['player/c.js', '/** @param {{ a: { b: string },\n * c: any }} x */\nlet a;', /註解裡的型別用了 any/],
+    ['server/home/a.ts', '// @ts-nocheck', /關掉檢查/], ['bin/whiteboard.mjs', '/** @type {any} */\nlet a;', /註解裡的型別用了 any/],
+    ['bin/home.cjs', '/** @param {{ a: { b: string },\n * c: any }} x */\nlet a;', /註解裡的型別用了 any/],
   ]);
   assertFine([['server/files/a.ts', "// any of them\nexport const any = 'any';"], ['test/a.mjs', '// @ts-ignore']]);
+});
+
+test('T36 後端、共用、播放器只放 TypeScript、樣式與網頁範本，bin 只有兩個檔例外；沒有 lib/', () => {
+  const root = project({
+    'server/files/old.js': '', 'shared/data.json': '{}', 'player/icon.svg': '', 'bin/tool.mjs': '', 'lib/note.md': '',
+    'server/page/ok.html': '', 'player/ok.css': '', 'player/tsconfig.json': '{}', 'shared/ok.ts': '', 'bin/ok.ts': '',
+    'bin/home.cjs': '', 'bin/whiteboard.mjs': '', 'web/src/icon.svg': '', 'test/a.mjs': '',
+  });
+  assert.deepEqual(problemsIn(root).filter((p) => p.rule === '檔案類型').map((p) => p.file), [
+    'bin/tool.mjs', 'lib/note.md', 'player/icon.svg', 'server/files/old.js', 'shared/data.json',
+  ]);
 });

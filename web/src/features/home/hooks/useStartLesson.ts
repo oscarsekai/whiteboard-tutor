@@ -24,7 +24,10 @@ const MATERIAL_CODES = ['unreadable_by_teacher', 'too_long', 'over_limit', 'mate
 const explain = (e: Error, t: Text): string => {
   const code = errorCode(e) ?? '';
   const items = e instanceof ApiError ? e.items : [];
-  return [lookup(t.home.startProblem, code) ?? whyRefused(code, items, t) ?? t.home.startProblemDefault, ...items.map((i) => t.home.materialProblem(i.name, false, (code === 'unreadable_by_teacher' && whyRefused(code, [i], t)) || ''))].join('\n');
+  return [
+    lookup(t.home.startProblem, code) ?? whyRefused(code, items, t) ?? t.home.startProblemDefault,
+    ...items.map((i) => t.home.materialProblem(i.name, false, (code === 'unreadable_by_teacher' && whyRefused(code, [i], t)) || '')),
+  ].join('\n');
 };
 
 /**
@@ -63,9 +66,17 @@ export function useStartLesson({ tutor, sourceId, materials }: StartChoices, aft
   const code = errorCode(start.error);
   const canStart = (topic.trim() !== '' || materials.ids.length > 0) && !materials.blocked && !start.isPending;
   // 教材改過、老師換過之後，跟教材有關的原因就不成立了
-  const outdated = MATERIAL_CODES.includes(code ?? '') && (start.variables?.materialIds.join() !== materials.ids.join() || askedSource !== sourceId);
+  const outdated =
+    MATERIAL_CODES.includes(code ?? '') && (start.variables?.materialIds.join() !== materials.ids.join() || askedSource !== sourceId);
   return {
-    topic, setTopic, mode, setMode, detail: detail ?? null, setDetail: (d: string) => setDetails({ ...details, [mode]: d }), canStart, starting: start.isPending,
+    topic,
+    setTopic,
+    mode,
+    setMode,
+    detail: detail ?? null,
+    setDetail: (d: string) => setDetails({ ...details, [mode]: d }),
+    canStart,
+    starting: start.isPending,
     problem: start.error && !outdated ? explain(start.error, t) : null,
     noTeacher: code === 'no_teacher',
     clear: () => { setTopic(''); start.reset(); },

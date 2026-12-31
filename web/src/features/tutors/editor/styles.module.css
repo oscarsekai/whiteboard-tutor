@@ -5,7 +5,18 @@
 .label { display: grid; gap: 6px; font-weight: 700; }
 .count, .over { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--graphite); }
 .over { color: var(--red); }
-.label input, .label textarea { width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 400; background: #fff; resize: vertical; }
+.label input,
+.label textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 400;
+  background: #fff;
+  resize: vertical;
+}
 /* 英文範例比三行長：字多時自己長高，不切掉最後一行 */
 .label textarea:lang(en) { field-sizing: content; min-height: calc(3lh + 22px); max-height: 40vh; }
 .colors { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -14,13 +25,29 @@
 .colors label:has(input:focus-visible) { outline: 3px solid #2563a888; outline-offset: 5px; }
 .colors input { opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.trial { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 16px; border-radius: 16px; background: var(--paper); }
+.trial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--paper);
+}
 .trial > p, .said { flex-basis: 100%; }
 .why { white-space: pre-line; overflow-wrap: anywhere; }
 .said { min-height: 72px; }
 .quote { font: 22px/1.55 var(--hand); overflow-wrap: anywhere; }
 .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border: 2px solid var(--red); border-radius: 14px; }
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--red);
+  border-radius: 14px;
+}
 .confirm p { flex-basis: 100%; }
 .problem { color: var(--red); }
 @media (max-width: 480px) { .who { gap: 12px; } .face { width: 68px; } .colors { gap: 8px; } .colors label { width: 26px; height: 26px; } }

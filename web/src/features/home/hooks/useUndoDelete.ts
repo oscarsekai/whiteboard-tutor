@@ -23,5 +23,7 @@ export function useUndoDelete(): JustDeleted | null {
     const timer = setTimeout(() => setExpired(deletedAt), left(deletedAt));
     return () => clearTimeout(timer);
   }, [deletedAt]);
-  return newest && deletedAt !== null && deletedAt !== expired && left(deletedAt) > 0 ? { id: newest.id, title: newest.title, deletedAt } : null;
+  return newest && deletedAt !== null && deletedAt !== expired && left(deletedAt) > 0
+    ? { id: newest.id, title: newest.title, deletedAt }
+    : null;
 }

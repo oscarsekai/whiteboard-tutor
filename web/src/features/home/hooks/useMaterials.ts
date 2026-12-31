@@ -16,7 +16,13 @@ const TESTING_REFRESH_MS = 1000;
 /** 用現在的語言說；存的是說法不是字，換語言時跟著換。 */
 export type Say = (t: Text) => string;
 /** 附上的一份教材；material 是檢查通過之後才有。problem 是沒附上的原因，或沒移除成。 */
-export interface Attached { key: string; name: string; state: 'checking' | 'ready' | 'removing' | 'failed'; material: Material | null; problem: Say | null }
+export interface Attached {
+  key: string;
+  name: string;
+  state: 'checking' | 'ready' | 'removing' | 'failed';
+  material: Material | null;
+  problem: Say | null;
+}
 
 const explain = (e: Error): Say => (t) => {
   const code = errorCode(e) ?? '';
@@ -43,13 +49,17 @@ export function useMaterials() {
   const remove = useMutation({
     mutationFn: (o: { key: string; id: string }) => removeMaterial(o.id),
     onSuccess: (_, { key }) => forget(key),
-    onError: (e, { key }) => (errorCode(e) === 'not_found' ? forget(key) : change(key, { state: 'ready', problem: (t) => t.home.notRemoved })),
+    onError: (e, { key }) =>
+      errorCode(e) === 'not_found' ? forget(key) : change(key, { state: 'ready', problem: (t) => t.home.notRemoved }),
   });
   const add = useMutation({
     scope: { id: 'materials' }, // 排隊一份一份送：瀏覽器的連線有限，等看圖測試時不能全部占住
     mutationFn: async ({ source, signal }: { key: string; source: File | string; signal: AbortSignal }) => {
       if (signal.aborted) return null;
-      const input = typeof source === 'string' ? { kind: 'url' as const, url: source } : { kind: 'file' as const, name: source.name, data: await readFileData(source) };
+      const input =
+        typeof source === 'string'
+          ? { kind: 'url' as const, url: source }
+          : { kind: 'file' as const, name: source.name, data: await readFileData(source) };
       return createMaterial(input, signal);
     },
     onSuccess: (material, { key, signal }) => {
@@ -67,7 +77,10 @@ export function useMaterials() {
     const key = String(nextKey.current++);
     const name = typeof source === 'string' ? source : source.name;
     const bad = typeof source === 'string' ? null : materialFileCode(name, source.size);
-    setList((all) => [...all, { key, name, state: bad ? 'failed' : 'checking', material: null, problem: bad && ((t) => t.materials[bad]) }]);
+    setList((all) => [
+      ...all,
+      { key, name, state: bad ? 'failed' : 'checking', material: null, problem: bad && ((t) => t.materials[bad]) },
+    ]);
     if (bad) return;
     const controller = new AbortController();
     unchecked.current.set(key, controller);
@@ -82,12 +95,19 @@ export function useMaterials() {
   };
   const over = findOverLimit(ready);
   return {
-    list, blocked: checking || over !== null, testing: checking && teachers.data?.sources.find((s) => s.id === teachers.data.defaultId)?.testing === true,
+    list,
+    blocked: checking || over !== null,
+    testing: checking && teachers.data?.sources.find((s) => s.id === teachers.data.defaultId)?.testing === true,
     ids: ready.map((m) => m.id), over: over && words.over(over.name, over.count, over.unit),
     attachFiles: (files: File[]) => files.forEach(attach),
     attachUrl: attach,
     remove: drop,
     clear: () => list.forEach(drop),
-    expire: (ids: string[]) => setList((all) => all.map((a) => (a.material && ids.includes(a.material.id) ? { ...a, state: 'failed', material: null, problem: (t: Text) => t.materials.gone } : a))),
+    expire: (ids: string[]) =>
+      setList((all) =>
+        all.map((a) =>
+          a.material && ids.includes(a.material.id) ? { ...a, state: 'failed', material: null, problem: (t: Text) => t.materials.gone } : a,
+        ),
+      ),
   };
 }

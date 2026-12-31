@@ -13,7 +13,18 @@ export function UrlDialog({ onAttach, onClose }: { onAttach(url: string): void; 
   return (
     <Dialog title={t.attachUrl} onClose={onClose}>
       <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <input type="url" aria-label={t.url} placeholder="https://" autoFocus aria-invalid={wrong} value={url} onChange={(e) => { setUrl(e.target.value); setWrong(false); }} />
+        <input
+          type="url"
+          aria-label={t.url}
+          placeholder="https://"
+          autoFocus
+          aria-invalid={wrong}
+          value={url}
+          onChange={(e) => {
+            setUrl(e.target.value);
+            setWrong(false);
+          }}
+        />
         <button type="submit" className="main">{t.attach}</button>
       </form>
       {wrong && <p role="alert">{materials.bad_url}</p>}

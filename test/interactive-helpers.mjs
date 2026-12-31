@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { write } from './helpers.mjs';
 import { liveSession } from './browser.mjs';
 
-export const STATIC_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect id="static-box" x="20" y="20" width="360" height="260" fill="none" stroke="#2563A8" stroke-width="3"/></svg>';
+export const STATIC_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+  '<rect id="static-box" x="20" y="20" width="360" height="260" fill="none" stroke="#2563A8" stroke-width="3"/></svg>';
 
 /** 兩個可以調的數值 a、b 與一個字串 mode；畫面上直接看得到結果。extra 是另外插進去的程式。 */
 export const widgetHtml = (extra = '', markup = '') => `<div>a=<b id="va"></b> b=<b id="vb"></b> <i id="vm"></i></div>
@@ -54,7 +56,8 @@ export async function dragTo(page, which, value, id = 'w') {
   if (Math.abs(now - value) > 3) throw new Error(`滑桿 ${which} 停在 ${now}，要 ${value}`);
   return now;
 }
-export const said = (page, text, timeout = 10000) => page.waitForFunction((t) => document.querySelector('.wb-transcript').textContent === t, text, { timeout, polling: 10 });
+export const said = (page, text, timeout = 10000) =>
+  page.waitForFunction((t) => document.querySelector('.wb-transcript').textContent === t, text, { timeout, polling: 10 });
 export const ask = (page, id = 'w') => page.locator(`${card(id)} .wb-widget-ask`).click();
 export const chip = (page) => page.locator('.wb-ask-chip');
 /** 等到兩個數值都是想要的樣子。 */

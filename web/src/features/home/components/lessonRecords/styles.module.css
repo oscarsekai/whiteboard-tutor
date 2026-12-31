@@ -1,14 +1,72 @@
 .records {
-  position: fixed; inset: 0 auto 0 0; z-index: 2; display: flex; flex-direction: column; gap: 8px; width: var(--records-width); padding: 70px 12px 14px;
-  border-right: 1px solid var(--rule); background: var(--side); transform: translateX(-101%); visibility: hidden; transition: transform .25s var(--ease), visibility 0s .25s;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--records-width);
+  padding: 70px 12px 14px;
+  border-right: 1px solid var(--rule);
+  background: var(--side);
+  transform: translateX(-101%);
+  visibility: hidden;
+  transition:
+    transform 0.25s var(--ease),
+    visibility 0s 0.25s;
 }
-.open { transform: none; visibility: visible; transition: transform .25s var(--ease); }
-.wide { display: flex; flex: none; align-items: center; gap: 10px; min-height: 44px; border: 0; border-radius: 12px; padding: 0 12px; font-weight: 600; background: none; }
-.wide:hover { background: var(--side-hover); }
-.switch { font-weight: 400; color: var(--muted); }
-.find { width: 100%; min-height: 42px; border: 1px solid var(--rule); border-radius: 12px; padding: 0 12px; background: var(--card); }
-.list { flex: 1; overflow: auto; margin-top: 6px; }
-.list:focus-visible { outline: 0; }
-.list section > h2 { padding: 12px 12px 4px; font: 600 13px/1.5 var(--ui); color: var(--muted); }
-.list ul { margin: 0; padding: 0; list-style: none; }
-.none { padding: 14px 12px; font-size: 15px; color: var(--muted); }
+.open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.25s var(--ease);
+}
+.wide {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-weight: 600;
+  background: none;
+}
+.wide:hover {
+  background: var(--side-hover);
+}
+.switch {
+  font-weight: 400;
+  color: var(--muted);
+}
+.find {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: var(--card);
+}
+.list {
+  flex: 1;
+  overflow: auto;
+  margin-top: 6px;
+}
+.list:focus-visible {
+  outline: 0;
+}
+.list section > h2 {
+  padding: 12px 12px 4px;
+  font: 600 13px/1.5 var(--ui);
+  color: var(--muted);
+}
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.none {
+  padding: 14px 12px;
+  font-size: 15px;
+  color: var(--muted);
+}

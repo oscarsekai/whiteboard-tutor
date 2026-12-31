@@ -1,7 +1,7 @@
 // server 寫的說明只有中文。英文介面照這張表換成英文；表裡沒有的中文不顯示，畫面上照代碼寫的固定文字已經說了大意。
 import type { Language } from '@shared/lesson.ts';
 import { CHECK_NAMES, PLACE_PROBLEMS } from '@shared/teacher-options.ts';
-import { en } from '@/shared/text/en.ts';
+import { en } from '@/shared/text/en/index.ts';
 
 const HAN = /\p{Script=Han}/u;
 
@@ -10,13 +10,16 @@ const NO_PROGRAM = '找不到程式「';
 const OPEN_FOLDER = '開放的資料夾 ';
 const MOVED = ' 換了位置，請在老師設定重新填';
 
-/** 每一句的中文與英文；後面三項是老師設定裡 server 取的名字。test/english-text.test.mjs 會對過原始碼裡還是同一句。錯誤：無，沒列進來的由 serverText 拿掉。副作用：無。 */
+/** 每一句的中文與英文；後面三項是老師設定裡 server 取的名字。test/web/english/text.test.mjs 會對過原始碼裡還是同一句。錯誤：無，沒列進來的由 serverText 拿掉。副作用：無。 */
 export const SERVER_TEXTS: [string, string][] = [
   ['這台電腦沒有安裝', 'It isn’t installed on this computer'],
   ['這個系統沒有支援的檔案鎖，只能用模型 API', 'This system has no supported file lock, so only model APIs work'],
   ['找不到檔案鎖工具 bwrap，請先安裝 bubblewrap 套件', 'The file lock tool bwrap is missing. Install the bubblewrap package first'],
   ['找不到系統的檔案鎖工具 sandbox-exec', 'The system’s file lock tool sandbox-exec is missing'],
-  ['：系統不允許 bwrap 建立隔離環境（例如 AppArmor 限制了 user namespace）', ': the system doesn’t let bwrap create an isolated environment (for example, AppArmor restricts user namespaces)'],
+  [
+    '：系統不允許 bwrap 建立隔離環境（例如 AppArmor 限制了 user namespace）',
+    ': the system doesn’t let bwrap create an isolated environment (for example, AppArmor restricts user namespaces)',
+  ],
   ['檔案鎖工具在這台電腦上不能用', 'The file lock tool doesn’t work on this computer'],
   ['還沒有可以用的 AI', 'No AI is ready yet'],
   ['這個來源已經不在了', 'This source is gone'],
@@ -44,9 +47,16 @@ export const SERVER_TEXTS: [string, string][] = [
   ['預設模型', 'Default model'],
 ];
 
-const pairs = <K extends string>(from: Record<K, string>, to: Record<NoInfer<K>, string>): [string, string][] => Object.entries<string>(from).map(([key, text]) => [text, Object.entries<string>(to).find(([k]) => k === key)?.[1] ?? text]);
+const pairs = <K extends string>(from: Record<K, string>, to: Record<NoInfer<K>, string>): [string, string][] =>
+  Object.entries<string>(from).map(([key, text]) => [text, Object.entries<string>(to).find(([k]) => k === key)?.[1] ?? text]);
 /** 最長的先換：短的可能是長的一部分。標點最後才換。 */
-const LONGEST_FIRST = [...SERVER_TEXTS, ...pairs(CHECK_NAMES, en.teachers.checks), ...pairs(PLACE_PROBLEMS, en.teachers.places), ['：', ': '], ['」', '”']].toSorted((a, b) => b[0].length - a[0].length);
+const LONGEST_FIRST = [
+  ...SERVER_TEXTS,
+  ...pairs(CHECK_NAMES, en.teachers.checks),
+  ...pairs(PLACE_PROBLEMS, en.teachers.places),
+  ['：', ': '],
+  ['」', '”'],
+].toSorted((a, b) => b[0].length - a[0].length);
 
 const inEnglish = (text: string): string => LONGEST_FIRST.reduce((t, [from, to]) => t.replaceAll(from, to), text);
 
@@ -77,4 +87,5 @@ export function serverText(text: string, language: Language): string {
 }
 
 /** 名字：學習者自己取的照原樣，只換 server 取的那幾個。錯誤：無。副作用：無。 */
-export const serverName = (name: string, language: Language): string => (language === 'en' ? SERVER_TEXTS.find(([from]) => from === name)?.[1] ?? name : name);
+export const serverName = (name: string, language: Language): string =>
+  language === 'en' ? (SERVER_TEXTS.find(([from]) => from === name)?.[1] ?? name) : name;

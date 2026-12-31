@@ -8,7 +8,14 @@ import type { SourceKind } from '@/features/teachers/types/index.ts';
 import { useText } from '@/shared/language/index.ts';
 import styles from './styles.module.css';
 
-interface Props { kind: SourceKind; source: SourceView | null; inUse: boolean; busy: boolean; onApply(input: Change['input'], goal: Change['goal']): Promise<Changed>; onRemove(): void }
+interface Props {
+  kind: SourceKind;
+  source: SourceView | null;
+  inUse: boolean;
+  busy: boolean;
+  onApply(input: Change['input'], goal: Change['goal']): Promise<Changed>;
+  onRemove(): void;
+}
 
 /** 選中的來源：設定、測試結果、測試與使用。改了還沒測時，之前的測試結果先收起來。 */
 export function SourcePanel({ kind, source, inUse, busy, onApply, onRemove }: Props) {
@@ -34,7 +41,9 @@ export function SourcePanel({ kind, source, inUse, busy, onApply, onRemove }: Pr
       {tested?.check && !testing && <CheckResult source={tested} unsaved={unsaved} />}
       {form.missing && form.edited && <p className="gray">{form.missing}</p>}
       <div className={styles.bar}>
-        <button type="button" className="btn" disabled={blocked} onClick={() => void apply('test')}>{testing ? t.testing : tested?.check ? t.testAgain : t.test}</button>
+        <button type="button" className="btn" disabled={blocked} onClick={() => void apply('test')}>
+          {testing ? t.testing : tested?.check ? t.testAgain : t.test}
+        </button>
         {source && kind !== 'agent' && (removing
           ? <button type="button" className={`btn ${styles.danger}`} disabled={busy} onClick={onRemove}>{t.confirmRemove}</button>
           : <button type="button" className="btn" disabled={busy} onClick={() => setRemoving(true)}>{t.remove}</button>)}

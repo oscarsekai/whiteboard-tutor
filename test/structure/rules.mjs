@@ -1,4 +1,4 @@
-// 結構規則：大小、誰能引用誰、課程資料夾只有課程庫能碰、不用 any、圖的兩邊要對得起來。找到的每一處違規是 { rule, file, detail }。
+// 結構規則：大小、檔案類型、誰能引用誰、課程資料夾只有課程庫能碰、不用 any、圖的兩邊要對得起來。找到的每一處違規是 { rule, file, detail }。
 import fs from 'node:fs';
 import path from 'node:path';
 import { figureTableProblems, ownMarkupProblems } from './figures.mjs';
@@ -40,7 +40,17 @@ function sizeProblems(file, code) {
   const lines = code.replace(/\r?\n$/, '').split(/\r?\n/);
   const long = lines.flatMap((l, i) => ([...l].length > MAX_CHARS ? [{ rule: '太長的行', file, detail: `第 ${i + 1} 行 ${[...l].length} 字元` }]
     : []));
-  return [...(lines.length > MAX_LINES ? [{ rule: '太長的檔', file, detail: `${lines.length} 行`, lines: lines.length }] : []), ...long];
+  return [...(lines.length > MAX_LINES ? [{ rule: '太長的檔', file, detail: `${lines.length} 行` }] : []), ...long];
+}
+
+/** 程式一律是 TypeScript；bin 這兩個檔的名字與格式有人在外面認，原因見 docs/adr/0002-folders-and-seams.md。 */
+const SCRIPTS = ['bin/home.cjs', 'bin/whiteboard.mjs'];
+const KINDS = { server: /\.(ts|css|html)$/, shared: /\.ts$/, player: /(\.(ts|css|html)|^player\/tsconfig\.json)$/, bin: /\.ts$/ };
+function fileKindProblems(file) {
+  const [top] = file.split('/');
+  if (top === 'lib' && !CODE.test(file)) return [{ rule: '檔案類型', file, detail: '後端放在 server/，沒有 lib/' }];
+  if (!KINDS[top] || KINDS[top].test(file) || SCRIPTS.includes(file)) return [];
+  return [{ rule: '檔案類型', file, detail: `${top} 不能放 ${path.extname(file) || '這種檔'}` }];
 }
 
 /** 引用一種圖或一家 AI：不能引用另一種，外面只能透過對照表（那個資料夾的 index）。 */
@@ -120,7 +130,8 @@ function programStarter(importsByFile) {
 /** 掃一個專案資料夾，回傳全部違規。 */
 export function problemsIn(root) {
   const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const files = repoFiles(root).filter((f) => CODE.test(f) || f.endsWith('.css')).map((file) => {
+  const all = repoFiles(root);
+  const files = all.filter((f) => CODE.test(f) || f.endsWith('.css')).map((file) => {
     const code = fs.readFileSync(path.join(root, file), 'utf8');
     if (!areaOf(file)) return { file, code };
     return file.endsWith('.css') ? { file, code, imports: cssImports(code) } : { file, code, ...parse(file, code) };
@@ -129,37 +140,10 @@ export function problemsIn(root) {
     installed: Object.keys(dependencies),
     startsPrograms: programStarter(new Map(files.map((f) => [f.file, f.imports]))),
   };
-  return [...figureTableProblems(files), ...files.flatMap(({ file, code, imports, program, comments }) => [
+  const inTree = [...all.flatMap(fileKindProblems), ...figureTableProblems(files)];
+  return [...inTree, ...files.flatMap(({ file, code, imports, program, comments }) => [
     ...sizeProblems(file, code),
     ...(imports ? importProblems(file, imports, context) : []),
     ...(program ? [...lessonProblems(file, program), ...anyProblems(file, program, comments), ...ownMarkupProblems(file, program)] : []),
   ])];
-}
-
-/** 整理成清單的樣子：太長的檔記行數、太長的行記幾行，其他的記每一種幾處。行號會跟著別的改動跑，不記。 */
-export function summarize(problems) {
-  const out = {};
-  for (const { rule, file, detail, lines } of problems) {
-    const files = (out[rule] ??= {});
-    if (rule === '太長的檔') files[file] = lines;
-    else if (rule === '太長的行') files[file] = (files[file] ?? 0) + 1;
-    else (files[file] ??= {})[detail] = (files[file][detail] ?? 0) + 1;
-  }
-  return out;
-}
-
-/** 攤平成「規則、檔案、哪一種」對到數字。 */
-const flat = (summary) => new Map(Object.entries(summary).flatMap(([rule, files]) => Object.entries(files).flatMap(([file, v]) => {
-  const key = `${rule}\t${file}`;
-  return typeof v === 'number' ? [[key, v]] : Object.entries(v).map(([detail, n]) => [`${key}\t${detail}`, n]);
-})));
-
-/** 跟清單比：more 是新的或變多的違規，less 是清單上寫著、現在已經變少的。 */
-export function compareKnown(problems, known) {
-  const [now, old] = [flat(summarize(problems)), flat(known)];
-  const more = problems.filter((p) => ['', `\t${p.detail}`].some((d) => {
-    const key = `${p.rule}\t${p.file}${d}`;
-    return now.has(key) && now.get(key) > (old.get(key) ?? 0);
-  })).map((p) => `${p.file}：${p.detail}（${p.rule}）`);
-  return { more, less: [...old].filter(([key, n]) => (now.get(key) ?? 0) < n).map(([key]) => key.replaceAll('\t', '：')) };
 }

@@ -1,6 +1,7 @@
 // 上課頁送出失敗時說出原因。
 import { after, test } from 'node:test';
-import { closeBrowser, until, withHome } from '../home-helpers.mjs';
+import { closeBrowser, withHome } from '../home-helpers.mjs';
+import { until } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

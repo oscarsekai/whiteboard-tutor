@@ -6,8 +6,10 @@ import path from 'node:path';
 import { after } from 'node:test';
 import { promisify } from 'node:util';
 import { choices, commands, freshCopy, jsonl, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
-import { closeBrowser, contract, fakeComputer, fakeModel, modelButton, openSettings, sourceTab, withHome } from '../home-helpers.mjs';
-import { compareKnown, problemsIn } from '../structure/rules.mjs';
+import { closeBrowser, contract, fakeComputer, withHome } from '../home-helpers.mjs';
+import { fakeModel } from '../fake-model.mjs';
+import { modelButton, openSettings, sourceTab } from '../model-menu.mjs';
+import { problemsIn } from '../structure/rules.mjs';
 import { check, list } from './teacher-helpers.mjs';
 
 after(closeBrowser);
@@ -81,8 +83,7 @@ contract('T18 照說明加一家 API、一個 agent：設定、測試、上課�
     'server/teacher/sources/acme/index.ts', 'server/teacher/sources/index.ts', 'server/teacher/sources/nova/index.ts',
     'shared/providers.ts',
   ]);
-  const known = JSON.parse(fs.readFileSync(path.join(project, 'test', 'structure', 'known-problems.json'), 'utf8'));
-  assert.deepEqual(compareKnown(problemsIn(project), known).more, [], '結構測試照樣過');
+  assert.deepEqual(problemsIn(project), [], '結構測試照樣過');
   const tsc = path.join(project, 'node_modules', 'typescript', 'bin', 'tsc');
   await Promise.all(['.', 'web'].map((dir) => promisify(execFile)(process.execPath, [tsc, '-p', dir], { cwd: project })));
 

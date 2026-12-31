@@ -1,6 +1,16 @@
 /* 在白板底部自己占一行，太多份時在裡面捲動 */
 .box { display: grid; flex: 0 1 100%; justify-items: center; gap: 8px; max-width: min(640px, 100%); overflow-wrap: anywhere; }
-.list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-height: 30vh; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-height: 30vh;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .list li { max-width: 100%; }
 .list button { display: flex; max-width: 100%; }
 .list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

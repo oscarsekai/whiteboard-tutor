@@ -11,12 +11,32 @@ export function TooManyMaterials({ lesson, removing, failed, onRemove }: TooMany
   const { lesson: t, materials: words } = useText();
   const { materials, status, reopened, closeFailed, error } = lesson;
   const over = findOverLimit(materials);
-  if (!materials.length || !(over || error?.code === 'too_long') || usingMaterials(status) || (status === 'done' && !reopened && !closeFailed)) return null;
+  if (
+    !materials.length ||
+    !(over || error?.code === 'too_long') ||
+    usingMaterials(status) ||
+    (status === 'done' && !reopened && !closeFailed)
+  )
+    return null;
   return (
     <div className={styles.box}>
       <span role="alert">{over ? t.tooMany(words.over(over.name, over.count, over.unit)) : t.tooLong}</span>
       <ul className={styles.list}>
-        {materials.map((m) => <li key={m.id}><button type="button" className="btn" disabled={removing !== null} aria-label={words.remove(m.name)} title={m.name} onClick={() => onRemove(m.id)}><span>{m.name}</span>{m.images ? words.size(m.images, 'images') : words.size(m.chars, 'chars')}×</button></li>)}
+        {materials.map((m) => (
+          <li key={m.id}>
+            <button
+              type="button"
+              className="btn"
+              disabled={removing !== null}
+              aria-label={words.remove(m.name)}
+              title={m.name}
+              onClick={() => onRemove(m.id)}
+            >
+              <span>{m.name}</span>
+              {m.images ? words.size(m.images, 'images') : words.size(m.chars, 'chars')}×
+            </button>
+          </li>
+        ))}
       </ul>
       {failed && <span role="alert">{t.notRemoved}</span>}
     </div>

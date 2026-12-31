@@ -19,7 +19,13 @@ const LONG_FLASH_MS = 6000;
 const TEXT_FILES = ['txt', 'md'];
 
 /** 自訂老師的表單，由路由檔接上；tutorId 是 null 代表新增，lesson 是試講要用哪一堂課的模型。 */
-export type LessonTutorEditor = ComponentType<{ tutorId: string | null; lesson: { id: string; sourceId: string | null }; onClose(): void; onSaved(tutor: TutorView, added: boolean): void; onDeleted(): void }>;
+export type LessonTutorEditor = ComponentType<{
+  tutorId: string | null;
+  lesson: { id: string; sourceId: string | null };
+  onClose(): void;
+  onSaved(tutor: TutorView, added: boolean): void;
+  onDeleted(): void;
+}>;
 
 export interface WhiteboardProps {
   lesson: LessonView;
@@ -101,7 +107,10 @@ export function Whiteboard(props: WhiteboardProps) {
       const { source, text } = one;
       const name = typeof source === 'string' ? source : source.name;
       const unsure = typeof source !== 'string' && !TEXT_FILES.includes(fileExt(name)) && latest.current.lesson.teacher?.images === null;
-      const mine = { text: [name, text].filter(Boolean).join(' '), checking: unsure ? latest.current.t.checkingPicture : latest.current.t.checkingMaterial };
+      const mine = {
+        text: [name, text].filter(Boolean).join(' '),
+        checking: unsure ? latest.current.t.checkingPicture : latest.current.t.checkingMaterial,
+      };
       p.stopAsking();
       p.flush();
       setSaid(mine);
@@ -122,14 +131,25 @@ export function Whiteboard(props: WhiteboardProps) {
       loadBlueprint: () => latest.current.loadBlueprint(),
       onProgress: (count) => latest.current.onProgress(count),
       onIdle: () => setPlayback({ idle: true }),
-      onChoice: (c, optionIndex) => void send(Array.isArray(c.options) ? String(c.options[optionIndex]) : '', { kind: 'answer', turn: c.turn, optionIndex }),
-      onQuick: (text) => void send(text, text === DONT_KNOW[languages.language] ? { kind: 'answer', turn: latest.current.lesson.turns, dontKnow: true } : { kind: 'ask', type: 'quick', text }),
+      onChoice: (c, optionIndex) =>
+        void send(Array.isArray(c.options) ? String(c.options[optionIndex]) : '', { kind: 'answer', turn: c.turn, optionIndex }),
+      onQuick: (text) =>
+        void send(
+          text,
+          text === DONT_KNOW[languages.language]
+            ? { kind: 'answer', turn: latest.current.lesson.turns, dontKnow: true }
+            : { kind: 'ask', type: 'quick', text },
+        ),
       onChat: (text, answer) => void send(text, { kind: 'ask', type: 'chat', text, ...answer }, () => p.restoreInput(text)),
       onItem: (target, text) => void send(text, { kind: 'ask', type: 'item', text, target }),
-      onAsk: (question, { inputText, reattach }) => void send(languages.language === 'en' ? `${question.text} (${question.state})` : `${question.text}（${question.state}）`, { kind: 'ask', type: 'interactive', ...question }, () => {
-        p.restoreInput(inputText);
-        reattach();
-      }),
+      onAsk: (question, { inputText, reattach }) =>
+        void send(
+          languages.language === 'en' ? `${question.text} (${question.state})` : `${question.text}（${question.state}）`,
+          { kind: 'ask', type: 'interactive', ...question },
+          () => {
+            p.restoreInput(inputText);
+            reattach();
+          }),
       onMaterialFile: (file, text, answer) => void importMaterial({ source: file, text, ...answer }),
       onMaterialUrl: (url, text, answer) => void importMaterial({ source: url, text, ...answer }),
       onEnd: () => void send('', { kind: 'end' }),
@@ -144,7 +164,10 @@ export function Whiteboard(props: WhiteboardProps) {
         void latest.current.onTutor(id).then((sent) => {
           if (picking === id) picking = null;
           if (sent !== 'ok') p.setTutor(before);
-          p.flashStatus(sent === 'ok' ? latest.current.t.nextTutor(findTutor(latest.current.tutors, id).name) : latest.current.t.send[sent], FLASH_MS);
+          p.flashStatus(
+            sent === 'ok' ? latest.current.t.nextTutor(findTutor(latest.current.tutors, id).name) : latest.current.t.send[sent],
+            FLASH_MS,
+          );
         });
       },
     });
@@ -203,7 +226,9 @@ export function Whiteboard(props: WhiteboardProps) {
   let text = '';
   if (waiting) text = said?.checking ?? queuedText ?? (checking ? t.checkingTeacher : status === 'closing' ? t.wrappingUp : t.thinking);
   else if (more) text = checking ? t.checkingTeacher : t.writing;
-  useEffect(() => { player.current?.setStatus(text, { waiting, busy: waiting || more, said: said?.text ?? '' }); }, [text, waiting, more, said]);
+  useEffect(() => {
+    player.current?.setStatus(text, { waiting, busy: waiting || more, said: said?.text ?? '' });
+  }, [text, waiting, more, said]);
 
   const ended = status === 'closing' || (status === 'done' && !lesson.reopened);
   useEffect(() => { player.current?.setEnded(ended); }, [ended]);
@@ -233,7 +258,9 @@ export function Whiteboard(props: WhiteboardProps) {
       {editing && (
         <TutorEditor
           tutorId={editing.id} lesson={{ id: lesson.id, sourceId: lesson.teacher?.sourceId ?? null }}
-          onClose={() => setEditing(null)} onDeleted={() => setEditing(null)} onSaved={(tutor, added) => void saved(tutor.id, tutor.name, added)}
+          onClose={() => setEditing(null)}
+          onDeleted={() => setEditing(null)}
+          onSaved={(tutor, added) => void saved(tutor.id, tutor.name, added)}
         />
       )}
       {createPortal(lead, slots.lead)}

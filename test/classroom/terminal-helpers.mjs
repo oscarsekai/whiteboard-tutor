@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { newLesson, sendTurn } from '../helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
-import { plainTurn } from '../home-helpers.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
 
 export const servers = [];
 /** 在終端機開這堂課的白板 server。 */

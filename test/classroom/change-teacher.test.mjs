@@ -1,10 +1,11 @@
-// 每堂課換老師（API）：T46、T47、T50、T53、T98。畫面在 test/home-change-teacher-page.test.mjs。
+// 每堂課換老師（API）：T46、T47、T50、T53、T98。畫面在 test/web/classroom/change-teacher.test.mjs。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { commands, VALID_BLUEPRINT } from '../helpers.mjs';
-import { addModel, asked, attach, COMMAND_TEACHER, contract, fakeComputer, gate, plainTurn, sees, until, withHome,
-  withModel } from '../home-helpers.mjs';
+import { addModel } from '../fake-model.mjs';
+import { asked, COMMAND_TEACHER, gate, plainTurn, sees, until } from '../fake-teacher.mjs';
+import { attach, contract, fakeComputer, withHome, withModel } from '../home-helpers.mjs';
 
 const change = (home, id, sourceId, more = {}) =>
   home.api('PATCH', `/api/lessons/${id}`, { teacher: { sourceId, ...more.teacher }, ...(more.confirmed ? { confirmed: true } : {}) });

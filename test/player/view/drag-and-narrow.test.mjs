@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { choices, say, question, sleep, makeHome, newLesson, sendTurn } from '../../helpers.mjs';
 import { liveSession, closeBrowser, written, browser, boxes, inside } from '../../browser.mjs';
-import { until } from '../../home-helpers.mjs';
+import { until } from '../../fake-teacher.mjs';
 
 after(closeBrowser);
 

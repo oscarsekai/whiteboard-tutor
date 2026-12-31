@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { after, test } from 'node:test';
-import { closeBrowser, fakeModel, openSettings, withHome } from '../home-helpers.mjs';
+import { closeBrowser, withHome } from '../home-helpers.mjs';
+import { fakeModel } from '../fake-model.mjs';
+import { openSettings } from '../model-menu.mjs';
 import { check, passed, rejecting } from './teacher-helpers.mjs';
 
 after(closeBrowser);

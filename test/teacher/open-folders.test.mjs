@@ -5,7 +5,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { changedSinceSaved, installProblem } from '../../server/teacher/folders.ts';
 import { skillDir, tempDir } from '../helpers.mjs';
-import { fakeModel, withHome } from '../home-helpers.mjs';
+import { fakeModel } from '../fake-model.mjs';
+import { withHome } from '../home-helpers.mjs';
 import { addCommand, computerWithProgram } from './teacher-helpers.mjs';
 
 test('T86 不能開放的資料夾：家目錄、它的上一層、根目錄、課程資料、某一堂課、回收資料夾、存 key 的資料夾，換寫法或用連結也一樣', async () => {

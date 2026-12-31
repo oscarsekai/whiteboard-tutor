@@ -13,7 +13,11 @@ export function LanguageSwitch() {
   return (
     <div className={styles.place}>
       <div className={styles.switch} role="group" aria-label={t.language}>
-        {NAMES.map((l) => <button key={l.id} type="button" lang={l.id} aria-pressed={l.id === language} onClick={() => choose(l.id)}>{l.name}</button>)}
+        {NAMES.map((l) => (
+          <button key={l.id} type="button" lang={l.id} aria-pressed={l.id === language} onClick={() => choose(l.id)}>
+            {l.name}
+          </button>
+        ))}
       </div>
       {notSaved && <p role="alert" className={styles.problem}>{t.languageNotSaved}</p>}
     </div>

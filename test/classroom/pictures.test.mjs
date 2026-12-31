@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { choices, commands, say, write } from '../helpers.mjs';
-import { asked, closeBrowser, until, withHome } from '../home-helpers.mjs';
+import { asked, until } from '../fake-teacher.mjs';
+import { closeBrowser, withHome } from '../home-helpers.mjs';
 import { fakeImageService, PNG_BASE64 } from '../fake-image.mjs';
 
 after(closeBrowser);

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { choices, commands, events, jsonl, sendTurn, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
 import { postEvent } from '../server-helpers.mjs';
-import { asked, closeBrowser, gate, openUpdates, plainTurn, until, withHome } from '../home-helpers.mjs';
+import { asked, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
 import { servers, serve, item, post, terminalLesson, typeIn } from './terminal-helpers.mjs';
 
 after(closeBrowser);

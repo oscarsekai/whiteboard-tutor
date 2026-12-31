@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { commands } from '../helpers.mjs';
-import { COMMAND_TEACHER, contract, fakeComputer, recordingTeacher, until, withHome } from '../home-helpers.mjs';
+import { COMMAND_TEACHER, recordingTeacher, until } from '../fake-teacher.mjs';
+import { contract, fakeComputer, withHome } from '../home-helpers.mjs';
 import { addCommand, check, computerWithProgram, passed } from './teacher-helpers.mjs';
 
 /** 有一支會記下參數的老師程式的電腦；got 是最近一次收到的參數。 */

@@ -10,7 +10,17 @@ const GAP = 8;
  * anchor 沒給或看不見時放在畫面中間；開著的時候按鈕才藏起來，就留在原位。
  * 錯誤：無。副作用：打開時把焦點移進第一個輸入框，收起時還給按鈕。
  */
-export function Popover({ anchor, label, onClose, children }: { anchor: HTMLElement | null; label: string; onClose(): void; children: ReactNode }) {
+export function Popover({
+  anchor,
+  label,
+  onClose,
+  children,
+}: {
+  anchor: HTMLElement | null;
+  label: string;
+  onClose(): void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
@@ -35,7 +45,9 @@ export function Popover({ anchor, label, onClose, children }: { anchor: HTMLElem
     sizes.observe(box);
     window.addEventListener('resize', place);
     box.querySelector<HTMLElement>('input')?.focus({ preventScroll: true });
-    const outside = (e: PointerEvent) => { if (e.target instanceof Node && !box.contains(e.target) && !anchor?.contains(e.target)) close.current(); };
+    const outside = (e: PointerEvent) => {
+      if (e.target instanceof Node && !box.contains(e.target) && !anchor?.contains(e.target)) close.current();
+    };
     const escape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.isComposing) return;
       e.preventDefault();

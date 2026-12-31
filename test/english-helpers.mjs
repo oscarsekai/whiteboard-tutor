@@ -16,7 +16,11 @@ export const ENGLISH_PLAN = {
 };
 export const ENGLISH_TITLES = Object.keys(ENGLISH_PLAN);
 /** parts 換掉那幾段；給 null 就拿掉那一段。 */
-export const englishPlan = (parts = {}) => `${Object.entries({ ...ENGLISH_PLAN, ...parts }).filter(([, text]) => text !== null).map(([title, text]) => `## ${title}\n${text}`).join('\n\n')}\n`;
+export const englishPlan = (parts = {}) =>
+  `${Object.entries({ ...ENGLISH_PLAN, ...parts })
+    .filter(([, text]) => text !== null)
+    .map(([title, text]) => `## ${title}\n${text}`)
+    .join('\n\n')}\n`;
 
 /** 給 fakeTeacher 的 handlers：全部用英文回答。 */
 export function englishTeacher(more = {}) {
@@ -25,7 +29,11 @@ export function englishTeacher(more = {}) {
     plan: (call) => call.say(englishPlan()),
     turn: (call) => {
       turns += 1;
-      call.commands([say(`Here is part ${turns}`), write(`t${turns}`, `<p>Board number ${turns}</p>`, 'board', 'Redis'), choices(['Continue', 'Another example'])]);
+      call.commands([
+        say(`Here is part ${turns}`),
+        write(`t${turns}`, `<p>Board number ${turns}</p>`, 'board', 'Redis'),
+        choices(['Continue', 'Another example']),
+      ]);
     },
     final: (call) => call.commands([say('That is it for today'), write('summary', '<p>Key points</p>', 'board')]),
     voice: (call) => call.say('Let me tell you slowly.'),

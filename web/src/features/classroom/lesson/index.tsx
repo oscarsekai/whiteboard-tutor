@@ -22,7 +22,15 @@ import styles from './styles.module.css';
 /** 由路由檔接上，這一頁只決定什麼時候打開：換模型的選單、老師設定的對話框、按鈕上的模型名稱、自訂老師的表單。 */
 export interface LessonPageProps {
   id: string;
-  ChangeTeacher: ComponentType<{ anchor: HTMLElement | null; current: LessonView['teacher']; changing: TeacherChoice | null; notChanged: string | null; onChange(choice: TeacherChoice): void; onSettings(): void; onClose(): void }>;
+  ChangeTeacher: ComponentType<{
+    anchor: HTMLElement | null;
+    current: LessonView['teacher'];
+    changing: TeacherChoice | null;
+    notChanged: string | null;
+    onChange(choice: TeacherChoice): void;
+    onSettings(): void;
+    onClose(): void;
+  }>;
   TeacherSettings: ComponentType<{ onClose(): void }>;
   TeacherName: ComponentType<{ choice: TeacherChoice }>;
   TutorEditor: LessonTutorEditor;
@@ -56,12 +64,22 @@ export function LessonPage({ id, ChangeTeacher, TeacherSettings, TeacherName, Tu
   const notice = { lesson, sending, onSend: send, onChangeTeacher: () => setOpen('teacher'), onSettings: () => setOpen('settings') };
   const shownModel = changing ?? teacher;
   const teacherButton = CHANGEABLE.includes(lesson.status) && (
-    <button ref={setTeacherAnchor} type="button" className={`btn ${styles.teacher}`} aria-haspopup="dialog" aria-expanded={open === 'teacher'} title={t.changeModel} onClick={() => setOpen((now) => (now === 'teacher' ? null : 'teacher'))}>
+    <button
+      ref={setTeacherAnchor}
+      type="button"
+      className={`btn ${styles.teacher}`}
+      aria-haspopup="dialog"
+      aria-expanded={open === 'teacher'}
+      title={t.changeModel}
+      onClick={() => setOpen((now) => (now === 'teacher' ? null : 'teacher'))}
+    >
       {/* 讀不到教材要先問的時候，按鈕還是原本的模型 */}
       {shownModel ? <TeacherName choice={shownModel} /> : t.pickModel}
     </button>
   );
-  const tooMany = <TooManyMaterials lesson={lesson} removing={materials.removing} failed={materials.removeFailed} onRemove={materials.remove} />;
+  const tooMany = (
+    <TooManyMaterials lesson={lesson} removing={materials.removing} failed={materials.removeFailed} onRemove={materials.remove} />
+  );
   /** 換好了選單留著；沒換成就打開來說明，只是讀不到教材時改成詢問。正在填老師設定時都不打斷。 */
   const changeTo = async (choice: TeacherChoice, confirmed: boolean) => {
     const mine = ++picks.current;
@@ -77,9 +95,29 @@ export function LessonPage({ id, ChangeTeacher, TeacherSettings, TeacherName, Tu
   const dialogs = (
     <>
       {asking && <UnreadableDialog materials={asking.materials} onAnswer={asking.answer} onChangeTeacher={() => setOpen('teacher')} />}
-      {open === 'teacher' && <ChangeTeacher anchor={teacherAnchor} current={teacher} changing={changing} notChanged={notChanged && !notChanged.unreadable ? notChanged.text : null} onChange={(choice) => void changeTo(choice, false)} onSettings={() => setOpen('settings')} onClose={closeTeacher} />}
-      {open === 'confirm' && notChanged?.unreadable && <SwitchDialog materials={notChanged.unreadable} onAnswer={(yes) => { closeTeacher(); if (yes) void changeTo(notChanged.choice, true); }} />}
-      {open === 'settings' && <TeacherSettings onClose={() => setOpen(!notChanged ? null : notChanged.unreadable ? 'confirm' : 'teacher')} />}
+      {open === 'teacher' && (
+        <ChangeTeacher
+          anchor={teacherAnchor}
+          current={teacher}
+          changing={changing}
+          notChanged={notChanged && !notChanged.unreadable ? notChanged.text : null}
+          onChange={(choice) => void changeTo(choice, false)}
+          onSettings={() => setOpen('settings')}
+          onClose={closeTeacher}
+        />
+      )}
+      {open === 'confirm' && notChanged?.unreadable && (
+        <SwitchDialog
+          materials={notChanged.unreadable}
+          onAnswer={(yes) => {
+            closeTeacher();
+            if (yes) void changeTo(notChanged.choice, true);
+          }}
+        />
+      )}
+      {open === 'settings' && (
+        <TeacherSettings onClose={() => setOpen(!notChanged ? null : notChanged.unreadable ? 'confirm' : 'teacher')} />
+      )}
     </>
   );
   if (!commands.length) {
@@ -89,7 +127,11 @@ export function LessonPage({ id, ChangeTeacher, TeacherSettings, TeacherName, Tu
           {home}
           {teacherButton}
           {cancelFailed && <span role="alert">{t.cancelFailed}</span>}
-          {lesson.status === 'preparing' && <button type="button" className={`btn ${styles.cancel}`} disabled={leaving} onClick={cancel}>{t.cancel}</button>}
+          {lesson.status === 'preparing' && (
+            <button type="button" className={`btn ${styles.cancel}`} disabled={leaving} onClick={cancel}>
+              {t.cancel}
+            </button>
+          )}
         </header>
         <Preparing {...notice} queuedText={queuedText}>{tooMany}</Preparing>
         {dialogs}
@@ -100,8 +142,22 @@ export function LessonPage({ id, ChangeTeacher, TeacherSettings, TeacherName, Tu
   if (visit.replaying) {
     return (
       <Replay
-        language={lesson.language} commands={commands} chosen={lesson.chosen} wrote={lesson.wrote} assets={assets} webCheck={webCheck} loadBlueprint={loadBlueprint}
-        home={home} lead={<><span className={styles.title}>{lesson.title}</span><button type="button" className={`btn ${styles.onBoard}`} onClick={visit.endReplay}>{t.endReplay}</button></>}
+        language={lesson.language}
+        commands={commands}
+        chosen={lesson.chosen}
+        wrote={lesson.wrote}
+        assets={assets}
+        webCheck={webCheck}
+        loadBlueprint={loadBlueprint}
+        home={home}
+        lead={
+          <>
+            <span className={styles.title}>{lesson.title}</span>
+            <button type="button" className={`btn ${styles.onBoard}`} onClick={visit.endReplay}>
+              {t.endReplay}
+            </button>
+          </>
+        }
       />
     );
   }
@@ -111,18 +167,31 @@ export function LessonPage({ id, ChangeTeacher, TeacherSettings, TeacherName, Tu
   const checkingImages = sending && teacher?.images === null && lesson.materials.some((m) => m.images > 0);
   const extras = (
     <>
-      {done && !lesson.reopened && <button type="button" className="btn" disabled={sending} onClick={() => void visit.reopen()}>{t.reopen}</button>}
+      {done && !lesson.reopened && (
+        <button type="button" className="btn" disabled={sending} onClick={() => void visit.reopen()}>
+          {t.reopen}
+        </button>
+      )}
       {done && reviewHref && <a className="btn" href={reviewHref} download>{t.review}</a>}
       {visit.problem && <span role="alert">{t.press[visit.problem]}</span>}
       {checkingImages && <span role="status" className="gray">{t.checkingImages}</span>}
     </>
   );
-  let dock = <>{tooMany}<TeacherNotice {...notice} />{done && !lesson.closeFailed && <b>{lesson.reopened ? t.reopened : t.done}</b>}{extras}</>;
+  let dock = (
+    <>
+      {tooMany}
+      <TeacherNotice {...notice} />
+      {done && !lesson.closeFailed && <b>{lesson.reopened ? t.reopened : t.done}</b>}
+      {extras}
+    </>
+  );
   if (parked) {
     dock = (
       <>
         <b>{done ? t.done : lesson.owesTurn ? t.owesTurn : t.stoppedAt(lesson.turns)}</b>
-        <button type="button" className="main" disabled={sending} onClick={() => void visit.resume()}>{done ? t.watchRest : t.resume}</button>
+        <button type="button" className="main" disabled={sending} onClick={() => void visit.resume()}>
+          {done ? t.watchRest : t.resume}
+        </button>
         {extras}
         {tooMany}
         <TeacherNotice {...notice} />
@@ -132,10 +201,37 @@ export function LessonPage({ id, ChangeTeacher, TeacherSettings, TeacherName, Tu
   return (
     <>
       <Whiteboard
-        lesson={lesson} commands={commands} assets={assets} startAt={visit.startAt} parked={parked} lost={lost} webCheck={webCheck} queuedText={queuedText}
+        lesson={lesson}
+        commands={commands}
+        assets={assets}
+        startAt={visit.startAt}
+        parked={parked}
+        lost={lost}
+        webCheck={webCheck}
+        queuedText={queuedText}
         home={home} lead={<><span className={styles.title}>{lesson.title}</span>{seenFailed && <span role="alert">{t.seenFailed}</span>}</>}
-        tools={<span className={styles.tools}>{teacherButton}{visit.canReplay && <button type="button" className="btn" onClick={visit.replay}>{t.replay}</button>}{!done && reviewHref && <a className="btn" href={reviewHref} download>{t.lastReview}</a>}</span>} dock={dock}
-        onProgress={visit.onProgress} onSend={send} onImport={materials.add} onTutor={changeTutor} loadBlueprint={loadBlueprint} TutorEditor={TutorEditor}
+        tools={
+          <span className={styles.tools}>
+            {teacherButton}
+            {visit.canReplay && (
+              <button type="button" className="btn" onClick={visit.replay}>
+                {t.replay}
+              </button>
+            )}
+            {!done && reviewHref && (
+              <a className="btn" href={reviewHref} download>
+                {t.lastReview}
+              </a>
+            )}
+          </span>
+        }
+        dock={dock}
+        onProgress={visit.onProgress}
+        onSend={send}
+        onImport={materials.add}
+        onTutor={changeTutor}
+        loadBlueprint={loadBlueprint}
+        TutorEditor={TutorEditor}
       />
       {dialogs}
     </>

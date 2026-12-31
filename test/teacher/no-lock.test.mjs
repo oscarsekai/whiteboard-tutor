@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { tempDir } from '../helpers.mjs';
-import { COMMAND_TEACHER, fakeComputer, fakeModel, withHome } from '../home-helpers.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
+import { fakeComputer, withHome } from '../home-helpers.mjs';
+import { fakeModel } from '../fake-model.mjs';
 import { addCommand } from './teacher-helpers.mjs';
 
 test('T84 沒有檔案鎖工具，或系統不允許使用：本機的老師都不能選並說明原因，模型 API 照常上課', async () => {

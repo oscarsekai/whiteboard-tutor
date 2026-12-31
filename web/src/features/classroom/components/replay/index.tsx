@@ -44,7 +44,16 @@ export function Replay(props: ReplayProps) {
       titles.set(board, typeof title === 'string' ? title : board);
     }
     const p = createPlayer({
-      mode: 'review', root: root.current, language: start.language, frameLanguage: start.page, lead: leadSlot, home: homeSlot, chosen: start.chosen, wrote: start.wrote, assets: start.assets, webCheck: start.webCheck,
+      mode: 'review',
+      root: root.current,
+      language: start.language,
+      frameLanguage: start.page,
+      lead: leadSlot,
+      home: homeSlot,
+      chosen: start.chosen,
+      wrote: start.wrote,
+      assets: start.assets,
+      webCheck: start.webCheck,
       boardList: [...titles].map(([board, title]) => ({ board, title })),
       loadBlueprint: start.loadBlueprint,
       onTocJump: (board) => p.fastForwardTo(board),

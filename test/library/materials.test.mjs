@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
-import { addModel, contract, encryptedPdf, pdf, sees, until, withHome, withModel } from '../home-helpers.mjs';
+import { addModel } from '../fake-model.mjs';
+import { contract, withHome, withModel } from '../home-helpers.mjs';
+import { encryptedPdf, pdf } from '../pdf.mjs';
+import { sees, until } from '../fake-teacher.mjs';
 
 const base64 = (data) => Buffer.from(data).toString('base64');
 const add = (home, name, data, more = {}) => home.api('POST', '/api/materials', { kind: 'file', name, data: base64(data), ...more });

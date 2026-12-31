@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fakeImageService, PNG_BASE64 } from '../fake-image.mjs';
 import { choices, makeHome, newLesson, say, sendTurnInBackground, write } from '../helpers.mjs';
-import { until } from '../home-helpers.mjs';
+import { until } from '../fake-teacher.mjs';
 import { startServer } from '../server-helpers.mjs';
 
 const picture = { do: 'show', id: 'cat', board: 'ds', as: 'picture', describe: 'A cat', caption: '貓' };

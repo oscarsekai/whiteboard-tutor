@@ -27,7 +27,15 @@ export const withoutRough = (context) => context.addInitScript(() => {
  * 板書逐字寫出：query 沒帶 wcps 時補上 wcps=1000，讓不測書寫速度的測試跟以前一樣幾乎立刻寫完。
  * noRough：擋掉結構圖手繪化（svg2roughjs），測原圖的圖層與 id。
  */
-export async function liveSession({ query = '?cps=1000', plan = true, width = 1400, height = 900, title = 'Redis 為什麼快？', before, noRough = false } = {}) {
+export async function liveSession({
+  query = '?cps=1000',
+  plan = true,
+  width = 1400,
+  height = 900,
+  title = 'Redis 為什麼快？',
+  before,
+  noRough = false,
+} = {}) {
   if (!/[?&]wcps=/.test(query)) query += `${query.includes('?') ? '&' : '?'}wcps=1000`;
   const h = makeHome();
   const dir = newLesson(h, title, { plan });
@@ -47,7 +55,13 @@ export async function liveSession({ query = '?cps=1000', plan = true, width = 14
     turnInBackground: (cmds, opts) => sendTurnInBackground(h, dir, cmds, opts),
     /** 繞過驗證直接把指令寫進 commands.jsonl。 */
     writeRaw(cmds) {
-      const existing = fs.existsSync(path.join(dir, 'commands.jsonl')) ? fs.readFileSync(path.join(dir, 'commands.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+      const existing = fs.existsSync(path.join(dir, 'commands.jsonl'))
+        ? fs
+            .readFileSync(path.join(dir, 'commands.jsonl'), 'utf8')
+            .split('\n')
+            .filter(Boolean)
+            .map((l) => JSON.parse(l))
+        : [];
       const turn = existing.reduce((m, c) => Math.max(m, c.turn), 0) + 1;
       fs.appendFileSync(path.join(dir, 'commands.jsonl'), jsonl(cmds.map((c, n) => ({ ...c, turn, n, closing: false }))));
     },
@@ -78,7 +92,8 @@ export async function recordTimeline(page) {
       const now = performance.now();
       for (const m of muts) {
         if (m.target === tr || tr.contains(m.target)) window.__tl.push({ kind: 'say', key: tr.textContent, t: now });
-        for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('wb-item')) window.__tl.push({ kind: 'item', key: n.dataset.id, t: now });
+        for (const n of m.addedNodes)
+          if (n.nodeType === 1 && n.classList.contains('wb-item')) window.__tl.push({ kind: 'item', key: n.dataset.id, t: now });
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
@@ -110,7 +125,8 @@ const UI_TEXTS = new Set(['自動', '手動', '1x', '1.5x', '2x', '教案', '結
   '老師正在備課…', '老師正在準備…', '老師繼續寫…', '快好了', '老師正在收尾…', '已下課', '連線中斷，重新連線中…', '送出失敗，請再試一次', '全部顯示']);
 export async function uiTexts(page) {
   return page.evaluate(() => {
-    const CONTENT = '.wb-board, .wb-figure, .wb-transcript, .wb-echo, .wb-ask-chip span, .wb-choice-text, .wb-panel pre, .wb-space-title, .wb-toc-list';
+    const CONTENT =
+      '.wb-board, .wb-figure, .wb-transcript, .wb-echo, .wb-ask-chip span, .wb-choice-text, .wb-panel pre, .wb-space-title, .wb-toc-list';
     const out = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = walker.nextNode()); ) {
@@ -134,7 +150,10 @@ export const assertUiTexts = (texts) => {
 
 
 /** 鏡頭對齊白板頂端時白板該在的位置：頂部控制列下緣再留 8px（F1）。 */
-export const safeTop = (page) => page.evaluate(() => Math.max(...['.wb-top-left', '.wb-top-right'].map((s) => document.querySelector(s).getBoundingClientRect().bottom)) + 8);
+export const safeTop = (page) =>
+  page.evaluate(
+    () => Math.max(...['.wb-top-left', '.wb-top-right'].map((s) => document.querySelector(s).getBoundingClientRect().bottom)) + 8,
+  );
 
 /** 等板書出現而且逐字寫完。 */
 export async function written(page, selector, timeout = 5000) {
@@ -151,16 +170,27 @@ export const boxes = (page, id) => page.evaluate((key) => {
   const top = Math.max(...['.wb-top-left', '.wb-top-right'].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
   const bottom = document.querySelector('.wb-dock').getBoundingClientRect().top;
   const stage = document.querySelector('.wb-viewport').getBoundingClientRect();
-  return { el: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, view: { left: stage.left, right: stage.right, top, bottom } };
+  return {
+    el: { left: r.left, right: r.right, top: r.top, bottom: r.bottom },
+    view: { left: stage.left, right: stage.right, top, bottom },
+  };
 }, id);
 /** 整個落在可視區裡。 */
-export const inside = ({ el, view }) => el.left >= view.left - 1 && el.right <= view.right + 1 && el.top >= view.top - 1 && el.bottom <= view.bottom + 1;
+export const inside = ({ el, view }) =>
+  el.left >= view.left - 1 && el.right <= view.right + 1 && el.top >= view.top - 1 && el.bottom <= view.bottom + 1;
 
 /** 第一個符合的元素在畫面上的方框。 */
 export const rect = (page, selector) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().toJSON());
 
 /** 側欄裡看得到的每一項；側欄收起時是空的。這堂課的模型名稱會變，記成「模型」。 */
-export const sideItems = (page) => page.locator('.wb-side').evaluate((side) => [...side.querySelectorAll('a, button, b')].filter((el) => el.checkVisibility({ visibilityProperty: true })).map((el) => (el.title === '換這堂課的 AI 模型' ? '模型' : el.textContent)));
+export const sideItems = (page) =>
+  page
+    .locator('.wb-side')
+    .evaluate((side) =>
+      [...side.querySelectorAll('a, button, b')]
+        .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+        .map((el) => (el.title === '換這堂課的 AI 模型' ? '模型' : el.textContent)),
+    );
 
 /** 題目自成一段：在這回合的板書和圖（above）下面、寬度是板書欄加圖欄、上面有虛線。 */
 export async function assertQuestion(page, id, above, label) {
@@ -172,8 +202,16 @@ export async function assertQuestion(page, id, above, label) {
   const cols = await page.locator(`[data-id="${id}"]`).evaluate((el) => {
     const board = el.closest('.wb-space');
     const col = (name) => board.querySelector(`.wb-${name}`).getBoundingClientRect();
-    return { left: col('main').left, right: col('visual').right, line: getComputedStyle(el).borderTopStyle, thick: parseFloat(getComputedStyle(el).borderTopWidth) };
+    return {
+      left: col('main').left,
+      right: col('visual').right,
+      line: getComputedStyle(el).borderTopStyle,
+      thick: parseFloat(getComputedStyle(el).borderTopWidth),
+    };
   });
-  assert.ok(Math.abs(q.left - cols.left) <= 1 && Math.abs(q.right - cols.right) <= 1, `${label}：${id} 的寬度是板書欄加圖欄 ${JSON.stringify({ q, cols })}`);
+  assert.ok(
+    Math.abs(q.left - cols.left) <= 1 && Math.abs(q.right - cols.right) <= 1,
+    `${label}：${id} 的寬度是板書欄加圖欄 ${JSON.stringify({ q, cols })}`,
+  );
   assert.deepEqual([cols.line, cols.thick >= 1], ['dashed', true], `${label}：${id} 上面有虛線`);
 }

@@ -13,13 +13,26 @@ import { TutorEditor, type TutorEditorProps } from '@/features/tutors/editor/ind
 const Editor = (props: Omit<TutorEditorProps, 'TestingNote'>) => <TutorEditor {...props} TestingNote={TestingNote} />;
 
 const root = createRootRoute();
-const start = createRoute({ getParentRoute: () => root, path: '/', component: () => <StartPage TeacherSettings={TeacherSettings} TeacherMenu={TeacherMenu} TutorEditor={Editor} afterPick={afterPick} /> });
+const start = createRoute({
+  getParentRoute: () => root,
+  path: '/',
+  component: () => <StartPage TeacherSettings={TeacherSettings} TeacherMenu={TeacherMenu} TutorEditor={Editor} afterPick={afterPick} />,
+});
 const lesson = createRoute({
   getParentRoute: () => root, path: 'lessons/$id',
   // 換一堂課就整頁重來，不沿用上一堂的播放狀態
   component: function Lesson() {
     const { id } = lesson.useParams();
-    return <LessonPage key={id} id={id} ChangeTeacher={ChangeTeacher} TeacherName={TeacherName} TeacherSettings={TeacherSettings} TutorEditor={Editor} />;
+    return (
+      <LessonPage
+        key={id}
+        id={id}
+        ChangeTeacher={ChangeTeacher}
+        TeacherName={TeacherName}
+        TeacherSettings={TeacherSettings}
+        TutorEditor={Editor}
+      />
+    );
   },
 });
 

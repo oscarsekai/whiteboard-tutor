@@ -32,7 +32,9 @@ export function useRecordsPanel(hasLessons: boolean) {
   useEffect(() => {
     if (!narrow || !covering) return;
     // 蓋在上面的對話框自己會收起，這時紀錄欄留著
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !(e.target instanceof Element && e.target.closest('dialog'))) close(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.isComposing && !(e.target instanceof Element && e.target.closest('dialog'))) close();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [narrow, covering, close]);

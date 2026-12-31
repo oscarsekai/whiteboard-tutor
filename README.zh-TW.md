@@ -91,6 +91,7 @@ npm run typecheck
 npm test
 ```
 
+- 程式放在哪：`bin/` 啟動，`server/` 後端，`web/` 首頁與上課頁，`player/` 白板播放器，`shared/` 兩邊共用的規則，`references/` 老師的規則，`test/` 照同樣的資料夾分。每一塊的細節在 [AGENTS.md](AGENTS.md)。
 - `npm test` 用假的老師和假的生圖服務，不會用到真的 AI。需要檔案鎖的測試，在沒有檔案鎖的電腦上會略過並寫出原因。
 - `npm run check-teachers` 用真的 AI 檢查電腦上的三家 agent：跑一次來源測試、寫一回合，並確認它們讀不到你的個人規則與對話紀錄。**會用到你的 AI 額度。** 只檢查其中一家：`npm run check-teachers -- claude`（或 `codex`、`agy`）。
 

@@ -4,9 +4,15 @@ import type { SourceFields, SourceKind } from '@/features/teachers/types/index.t
 import type { Text } from '@/shared/text/index.ts';
 
 /** 還差什麼才能存；都填好時 null。source 是 null 代表新增。 */
-export function missingField(kind: SourceKind, f: SourceFields, source: SourceView | null, { teachers: { missing: t } }: Text): string | null {
+export function missingField(
+  kind: SourceKind,
+  f: SourceFields,
+  source: SourceView | null,
+  { teachers: { missing: t } }: Text,
+): string | null {
   const chars = Number(f.maxChars);
-  if (f.maxChars.trim() && !(Number.isInteger(chars) && chars >= MAX_CHARS_RANGE.min && chars <= MAX_CHARS_RANGE.max)) return t.maxChars(MAX_CHARS_RANGE.min, MAX_CHARS_RANGE.max);
+  if (f.maxChars.trim() && !(Number.isInteger(chars) && chars >= MAX_CHARS_RANGE.min && chars <= MAX_CHARS_RANGE.max))
+    return t.maxChars(MAX_CHARS_RANGE.min, MAX_CHARS_RANGE.max);
   if (kind === 'command' && !source && !f.file.trim()) return t.program;
   if (kind !== 'api') return null;
   const compatible = f.provider === 'compatible';

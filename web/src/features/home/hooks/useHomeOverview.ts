@@ -17,7 +17,12 @@ export function useHomeOverview() {
   const inUse = sourceInUse(teachers.data);
   const teacherFailed = !teachers.isError ? null : errorCode(teachers.error) === 'no_entry' ? 'no_entry' as const : 'unread' as const;
   return {
-    status: lessons.status, teacherFailed, retry: lessons.refetch, lessons: all, unreadable: lessons.data?.unreadable ?? 0, next: all.find((l) => RESUMABLE.includes(l.status)) ?? null,
+    status: lessons.status,
+    teacherFailed,
+    retry: lessons.refetch,
+    lessons: all,
+    unreadable: lessons.data?.unreadable ?? 0,
+    next: all.find((l) => RESUMABLE.includes(l.status)) ?? null,
     hasTeacher: inUse !== undefined, sourceId: inUse?.id ?? null,
   };
 }

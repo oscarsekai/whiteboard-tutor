@@ -5,4 +5,8 @@ import { getTeachers } from '@/features/teachers/api/index.ts';
 const TESTING_REFRESH_MS = 1500;
 
 /** key 跟首頁的 teachersQueryOptions 一樣：在這裡改了，首頁右上角跟著變。 */
-export const teachersQueryOptions = queryOptions({ queryKey: ['teachers'], queryFn: getTeachers, refetchInterval: (query) => (query.state.data?.sources.some((s) => s.testing) ? TESTING_REFRESH_MS : false) });
+export const teachersQueryOptions = queryOptions({
+  queryKey: ['teachers'],
+  queryFn: getTeachers,
+  refetchInterval: (query) => (query.state.data?.sources.some((s) => s.testing) ? TESTING_REFRESH_MS : false),
+});

@@ -49,15 +49,28 @@ export function useTutorForm({ tutorId, lessonId, onSaved, onDeleted }: TutorFor
   // 打開時看到的樣子：別的分頁刪掉他時，這張表單不能自己變成新增
   const [tutor] = useState(() => data?.tutors.find((t) => t.id === tutorId) ?? null);
   const key = tutorId ?? 'new';
-  const [draft, setDraft] = useState<TutorDraft>(() => readDraft(key) ?? { name: tutor?.name ?? '', how: tutor?.how ?? '', color: tutor?.color ?? TUTOR_COLORS[0].color, formId: crypto.randomUUID(), sample: '' });
-  const update = (change: (before: TutorDraft) => Partial<TutorDraft>) => setDraft((before) => {
-    const next = { ...before, ...change(before) };
-    writeDraft(key, next);
-    return next;
-  });
+  const [draft, setDraft] = useState<TutorDraft>(
+    () =>
+      readDraft(key) ?? {
+        name: tutor?.name ?? '',
+        how: tutor?.how ?? '',
+        color: tutor?.color ?? TUTOR_COLORS[0].color,
+        formId: crypto.randomUUID(),
+        sample: '',
+      },
+  );
+  const update = (change: (before: TutorDraft) => Partial<TutorDraft>) =>
+    setDraft((before) => {
+      const next = { ...before, ...change(before) };
+      writeDraft(key, next);
+      return next;
+    });
 
   const trying = useRef<AbortController | null>(null);
-  const trial = useMutation({ mutationFn: ({ signal, ...input }: { how: string; name?: string; lessonId?: string; language: Language; signal: AbortSignal }) => createTrial(input, signal) });
+  const trial = useMutation({
+    mutationFn: ({ signal, ...input }: { how: string; name?: string; lessonId?: string; language: Language; signal: AbortSignal }) =>
+      createTrial(input, signal),
+  });
   const stopTrial = () => {
     trying.current?.abort();
     trial.reset();
@@ -65,7 +78,8 @@ export function useTutorForm({ tutorId, lessonId, onSaved, onDeleted }: TutorFor
   useEffect(() => () => trying.current?.abort(), []);
 
   const save = useMutation({
-    mutationFn: ({ formId, ...input }: TutorInput & { formId: string }) => (tutorId === null ? createTutor({ ...input, formId }) : updateTutor(tutorId, input)),
+    mutationFn: ({ formId, ...input }: TutorInput & { formId: string }) =>
+      tutorId === null ? createTutor({ ...input, formId }) : updateTutor(tutorId, input),
     async onSuccess(saved) {
       clearDraft(key);
       await refresh();

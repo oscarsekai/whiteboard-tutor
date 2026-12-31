@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeHome, newLesson, choices, write, say, sendTurn, sleep, skillDir } from '../../../helpers.mjs';
 import { browser, closeBrowser, liveSession, withoutRough } from '../../../browser.mjs';
-import { until } from '../../../home-helpers.mjs';
+import { until } from '../../../fake-teacher.mjs';
 import { interactive, placeholder, widgetHtml, card, inside, num, usable, dragTo, said, settled, ask, chip,
   STEPS } from '../../../interactive-helpers.mjs';
 

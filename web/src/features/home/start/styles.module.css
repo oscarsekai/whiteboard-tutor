@@ -21,29 +21,86 @@
 }
 .home :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.top { position: fixed; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 8px; height: 62px; padding: 0 14px; pointer-events: none; }
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 62px;
+  padding: 0 14px;
+  pointer-events: none;
+}
 .top > * { pointer-events: auto; }
 .name { font: 25px/1 var(--hand); }
 .square { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; padding: 0; background: none; }
 .square:hover, .tool:hover { background: var(--side-hover); }
 
-.main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; min-height: 100dvh; padding: 80px 20px 14vh; transition: padding .25s var(--ease); }
-.middle { width: min(680px, 100%); }
-.middle h1 { margin-bottom: 26px; font: 400 42px/1.25 var(--hand); text-align: center; text-wrap: balance; }
-.mark { background: linear-gradient(transparent 62%, var(--mark) 62% 92%, transparent 92%); }
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 80px 20px 14vh;
+  transition: padding 0.25s var(--ease);
+}
+.middle {
+  width: min(680px, 100%);
+}
+.middle h1 {
+  margin-bottom: 26px;
+  font: 400 42px/1.25 var(--hand);
+  text-align: center;
+  text-wrap: balance;
+}
+.mark {
+  background: linear-gradient(transparent 62%, var(--mark) 62% 92%, transparent 92%);
+}
 
-.form { border: 1px solid var(--rule); border-radius: 22px; padding: 16px 14px 12px; background: var(--card); box-shadow: 0 12px 34px -22px #2a314066; }
+.form {
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  padding: 16px 14px 12px;
+  background: var(--card);
+  box-shadow: 0 12px 34px -22px #2a314066;
+}
 .form:focus-within { border-color: #a89d85; }
-.home .topic { display: block; width: 100%; min-height: 62px; max-height: 240px; field-sizing: content; border: 0; outline: 0; padding: 2px 8px; resize: none; font-size: 18px; background: none; }
+.home .topic {
+  display: block;
+  width: 100%;
+  min-height: 62px;
+  max-height: 240px;
+  field-sizing: content;
+  border: 0;
+  outline: 0;
+  padding: 2px 8px;
+  resize: none;
+  font-size: 18px;
+  background: none;
+}
 .topic::placeholder { color: var(--placeholder); opacity: 1; }
 
 /* 選項的 input 蓋滿整格但看不見：點得到，也留著鍵盤操作 */
 .goals label, .more label { position: relative; cursor: pointer; }
 .goals input, .more input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .goals { display: flex; gap: 4px; margin: 0 0 10px; border-bottom: 1px solid var(--rule); padding: 0 2px 10px; }
-.goals span { display: flex; align-items: center; min-height: 40px; border-radius: 12px; padding: 0 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.goals span {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 0 14px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .goals label:hover input:not(:checked) + span { background: var(--side); }
-.goals input:checked + span { color: var(--ink); background: linear-gradient(transparent 60%, var(--mark) 60% 84%, transparent 84%) center / calc(100% - 20px) 100% no-repeat; }
+.goals input:checked + span {
+  color: var(--ink);
+  background: linear-gradient(transparent 60%, var(--mark) 60% 84%, transparent 84%) center / calc(100% - 20px) 100% no-repeat;
+}
 .goals input:focus-visible + span, .more input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 1px; }
 .more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px 2px; font-size: 15px; }
 .more > span { color: var(--muted); }
@@ -52,26 +109,87 @@
 .more input:checked + span { border-color: var(--ink); background: var(--picked); }
 
 .tools { display: flex; align-items: center; gap: 2px; margin-top: 8px; }
-.tool { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 40px; border: 0; border-radius: 12px; padding: 0 10px; font-size: 15px; white-space: nowrap; background: none; }
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 10px;
+  font-size: 15px;
+  white-space: nowrap;
+  background: none;
+}
 .tool > svg:not(:only-child) { width: 15px; height: 15px; }
 .face { width: 26px; }
 .ai { flex: 0 1 auto; min-width: 0; }
 .ai span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.send { display: grid; place-items: center; flex: none; width: 42px; height: 42px; margin-left: auto; border: 0; border-radius: 50%; padding: 0; color: #fff; background: var(--ink); }
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  color: #fff;
+  background: var(--ink);
+}
 .send:disabled { color: var(--placeholder); background: #e6dfce; cursor: not-allowed; }
 
 .problem { margin-top: 12px; white-space: pre-line; overflow-wrap: anywhere; text-align: center; color: var(--red); }
 .how { min-height: 24px; margin-top: 16px; font-size: 15px; text-align: center; color: var(--muted); }
-.back { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 4px; font-size: 15px; color: var(--muted); }
-.back a, .back button { max-width: 100%; min-height: 40px; overflow: hidden; border: 0; padding: 0 4px; font-weight: 600; line-height: 40px; text-decoration: underline; text-overflow: ellipsis; text-underline-offset: 4px; white-space: nowrap; color: var(--ink); background: none; }
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.back a,
+.back button {
+  max-width: 100%;
+  min-height: 40px;
+  overflow: hidden;
+  border: 0;
+  padding: 0 4px;
+  font-weight: 600;
+  line-height: 40px;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: none;
+}
 .examples { margin-top: 12px; text-align: center; }
 .examples h2 { font: 400 15px/1.5 var(--ui); color: var(--muted); }
 .examples ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
-.examples button { min-height: 40px; border: 1px solid var(--rule); border-radius: 12px; padding: 6px 14px; font-size: 15px; background: var(--card); }
+.examples button {
+  min-height: 40px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-size: 15px;
+  background: var(--card);
+}
 .examples button:hover { border-color: var(--ink); }
 
 .veil { position: fixed; inset: 0; z-index: 1; background: #2a314059; }
-@media (min-width: 861px) { .withRecords { --main-left: var(--records-width); } .withRecords .main { padding-left: calc(var(--records-width) + 20px); } }
+@media (min-width: 861px) {
+  .withRecords {
+    --main-left: var(--records-width);
+  }
+  .withRecords .main {
+    padding-left: calc(var(--records-width) + 20px);
+  }
+}
 /* 跟 useRecordsPanel 的斷點一樣 */
 @media (max-width: 860px) {
   .home { --note-bottom: 72px; --records-width: 290px; } /* 紀錄欄蓋在上面：提示不壓住最下面的「最近刪除」 */

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { after } from 'node:test';
 import { fakeImageService } from '../../fake-image.mjs';
 import { choices, plan as planWith, say, write } from '../../helpers.mjs';
-import { asked, closeBrowser, contract, fakeComputer, until, withHome } from '../../home-helpers.mjs';
+import { asked, until } from '../../fake-teacher.mjs';
+import { closeBrowser, contract, fakeComputer, withHome } from '../../home-helpers.mjs';
 
 after(closeBrowser);
 

@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
 import { commands, events, VALID_BLUEPRINT } from '../helpers.mjs';
-import { addModel, asked, COMMAND_TEACHER, contract, gate, plainTurn, sees, until, withHome, withModel } from '../home-helpers.mjs';
+import { addModel } from '../fake-model.mjs';
+import { asked, COMMAND_TEACHER, gate, plainTurn, sees, until } from '../fake-teacher.mjs';
+import { contract, withHome, withModel } from '../home-helpers.mjs';
 
 const base64 = (data) => Buffer.from(data).toString('base64');
 const add = (home, name, data, more = {}) => home.api('POST', '/api/materials', { kind: 'file', name, data: base64(data), ...more });

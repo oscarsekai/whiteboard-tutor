@@ -21,7 +21,15 @@ export function TeacherMenu({ className, onSettings }: { className: string; onSe
   if (!sources.length) return null;
   return (
     <>
-      <button ref={setButton} type="button" className={className} aria-haspopup="dialog" aria-expanded={open} title={t.changeModel} onClick={() => (open ? close() : setOpen(true))}>
+      <button
+        ref={setButton}
+        type="button"
+        className={className}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={t.changeModel}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
         {value ? <TeacherName choice={value} /> : <span>{t.none}</span>}
         <svg className={styles.down} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>

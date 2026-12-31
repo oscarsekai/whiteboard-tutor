@@ -39,9 +39,14 @@
   - `side/`：側欄、縮放與速度等按鈕、教案、舉手、換老師。
   - `dom.ts`：不記狀態的小工具。
   - 樣式跟著各資料夾放，順序就是誰蓋過誰：網頁最先引用 `styles.ts`，它依序放 `player.css`、每種圖自己的樣式、`after-figures.css`。
-- `web/`：首頁前端，React，照 feature 分資料夾。`src/boards/` 是終端機白板頁與複習包的入口，不用 React。成品在 `web/dist/<版本>/`（專案不能寫時在課程資料的 `pages/`），程式一改就會重新打包。
+- `web/`：首頁前端，React。成品在 `web/dist/<版本>/`（專案不能寫時在課程資料的 `pages/`），程式一改就會重新打包。
+  - `src/features/`：一個功能一個資料夾，彼此不引用，由 `src/routes.tsx` 接上：`home/` 首頁、`classroom/` 上課頁、`teachers/` 老師設定與換模型、`tutors/` 自訂老師。
+  - `src/shared/`：幾個功能共用的元件與規則；畫面上的字在 `text/`，中英各一個資料夾，一頁一個檔。
+  - `src/boards/`：終端機白板頁與複習包的入口，不用 React。
 - `SKILL.md`、`references/`：老師的規則。
-- `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`，「執行一次」用記憶體裡的假 AI 測（`test/classroom/run-once.test.mjs`）。
+- `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；最外層只放共用的工具。瀏覽器測試用 Playwright，生圖與老師一律用假的。
+  - 開首頁、送請求、開網頁用 `home-helpers.mjs`，假老師是 `fake-teacher.mjs`，假的模型服務是 `fake-model.mjs`，終端機的子命令用 `helpers.mjs`、白板頁用 `browser.mjs`。
+  - 「執行一次」用記憶體裡的假 AI 測（`classroom/run-once.test.mjs`）。
 
 改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
 
@@ -58,7 +63,7 @@
 相容 OpenAI 的 API：
 
 1. `shared/providers.ts` 補一行名稱與思考強度。
-2. `server/teacher/sources/<代號>/index.ts` 寫官方網址，連線用 `common/compatible-adapter.ts`，照 `openrouter/` 寫。
+2. `server/teacher/sources/<代號>/index.ts` 寫官方網址，連線用 `server/teacher/sources/common/compatible-adapter.ts`，照 `openrouter/` 寫。
 3. 對照表 `sources/index.ts` 補一項。
 
 電腦上的 agent：
@@ -80,7 +85,7 @@
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view/index.ts` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
 
-誰能引用誰、每檔最多 300 行、每行最多 140 字元、`server`／`shared`／`player`／`bin` 不用 `any`，都由 `test/structure/` 擋。還沒改好的列在 `test/structure/known-problems.json`，只能變少。
+誰能引用誰、每檔最多 300 行、每行最多 140 字元、`server`／`shared`／`player`／`bin` 不用 `any`，還有這些文件提到的檔案要存在，都由 `test/structure/` 擋。
 
 寫測試或改測試前先看 `docs/testing.md`。
 

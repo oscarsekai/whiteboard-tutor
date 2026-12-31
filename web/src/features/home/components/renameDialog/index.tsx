@@ -14,7 +14,15 @@ export function RenameDialog({ id, title, onDone, onClose }: { id: string; title
   return (
     <Dialog title={t.renameTitle} onClose={onClose}>
       <form className={styles.form} onSubmit={(e) => { e.preventDefault(); if (!blank) rename(name); }}>
-        <input aria-label={t.lessonTitle} autoFocus maxLength={TITLE_MAX} aria-invalid={blank} value={name} onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} />
+        <input
+          aria-label={t.lessonTitle}
+          autoFocus
+          maxLength={TITLE_MAX}
+          aria-invalid={blank}
+          value={name}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => setName(e.target.value)}
+        />
         <button type="submit" className="main" disabled={blank || busy}>{t.save}</button>
       </form>
       {blank && <p role="alert">{t.emptyTitle}</p>}

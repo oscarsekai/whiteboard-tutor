@@ -4,7 +4,14 @@
 .note { min-height: 80vh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; }
 /* 模型名稱可能很長 */
 .teacher { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.title { line-height: 40px; max-width: min(520px, 34vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 20px var(--hand); }
+.title {
+  line-height: 40px;
+  max-width: min(520px, 34vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 20px var(--hand);
+}
 /* 左上角放不下時先收起課名 */
 .onBoard { flex: none; }
 @media (max-width: 1400px) { .title { display: none; } }
