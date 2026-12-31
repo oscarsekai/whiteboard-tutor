@@ -4,5 +4,5 @@ import { rootDir } from '../server/library/preferences.ts';
 import { builtPages } from '../server/page/build.ts';
 import { sourceVersion } from '../server/page/source.ts';
 
-const { home } = await builtPages({ version: sourceVersion(), dataRoot: rootDir(), logLevel: 'warn' });
+const { home } = await builtPages({ version: await sourceVersion(), dataRoot: rootDir(), logLevel: 'warn' });
 process.stdout.write(`${path.dirname(home)}\n`);

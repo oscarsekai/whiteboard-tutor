@@ -1,0 +1,24 @@
+/* 下課後藏起來的，與手機寬度的排法；要蓋過前面各塊，所以排在它們後面。 */
+/* 下課後隱藏輸入框、快速回應與結束課程；也不再有暫停 */
+.is-ended .wb-pause, .is-ended .wb-write-form, .is-ended .wb-input, .is-ended .wb-url, .is-ended .wb-raise, .is-ended .wb-tutor,
+.is-ended .wb-end, .is-ended .wb-dontknow {
+  display: none;
+}
+
+/* 手機寬度：上面只留一排，縮放收進「⋯」；頭像、舉手、暫停排在最下面一排，底部面板在它們上面、用到整個寬度 */
+.is-phone .wb-more-menu { width: max-content; max-width: calc(100vw - 32px); max-height: calc(100dvh - 80px); overflow: auto; }
+.is-phone .wb-dock { bottom: 64px; width: calc(100% - 16px); max-width: none; padding: 10px 14px 12px; border-radius: 22px; }
+.is-phone .wb-dock.is-folded { width: auto; padding: 0; }
+.is-phone.is-text-larger .wb-transcript { max-height: calc(20dvh / var(--wb-text, 1)); }
+.is-phone.is-ended .wb-dock { bottom: 12px; }
+.is-phone .wb-pause, .is-phone .wb-raise, .is-phone .wb-tutor, .is-phone .wb-follow, .is-phone.is-live:not(.is-ended) .wb-follow {
+  bottom: 12px;
+}
+.is-phone .wb-raise { right: 84px; }
+/* 右邊的 Resume 比「暫停」寬 */
+.is-phone .wb-raise:lang(en) { right: 96px; }
+.is-phone .wb-follow { left: 72px; }
+.is-phone .wb-tutor-btn { width: 44px; }
+.is-phone .wb-tutor-face { width: 40px; height: 40px; }
+.is-phone .wb-tutor-name { display: none; }
+.is-phone .wb-tutor-menu { bottom: 52px; }

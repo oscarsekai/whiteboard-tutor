@@ -2,7 +2,7 @@ import { withoutPlaceholders } from '@shared/board/interactive.ts';
 import type { BoardCommand, Language, WebCheck } from '@shared/lesson.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { createPlayer, type Player } from '@player/core.js';
+import { createPlayer, type Player } from '@player/core.ts';
 import { slot } from '@/features/classroom/components/whiteboard/mount.ts';
 import type { AssetView } from '@/features/classroom/hooks/useLesson.ts';
 import { useLanguage } from '@/shared/language/index.ts';

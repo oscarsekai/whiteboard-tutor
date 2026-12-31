@@ -1,7 +1,7 @@
 // 終端機上課的白板頁：連 server 收白板指令、送事件。
 import '@player/player.css';
 import '../page.css';
-import { createPlayer } from '@player/core.js';
+import { createPlayer } from '@player/core.ts';
 import type { BoardCommand } from '@shared/lesson.ts';
 import { DEFAULT_LANGUAGE, lessonLanguage, TUTORS } from '@shared/rules.ts';
 import { openReplyTime } from './replyTime.ts';

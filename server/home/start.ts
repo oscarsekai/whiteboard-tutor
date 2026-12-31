@@ -74,7 +74,7 @@ function listen(server: http.Server, port: number): Promise<number> {
 export async function startHome({ port }: { port?: number }): Promise<void> {
   const root = rootDir();
   const key = openKey(root);
-  const version = sourceVersion();
+  const version = await sourceVersion();
   const claimed = await claimHome(root, version);
   if ('running' in claimed) return joinRunning(claimed.running, key, version);
   const { claim } = claimed;

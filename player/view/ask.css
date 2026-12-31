@@ -1,0 +1,12 @@
+/* 點段落發問的選單。 */
+/* 點區塊提問：滑過板書或圖出現虛線框，上方膠囊選單；點一下釘住 */
+.wb-item.is-ask-target { outline: 2px dashed #2a314066; outline-offset: 6px; border-radius: 8px; }
+.wb-bubble {
+  position: fixed; z-index: 20; display: none; align-items: center; gap: 2px; padding: 4px;
+  background: #fff; border: 1px solid var(--ink); border-radius: 20px;
+  box-shadow: 0 6px 0 -2px rgba(42, 49, 64, 0.18), 0 8px 24px -6px rgba(42, 49, 64, 0.3);
+}
+.wb-bubble.is-open { display: flex; }
+.wb-bubble-label { padding: 0 6px 0 8px; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+.wb-bubble button { border: 0; background: none; border-radius: 14px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+.wb-bubble button:hover { background: var(--paper-deep); }

@@ -1,0 +1,10 @@
+/* 教案的浮層。 */
+.wb-panel {
+  position: fixed; z-index: 30; inset: 60px max(16px, calc(50% - 420px)) 60px; display: none;
+  background: #fff; border-radius: 18px; box-shadow: var(--card-shadow); padding: 16px 20px; flex-direction: column;
+}
+.wb-panel.is-open { display: flex; }
+.wb-panel-close { align-self: flex-end; }
+.wb-panel pre {
+  flex: 1; overflow: auto; margin: 8px 0 0; white-space: pre-wrap; font-family: var(--ui); font-size: 15px; line-height: 1.6;
+}

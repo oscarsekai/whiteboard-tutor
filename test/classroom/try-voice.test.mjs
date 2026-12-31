@@ -38,8 +38,8 @@ contract('設計 T26 上課頁的試講用那一堂的模型', () => withHome({ 
 }));
 
 contract('設計 T28 試講失敗、逾時、檢查沒過、沒有 AI：說明原因', async () => {
-  await withHome({ times: 'voice=700' }, async (home) => {
-    home.teacher.handlers.check = async (call) => { await sleep(1000); await home.teacher.defaults.check(call); };
+  await withHome({ times: 'voice=4000' }, async (home) => {
+    home.teacher.handlers.check = async (call) => { await sleep(4500); await home.teacher.defaults.check(call); };
     assert.equal((await tryVoice(home)).status, 200, '檢查花的時間不算');
     home.teacher.handlers.voice = (call) => call.closed;
     assert.deepEqual(code(await tryVoice(home)), [409, 'timeout']);

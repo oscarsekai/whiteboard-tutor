@@ -1,4 +1,5 @@
 // server 測試共用：在背景開 serve、讀 SSE、送 POST /event。
+import { spawnSync } from 'node:child_process';
 import http from 'node:http';
 import net from 'node:net';
 
@@ -41,12 +42,23 @@ export async function withDefaultPort(fn) {
   }
 }
 
+/** 程序現在的樣子：等了多久、實際用到多少處理器時間、（macOS）停在哪。分得出是卡住，還是電腦太忙輪不到它。 */
+function whereStuck(pid) {
+  const look = (program, args) => spawnSync(program, args, { encoding: 'utf8', timeout: 10_000 }).stdout ?? '';
+  const stack = process.platform === 'darwin' ? look('/usr/bin/sample', [String(pid), '1']).split('\n').slice(0, 60).join('\n') : '';
+  return `${look('/bin/ps', ['-o', 'stat,nice,etime,time', '-p', String(pid)])}${stack}`;
+}
+
 function launchServer(h, dir, extra) {
   const child = h.start(['serve', dir, ...extra]);
   let out = '';
   let err = '';
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`serve 沒有印 ready：${out}${err}`)), h.readyMs ?? 5000);
+    const timer = setTimeout(() => {
+      const seen = whereStuck(child.pid);
+      child.kill('SIGKILL'); // 不停掉的話，這個測試檔永遠不會結束
+      reject(new Error(`serve 沒有印 ready：${out}${err}\n${seen}`));
+    }, h.readyMs ?? 15_000);
     child.stderr.on('data', (d) => (err += d));
     child.stdout.on('data', (d) => {
       out += d;

@@ -103,7 +103,10 @@ test('T68 終端機的白板 server 當掉：不再標示，可以從網頁接�
     const l = await listed(home, id);
     assert.deepEqual([l.status, l.terminalUrl], ['ready', null]);
     await until(() => stream.updates.findLast((u) => u.type === 'state').lesson.status === 'ready', '開著的頁面自己換回來');
-    assert.deepEqual(stream.updates.filter((u) => u.type === 'command').map((u) => u.index), [1, 2, 3, 4, 5], '終端機新寫的也收到，不重複');
+    // 狀態可能比新指令早到最多一秒
+    const got = () => stream.updates.filter((u) => u.type === 'command').map((u) => u.index);
+    await until(() => got().includes(5), '終端機新寫的推過來');
+    assert.deepEqual(got(), [1, 2, 3, 4, 5], '終端機新寫的也收到，不重複');
     stream.close();
 
     assert.equal((await post(home, id, { kind: 'ask', type: 'chat', text: '從網頁問' })).status, 200);

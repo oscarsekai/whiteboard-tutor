@@ -7,7 +7,7 @@ import { builtPages } from '../../server/page/build.ts';
 import { sourceVersion } from '../../server/page/source.ts';
 import { tempDir } from '../helpers.mjs';
 
-const { home, board } = await builtPages({ version: sourceVersion(), dataRoot: tempDir() });
+const { home, board } = await builtPages({ version: await sourceVersion(), dataRoot: tempDir() });
 /** 每個程式檔的內容；名稱是相對位置。 */
 const scripts = [home, board].flatMap((dir) => fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'))
   .map((f) => [path.join(path.basename(dir), f), fs.readFileSync(path.join(dir, f), 'utf8')]));

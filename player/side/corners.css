@@ -1,0 +1,61 @@
+/* 左下角換老師、右下角舉手。 */
+/* 換老師：左下角頭像，點了往上展開 */
+.wb-tutor { position: fixed; left: 16px; bottom: 16px; z-index: 12; }
+.wb-tutor-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 60px; padding: 0; border: 0; background: none;
+}
+.wb-tutor-face {
+  display: block; flex: none; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 4px 16px #2a314030;
+}
+.wb-tutor-face svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.wb-tutor-btn:hover .wb-tutor-face { box-shadow: 0 0 0 2px var(--ink), 0 4px 16px #2a314030; }
+.wb-tutor-name { font-size: 12px; font-weight: 600; line-height: 18px; color: var(--ink-soft); }
+.wb-tutor-menu {
+  position: absolute; left: 0; bottom: 88px; display: none; width: 300px; max-height: calc(100vh - 180px); overflow: auto;
+  padding: 14px 10px 10px;
+  background: #fff; border-radius: 20px; box-shadow: var(--card-shadow);
+}
+.wb-tutor.is-open .wb-tutor-menu { display: block; }
+.wb-tutor-head { padding: 0 8px; font-size: 16px; font-weight: 700; }
+.wb-tutor-hint { padding: 2px 8px 8px; font-size: 13px; color: var(--graphite); }
+.wb-tutor-option {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 2px solid transparent; border-radius: 14px;
+  background: none; text-align: left;
+}
+.wb-tutor-option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.wb-tutor-row { display: flex; align-items: center; }
+.wb-tutor-row .wb-tutor-option { flex: 1; min-width: 0; }
+.wb-tutor-edit {
+  flex: none; padding: 10px 8px; border: 0; background: none; font-size: 13px; color: var(--ink-soft); text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wb-tutor-new {
+  width: 100%; margin-top: 6px; padding: 12px; border: 2px dashed var(--line); border-radius: 14px; background: none; font-weight: 600;
+}
+.wb-tutor-new:hover:enabled { background: var(--paper-deep); }
+.wb-tutor-new:disabled { color: var(--graphite); cursor: not-allowed; }
+.wb-tutor-trouble { margin: 0; padding: 0 8px 8px; font-size: 13px; color: var(--red); }
+.wb-tutor-option:hover { background: var(--paper-deep); }
+.wb-tutor-option.is-on { border-color: var(--green); }
+.wb-tutor-option .wb-tutor-face { width: 44px; height: 44px; box-shadow: none; }
+.wb-tutor-option b { font-size: 15px; }
+.wb-tutor-option i { margin-left: 8px; font-size: 13px; font-style: normal; color: var(--ink-soft); }
+.wb-tutor-option small {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 13px;
+  color: var(--graphite);
+}
+/* 英文的示範句長，兩行放不完 */
+.wb-tutor-option small:lang(en) { -webkit-line-clamp: 3; }
+
+/* 舉手：三個快速回應收在右下角，點了才展開 */
+.wb-raise { position: fixed; right: 16px; bottom: 64px; z-index: 11; }
+/* 作答面板兩邊只剩 100 到 120px 時，長的字（Raise hand）分兩行，按鈕不壓到面板 */
+@container wb-stage (max-width: 1000px) {
+  .wb-root:not(.is-phone) .wb-raise-btn { max-width: 78px; }
+}
+/* --wb-lift：旁邊放不下時往上移多少，才不蓋住作答面板；由播放器量 */
+.wb-raise .wb-quick {
+  position: absolute; right: 0; bottom: calc(100% + 8px + var(--wb-lift, 0px)); display: none; flex-direction: column;
+  align-items: stretch; gap: 4px; padding: 6px; background: #fff; border-radius: 16px; box-shadow: var(--card-shadow);
+}
+.wb-raise.is-open .wb-quick { display: flex; }

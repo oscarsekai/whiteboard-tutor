@@ -8,7 +8,7 @@ import { sourceVersion } from '../page/source.ts';
 /** 做不成時丟 LessonError，說明原因。要先做完其他檢查才叫，原本的錯誤才不會被蓋過。 */
 export async function terminalPages(): Promise<Pages> {
   try {
-    const { board } = await builtPages({ version: sourceVersion(), dataRoot: rootDir() });
+    const { board } = await builtPages({ version: await sourceVersion(), dataRoot: rootDir() });
     return openPages(board);
   } catch (e) {
     throw new LessonError(`白板頁沒辦法準備：${e instanceof Error ? e.message : e}`);

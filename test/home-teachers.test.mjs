@@ -390,11 +390,11 @@ contract('T50b 備課寫到一半程式換了：寫回合之前先重新檢查�
   assert.equal(home.teacher.of('turn').length, 0);
 }));
 
-contract('T50c 途中重新檢查花的時間不算進備課的時限', () => withHome({ times: 'prepare=2500' }, async (home) => {
+contract('T50c 途中重新檢查花的時間不算進備課的時限', () => withHome({ times: 'prepare=8000' }, async (home) => {
   home.teacher.handlers.plan = async (call) => {
     fs.appendFileSync(path.join(home.teacher.dir, 'claude.mjs'), '\n// 新版\n');
     home.teacher.handlers.check = async (c) => {
-      await new Promise((r) => setTimeout(r, 3000));
+      await new Promise((r) => setTimeout(r, 8500)); // 比備課的上限久
       answerCheck(c);
     };
     await home.teacher.defaults.plan(call);
@@ -403,7 +403,7 @@ contract('T50c 途中重新檢查花的時間不算進備課的時限', () => wi
   const lesson = await until(async () => {
     const l = await home.lesson(id);
     return ['ready', 'not_ready', 'interrupted'].includes(l.status) && l;
-  }, '備課結束');
+  }, '備課結束', 40_000);
   assert.equal(lesson.status, 'ready', JSON.stringify(lesson.error));
 }));
 

@@ -12,14 +12,14 @@ import { distOf, inside, lessonIn, readOnly, spareOf, using } from './project-he
 
 /** 專案副本現在是哪一版。 */
 function versionOf(project) {
-  const code = "import { sourceVersion } from './server/page/source.ts'; process.stdout.write(sourceVersion());";
+  const code = "import { sourceVersion } from './server/page/source.ts'; process.stdout.write(await sourceVersion());";
   return spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: project, encoding: 'utf8' }).stdout;
 }
 
-test('T16 每一處的程式、老師規則、套件清單改了一個檔，都算新的一版；成品不算', () => {
+test('T16 每一處的程式、老師規則、套件清單改了一個檔，都算新的一版；成品不算', async () => {
   const project = freshCopy();
   const seen = [versionOf(project)];
-  assert.equal(seen[0], sourceVersion(), '內容一樣就是同一版');
+  assert.equal(seen[0], await sourceVersion(), '內容一樣就是同一版');
   const touched = ['bin/args.ts', 'server/home/app.ts', 'shared/rules.ts', 'player/dom.ts', 'web/src/main.tsx', 'references/tutors.md',
     'SKILL.md', 'package.json', 'package-lock.json'];
   for (const file of touched) {

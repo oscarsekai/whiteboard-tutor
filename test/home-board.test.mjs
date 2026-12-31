@@ -61,6 +61,7 @@ test('設計 T1、T2、T4、T8 上課頁與重播頁的側欄項目；兩頁共�
   await page.getByPlaceholder('輸入訊息').press('Enter');
   await page.locator('[data-id="t2"]').waitFor();
   await page.getByRole('link', { name: '下載上一次的複習包' }).waitFor();
+  await button(page, '從頭重播').waitFor(); // 老師寫完這一回合才有
   assert.deepEqual(await sideItems(page), ['← 首頁', '這堂課的白板', '白板', '這堂課', '模型', '從頭重播', '下載上一次的複習包', '查證來源 1']);
 
   await page.getByRole('link', { name: '← 首頁' }).click();

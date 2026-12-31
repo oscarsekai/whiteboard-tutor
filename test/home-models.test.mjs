@@ -33,7 +33,7 @@ contract('設計 T10、T11、T59 三家的模型與各自支援的強度；問�
   assert.equal((await home.api('GET', '/api/teachers/nope/models')).status, 404);
 }));
 
-contract('設計 T14、T59 太久沒回、看不懂的回答、沒安裝：清單是 null，照常開課；下次再問', () => withHome({ agents: ['claude', 'codex'], times: 'models=800' }, async (home) => {
+contract('設計 T14、T59 太久沒回、看不懂的回答、沒安裝：清單是 null，照常開課；下次再問', () => withHome({ agents: ['claude', 'codex'], times: 'models=5000' }, async (home) => {
   home.teacher.handlers.models = (call) => (call.agent === 'claude' ? call.closed : call.print('看不懂的東西\n'));
   assert.deepEqual([await models(home, 'claude'), await models(home, 'codex'), await models(home, 'agy')], [null, null, null]);
   await until(() => home.teacher.running().length === 0, '停掉沒回答的');

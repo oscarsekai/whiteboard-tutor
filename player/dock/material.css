@@ -1,0 +1,36 @@
+/* 匯入教材、附著的互動圖。 */
+/* 匯入教材：輸入框左邊的「＋」，選單往上展開；貼網址時輸入框上方多一排 */
+.wb-input { gap: 8px; align-items: center; }
+.wb-file { display: none; }
+.wb-attach { position: relative; flex: none; }
+.wb-attach-btn {
+  width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: #fff; font-size: 18px; line-height: 1;
+  padding: 0;
+}
+.wb-attach-btn:hover { background: var(--paper-deep); }
+.wb-attach-menu {
+  position: absolute; bottom: 44px; left: 0; display: none; flex-direction: column; gap: 2px; padding: 6px; min-width: 120px;
+  background: #fff; border-radius: 14px; box-shadow: var(--card-shadow);
+}
+.wb-attach.is-open .wb-attach-menu { display: flex; }
+.wb-attach-menu button {
+  border: 0; background: none; border-radius: 10px; padding: 8px 10px; font-size: 14px; text-align: left; white-space: nowrap;
+}
+.wb-attach-menu button:hover { background: var(--paper-deep); }
+.wb-url { display: none; width: 100%; justify-content: center; gap: 6px; }
+.wb-url.is-open { display: flex; }
+.wb-url input {
+  width: 300px; max-width: 100%; border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; font: inherit; font-size: 14px;
+  outline: none;
+}
+.wb-url button { border: 0; border-radius: 16px; padding: 6px 12px; font-size: 13px; background: var(--paper-deep); }
+.wb-url .wb-url-send { background: var(--ink); color: #fff; }
+/* 「問老師」附著的互動圖：輸入框上方顯示目前的狀態句 */
+.wb-ask-chip {
+  display: none; align-items: center; gap: 8px; max-width: 100%; padding: 6px 8px 6px 14px; border-radius: 18px; background: #e9f0f8;
+  color: #1d4f88; font-size: 14px; font-weight: 600;
+}
+.wb-ask-chip.is-shown { display: flex; }
+.wb-ask-chip button { flex: none; border: 0; background: none; padding: 0 6px; font-size: 16px; }
+.wb-material-note { font-size: 13px; color: var(--green); }
+.wb-material-note:empty { display: none; }

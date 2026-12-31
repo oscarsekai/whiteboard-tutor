@@ -1,0 +1,24 @@
+/* 整個播放器共用的顏色、陰影與字型。 */
+:root {
+  --paper: #fbf8f0;
+  --paper-deep: #f4eee0;
+  --line: #e3dac6;
+  --ink: #2a3140;
+  --ink-soft: #34425f;
+  --graphite: #6b7280;
+  --red: #b4472a;
+  --blue: #2563a8;
+  --green: #3b7d4f;
+  --hl-yellow: #f8cf5b;
+  --hl-green: rgba(46, 158, 107, 0.28);
+  --marker-blue: #2563a8;
+  --marker-red: #b4472a;
+  --float-shadow: 0 4px 24px 0 #2a314024;
+  --card-shadow: 0 1px 2px #2a31400f, 0 10px 28px -10px #2a314038;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --hand: 'Iansui', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+}
+
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }

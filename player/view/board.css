@@ -1,0 +1,45 @@
+/* 白板區：無限畫布、三欄、題目與列。 */
+/* 白板區域不讓滑鼠拖曳選字：拖曳是平移畫面；點板書跳出解釋選單靠 pointerup，不受影響 */
+.wb-viewport {
+  position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  background: var(--paper);
+}
+.wb-viewport.is-dragging { cursor: grabbing; }
+.wb-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.wb-world.is-moving { transition: transform 1s var(--ease-out); }
+.wb-world.is-moving .wb-visual > .wb-item { transition: translate 1s var(--ease-out); }
+
+.wb-space {
+  position: absolute; top: 0; width: 1496px; padding: 0 40px 40px;
+  display: grid; grid-template-columns: 480px 480px 360px; column-gap: 48px; align-items: start;
+}
+/* 沒寫今日重點的白板只有板書與圖兩欄：兩塊一排時不留一大片空欄 */
+.wb-space:not(:has(> .wb-notes > *)) { width: 1088px; grid-template-columns: 480px 480px; }
+.wb-notes:empty { display: none; }
+/* 三欄放不下：今日重點移到標題下面、板書和圖上面 */
+.is-notes-top .wb-space { width: 1088px; grid-template-columns: 480px 480px; }
+.is-notes-top .wb-notes { grid-column: 1 / -1; grid-row: 2; margin-bottom: 32px; }
+.is-notes-top .wb-main { grid-column: 1; grid-row: 3; }
+.is-notes-top .wb-visual { grid-column: 2; grid-row: 3; }
+/* 兩欄也放不下：板書和圖疊在同一格，由播放器用上方間距錯開，由上往下排成一欄 */
+.is-one-column .wb-space { width: calc(var(--wb-question-width) + 80px); grid-template-columns: var(--wb-question-width); }
+.is-one-column :is(.wb-main, .wb-visual) { grid-column: 1; }
+.is-one-column .wb-visual > .wb-item { margin-inline: auto; }
+/* 板書那一層疊在圖上面，空白的地方要點得到圖 */
+.is-one-column .wb-main { pointer-events: none; }
+.is-one-column .wb-main > .wb-item { pointer-events: auto; }
+.wb-space-title {
+  grid-column: 1 / -1; height: 48px; display: flex; align-items: center;
+  font-family: var(--hand); font-size: 32px; font-weight: 700; color: var(--ink-soft);
+  border-bottom: 2px dashed var(--line); margin-bottom: 24px;
+}
+.wb-col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+/* main 與 visual 按回合排成一列一列：每個元素的上方間距由播放器算好放在 margin-top */
+.wb-main, .wb-visual { gap: 0; }
+/* 題目從板書欄跨到圖欄：蓋在圖欄的空白上面，右半邊才點得到 */
+/* grid 的子元素不用 position 就吃 z-index；加了 position 會讓 offsetTop 改成從欄算起 */
+.wb-main { z-index: 1; }
+/* 今日重點字小一點，一條放得進一行 */
+.wb-notes .wb-text { font-size: 26px; line-height: 42px; }
+.wb-notes .wb-text h3 { font-size: 30px; }

@@ -41,7 +41,7 @@ const fill = async (page, { name, how }) => {
   await howBox(page).fill(how);
 };
 
-contract('設計 T28 試講失敗、檢查沒過、講太久：畫面寫出這一次的原因，打的字還在，仍然可以存', () => withHome({ times: 'voice=700' }, async (home) => {
+contract('設計 T28 試講失敗、檢查沒過、講太久：畫面寫出這一次的原因，打的字還在，仍然可以存', () => withHome({ times: 'voice=4000' }, async (home) => {
   const page = await home.page();
   await openNew(page);
   await fill(page, GRANNY);

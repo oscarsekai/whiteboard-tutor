@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { makeHome, newLesson, jsonl, sendTurn } from './helpers.mjs';
+import { makeHome, newLesson, jsonl, sendTurn, sendTurnInBackground } from './helpers.mjs';
 import { startServer } from './server-helpers.mjs';
 import { TUTORS } from '../shared/rules.ts';
 
@@ -43,6 +43,8 @@ export async function liveSession({ query = '?cps=1000', plan = true, width = 14
   return {
     h, dir, s, page, context, errors,
     turn: (cmds, opts) => sendTurn(h, dir, cmds, opts),
+    /** 同時開好幾堂課測的用這個：等的時候不卡住別堂課。 */
+    turnInBackground: (cmds, opts) => sendTurnInBackground(h, dir, cmds, opts),
     /** 繞過驗證直接把指令寫進 commands.jsonl。 */
     writeRaw(cmds) {
       const existing = fs.existsSync(path.join(dir, 'commands.jsonl')) ? fs.readFileSync(path.join(dir, 'commands.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];

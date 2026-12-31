@@ -1,0 +1,37 @@
+/* 請學習者自己寫的大輸入框，與矮畫面的排法。 */
+/* 請學習者自己寫：大的輸入框在選項上面，一行的輸入框先收起 */
+.wb-write-form { display: none; width: 100%; flex-direction: column; gap: 8px; }
+.is-writing .wb-write-form { display: flex; }
+.is-writing .wb-input { display: none; }
+.wb-write-label, .wb-wrote b { font-size: 16px; font-weight: 700; }
+.wb-write {
+  /* 先給兩行，寫多了自己長到六行，再多就在裡面捲：不把老師這一回合寫的擠出畫面 */
+  width: 100%; min-height: calc(2lh + 20px); max-height: min(32vh, calc(6lh + 20px)); field-sizing: content; resize: none;
+  border: 2px solid var(--ink-soft); border-radius: 16px; padding: 8px 14px;
+  font: inherit; font-size: 17px; line-height: 1.6; color: inherit; background: #fff; outline: none;
+}
+@supports not (field-sizing: content) { .wb-write { resize: vertical; } }
+.wb-write:focus { border-color: var(--blue); }
+.wb-write-bar { display: flex; align-items: center; gap: 8px; }
+.is-writing .wb-transcript { min-height: 0; max-height: 3lh; overflow: auto; font-size: 15px; text-align: left; }
+.is-writing .wb-transcript:empty, .is-writing .wb-status:empty { display: none; }
+.is-writing .wb-choices { flex: 1; flex-flow: row wrap; width: auto; min-width: 0; }
+.is-writing .wb-choice { width: auto; max-width: 100%; min-height: 40px; padding: 4px 14px 4px 6px; border-radius: 20px; font-size: 14px; }
+.wb-write-send {
+  flex: none; margin-left: auto; min-height: 40px; border: 0; border-radius: 20px; padding: 6px 20px; font-size: 15px; font-weight: 600;
+  background: var(--ink); color: #fff;
+}
+.wb-write-send:disabled { background: #d9d3c2; color: var(--graphite); cursor: default; }
+/* 選擇題而畫面不夠高：這時講稿已經唸完，最多留三行、其餘用捲的，面板也排緊一點，白板上的題目才看得到 */
+@media (max-height: 799.98px) {
+  .wb-dock:has(.wb-choice):not(.is-writing) { gap: 4px; padding-block: 8px; }
+  .wb-dock:has(.wb-choice):not(.is-writing) .wb-transcript { max-height: 3lh; overflow: auto; font-size: 15px; line-height: 1.4; }
+  .wb-dock:has(.wb-choice):not(.is-writing) .wb-status:empty { display: none; }
+  .wb-dock:not(.is-writing) .wb-choices { gap: 4px; }
+  .wb-dock:not(.is-writing) .wb-choice { min-height: 36px; padding-block: 2px; }
+}
+/* 重播與複習包：當時寫了什麼 */
+.wb-wrote { border-radius: 16px; padding: 10px 16px; background: var(--paper-deep); }
+.wb-wrote p {
+  max-height: 32vh; overflow: auto; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.6;
+}

@@ -1,14 +1,6 @@
 {
  "太長的行": {
   "bin/check-teachers.ts": 5,
-  "player/bars.js": 12,
-  "player/core.js": 2,
-  "player/dock.js": 7,
-  "player/ink.js": 9,
-  "player/pen.js": 3,
-  "player/player.css": 36,
-  "player/texts.js": 8,
-  "player/view.js": 7,
   "server/teacher/adapters/models.ts": 7,
   "server/teacher/agents/index.ts": 14,
   "server/teacher/agents/models.ts": 2,
@@ -24,12 +16,7 @@
   "server/teacher/processes.ts": 1,
   "server/teacher/prompt.ts": 7,
   "server/teacher/sources.ts": 10,
-  "test/acceptance-fixes.test.mjs": 6,
-  "test/board-dock.test.mjs": 3,
-  "test/board-page.test.mjs": 15,
-  "test/board-side.test.mjs": 31,
   "test/browser.mjs": 10,
-  "test/camera-pacing.test.mjs": 7,
   "test/cli-baseline.test.mjs": 1,
   "test/english-fixes.test.mjs": 3,
   "test/english-helpers.mjs": 2,
@@ -56,20 +43,7 @@
   "test/home-teachers-page.test.mjs": 8,
   "test/home-teachers.test.mjs": 32,
   "test/home-tutors-page.test.mjs": 1,
-  "test/interactive-ask.test.mjs": 6,
   "test/interactive-helpers.mjs": 2,
-  "test/interactive-page.test.mjs": 7,
-  "test/interactive-review.test.mjs": 3,
-  "test/live-page.test.mjs": 6,
-  "test/revision-camera.test.mjs": 7,
-  "test/revision-fixes.test.mjs": 10,
-  "test/revision-panel.test.mjs": 10,
-  "test/revision-play.test.mjs": 8,
-  "test/revision2-page.test.mjs": 6,
-  "test/revision3-camera.test.mjs": 1,
-  "test/revision4-canvas.test.mjs": 4,
-  "test/revision5-parts.test.mjs": 2,
-  "test/revision7-draw.test.mjs": 7,
   "test/server-helpers.mjs": 1,
   "test/skill.test.mjs": 2,
   "test/snoop.mjs": 8,
@@ -171,22 +145,6 @@
   "web/src/shared/text/zh.ts": 25,
   "web/src/shared/utils/findTutor/index.ts": 1
  },
- "太長的檔": {
-  "player/dock.js": 318,
-  "player/ink.js": 573,
-  "player/player.css": 420,
-  "player/view.js": 649,
-  "test/board-side.test.mjs": 578,
-  "test/home-contract.test.mjs": 417,
-  "test/home-english-page.test.mjs": 342,
-  "test/home-helpers.mjs": 510,
-  "test/home-materials-page.test.mjs": 332,
-  "test/home-models-page.test.mjs": 457,
-  "test/home-teachers.test.mjs": 442,
-  "test/home-tutors-page.test.mjs": 480,
-  "test/interactive-ask.test.mjs": 371,
-  "test/live-page.test.mjs": 419
- },
  "引用": {
   "server/teacher/adapters/models.ts": {
    "@ai-sdk/anthropic：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
@@ -194,5 +152,14 @@
    "@ai-sdk/openai：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1,
    "@ai-sdk/openai-compatible：AI 的 SDK 只能在 server/teacher/sources 的 adapter 檔用": 1
   }
+ },
+ "太長的檔": {
+  "test/home-contract.test.mjs": 417,
+  "test/home-english-page.test.mjs": 342,
+  "test/home-helpers.mjs": 510,
+  "test/home-materials-page.test.mjs": 332,
+  "test/home-models-page.test.mjs": 457,
+  "test/home-teachers.test.mjs": 442,
+  "test/home-tutors-page.test.mjs": 480
  }
 }

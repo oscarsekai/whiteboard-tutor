@@ -1,0 +1,40 @@
+/* 控制列：膠囊、按鈕、「⋯」選單。 */
+.wb-pill {
+  background: #fff; border-radius: 24px; box-shadow: 0 4px 24px #0000001a;
+  display: inline-flex; align-items: center; gap: 2px; padding: 4px;
+}
+.wb-pill button, .wb-btn {
+  border: 0; background: transparent; border-radius: 20px; padding: 6px 12px; font-size: 14px; line-height: 20px;
+}
+.wb-pill button:hover, .wb-btn:hover { background: var(--paper-deep); }
+.wb-pill button.is-on { background: var(--ink); color: #fff; }
+.wb-btn { background: #fff; box-shadow: 0 4px 24px #0000001a; }
+
+/* 捲到控制列後面的板書遮起來，不跟課名、按鈕疊在一起；高度由播放器照控制列的實際高度給 */
+.wb-top-shade {
+  position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none;
+  background: var(--paper);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), #0000); mask-image: linear-gradient(#000 calc(100% - 10px), #0000);
+}
+/* 左邊讓給側欄按鈕；課名跟按鈕上下置中對齊 */
+.wb-top-left {
+  position: fixed; top: 16px; left: 66px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 40px; z-index: 10;
+}
+.wb-top-right { position: fixed; top: 16px; right: 16px; display: flex; gap: 10px; align-items: center; z-index: 10; }
+/* 「⋯」選單：寬的時候攤開成一排，窄於 900px 時收起，按「⋯」才在下方展開 */
+.wb-more { position: relative; display: flex; gap: 10px; align-items: center; }
+.wb-more-menu { display: flex; gap: 10px; align-items: center; }
+.wb-more-btn { display: none; min-width: 40px; }
+/* 看白板區的寬度，不看視窗：側欄打開時白板區比視窗窄 */
+@container wb-stage (max-width: 899.98px) {
+  .wb-more-btn { display: inline-block; }
+  .wb-more-menu {
+    display: none; position: absolute; top: 44px; right: 0; flex-direction: column; align-items: flex-end; gap: 8px; padding: 8px;
+    background: #fff; border-radius: 18px; box-shadow: var(--card-shadow);
+  }
+  .wb-more.is-open .wb-more-menu { display: flex; }
+  /* 打開時蓋在底部面板與角落的按鈕上面 */
+  .wb-top-right:has(.wb-more.is-open) { z-index: 13; }
+}
+.wb-zoom-pct { min-width: 52px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.wb-zoom button { width: 32px; padding: 6px 0; font-size: 18px; }

@@ -1,0 +1,79 @@
+/* 底部面板：選項、講稿、狀態列、一行的輸入框、收起與放大。 */
+.wb-dock {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10;
+  width: 760px; max-width: calc(100% - 200px); padding: 12px 20px 14px;
+  background: #fffffff2; border-radius: 28px; box-shadow: 0 1px 2px #2a31400d, 0 10px 28px -12px #2a314038;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.wb-choices { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.wb-choices:empty { display: none; }
+.wb-choice {
+  display: flex; width: 100%; align-items: center; gap: 10px; min-height: 48px; padding: 6px 16px 6px 8px;
+  border: 2px solid transparent; border-radius: 24px; background: var(--paper-deep); font-size: 15px; font-weight: 600; text-align: left;
+}
+.wb-choice:hover { background: #efe7d2; }
+.wb-choice-letter {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; display: inline-flex;
+  align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+}
+.wb-choice.is-chosen { border-color: var(--green); background: #e4f3ea; }
+.wb-choice.is-chosen .wb-choice-letter { background: var(--green); color: #fff; }
+.wb-choices.is-readonly .wb-choice { cursor: default; }
+.wb-quick button {
+  border: 0; background: none; border-radius: 12px; padding: 8px 12px; font-size: 14px; text-align: right; white-space: nowrap;
+}
+.wb-quick button:hover { background: var(--paper-deep); }
+.wb-dontknow { display: none; border: 0; background: none; font-size: 13px; color: var(--graphite); padding: 2px 10px; }
+.wb-dontknow.is-shown { display: inline-block; }
+.wb-dontknow:hover { color: var(--ink); }
+/* 講稿卡拉 OK：唸到的字深色粗體，還沒唸到的淡色 */
+.wb-transcript {
+  width: 720px; max-width: 100%; font-size: 20px; line-height: 1.5; text-align: center; min-height: 30px; font-weight: 600;
+  color: var(--ink);
+}
+.wb-kc:not(.is-read) { font-weight: 400; color: #a7adb9; }
+.wb-status { font-size: 13px; color: var(--graphite); min-height: 18px; }
+/* 等老師：收起上一題的問句，回顯學習者剛送出的那句，下面是跳動的三點 */
+.wb-dock.is-waiting .wb-transcript { display: none; }
+.wb-echo {
+  max-width: 100%; padding: 8px 16px; border-radius: 20px; background: var(--paper-deep); font-size: 15px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wb-echo:empty, .wb-eta:empty { display: none; }
+.wb-eta { font-size: 13px; color: var(--graphite); font-variant-numeric: tabular-nums; }
+.wb-status.is-busy { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 17px; font-weight: 600; color: var(--ink); }
+.wb-status.is-busy::after {
+  content: ''; width: 7px; height: 7px; margin: 0 14px; border-radius: 50%; color: var(--ink); background: currentColor;
+  animation: wb-dots 1.2s linear infinite;
+}
+@keyframes wb-dots {
+  0%, 100% { box-shadow: -13px 0 currentColor, 13px 0 #2a314033; background: #2a314033; }
+  33% { box-shadow: -13px 0 #2a314033, 13px 0 #2a314033; background: currentColor; }
+  66% { box-shadow: -13px 0 #2a314033, 13px 0 currentColor; background: #2a314033; }
+}
+.wb-input { width: 100%; display: flex; justify-content: center; }
+.wb-input input {
+  width: 360px; max-width: 100%; border: 1px solid var(--line); border-radius: 20px; padding: 8px 16px;
+  font: inherit; font-size: 15px; background: #fff; outline: none;
+}
+.wb-input input:focus { border-color: var(--ink-soft); }
+
+/* 收起面板：右上角一顆；收起後剩一顆「回到題目」。老師停下來的說明在 .wb-dock-slot，收起時照樣看得到 */
+.wb-fold {
+  position: absolute; right: 12px; top: 8px; min-height: 28px; border: 0; background: none; padding: 4px 10px; border-radius: 14px;
+  font-size: 13px; color: var(--graphite);
+}
+.wb-fold:hover { background: var(--paper-deep); color: var(--ink); }
+.wb-unfold {
+  display: none; border: 0; background: var(--ink); padding: 11px 24px; border-radius: 24px; font-size: 15px; font-weight: 700;
+  color: #fff;
+}
+.wb-dock.is-folded { width: auto; padding: 0; border-radius: 24px; }
+.wb-dock.is-folded > :not(.wb-unfold, .wb-dock-slot) { display: none; }
+.wb-dock.is-folded > .wb-unfold { display: block; }
+.is-live .wb-transcript { max-width: calc(100% - 96px); }
+/* 按「＋」放大白板時，面板的字跟著大 */
+.wb-dock > :not(.wb-fold, .wb-unfold) { zoom: var(--wb-text, 1); }
+/* 字變大時面板不能高過畫面：問句和選項各自在裡面捲 */
+.is-text-larger .wb-transcript { max-height: calc(26dvh / var(--wb-text, 1)); overflow-y: auto; }
+.is-text-larger .wb-choices { max-height: calc(32dvh / var(--wb-text, 1)); overflow-y: auto; }

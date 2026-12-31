@@ -22,15 +22,17 @@
 - `shared/`：server 和瀏覽器共用的規則與型別，不能用 Node 的功能。
   - `shared/board/`：白板指令與教案的規則，都是純函式；檢查程式語法要用 Node，由 `server/classroom/syntax.ts` 傳進去。函數圖的算式與座標在 `shared/board/plot/`。
   - `shared/schemas/`：外面進來的資料的格式（Zod），型別從這裡產生。`web/`、`player/` 只能拿型別。
-- `player/`：播放器，不用 React。`dom.ts`、`view/frame/` 是 TypeScript，其他還是原生 JavaScript。
-  - `core.js`：組裝，只有 `createPlayer`；各塊之間由它接線，外面只用它。
-  - `texts.js`：播放器自己的字，中英各一份，分白板上的（課程語言）與外圍的（介面語言）。
-  - `view.js`、`layout.js`：白板區，欄位、鏡頭、縮放、拖曳、跟隨；`layout.js` 是不碰畫面的排版計算。改窄視窗的排法只動這兩個和 `player.css`。
-  - `ink.js`：畫上白板的內容。
-  - `view/frame/`：互動圖的隔離框；`runtime.ts` 在框裡執行，用 `?script` 單獨打包成一段文字。
-  - `playback.js`：播放順序、暫停、跳過、還原。
-  - `dock.js`、`bars.js`、`ask.js`：底部作答面板；側欄與各個按鈕；點段落發問的選單。
-  - `pen.js`、`dom.ts`：不記狀態的小工具。
+- `player/`：播放器，不用 React。外面只用 `core.ts` 的 `createPlayer`，參數與回傳寫在 `types.ts`。
+  - `core.ts`：組裝，各塊之間由它接線；`keys.ts` 是按鍵。
+  - `texts.ts`：播放器自己的字，中英各一份，分白板上的（課程語言）與外圍的（介面語言）。
+  - `view/`：白板區，欄位、鏡頭、縮放、拖曳、跟隨、點段落發問；`layout.ts` 是不碰畫面的排版計算。改窄視窗的排法只動 `layout.ts`、`sheets.ts` 和 `board.css`。
+    - `svg.ts` 清理老師寫的 SVG、`frame/` 是互動圖的隔離框：每一種圖都要經過這兩個，不能自己放。`frame/runtime.ts` 在框裡執行，用 `?script` 單獨打包成一段文字。
+  - `ink/`：畫上白板的內容，板書、標記、四種圖（`figures.ts`）、白板筆；畫過什麼記在 `index.ts`。
+  - `playback/`：播放順序、暫停、跳過、還原。
+  - `dock/`：底部作答面板。
+  - `side/`：側欄、縮放與速度等按鈕、教案、舉手、換老師。
+  - `dom.ts`：不記狀態的小工具。
+  - 樣式跟著各資料夾放，`player.css` 照順序引入；順序就是誰蓋過誰。
 - `web/`：首頁前端，React，照 feature 分資料夾。`src/boards/` 是終端機白板頁與複習包的入口，不用 React。成品在 `web/dist/<版本>/`（專案不能寫時在課程資料的 `pages/`），程式一改就會重新打包。
 - `SKILL.md`、`references/`：老師的規則。
 - `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；還在最外層的會陸續搬進去。瀏覽器測試用 Playwright，生圖與老師一律用假的；首頁測試的工具在 `test/home-helpers.mjs`，「執行一次」用記憶體裡的假 AI 測（`test/classroom/run-once.test.mjs`）。
@@ -45,7 +47,7 @@
 - 改課程的教案、指令、事件、課程資料只有兩種方式：網頁用課程庫的 `write`，終端機用 `server/library/writes.ts` 的 `terminalWrite`（子命令用 `terminalWriteSync`）。要先查什麼、怎麼拿寫入鎖都包在裡面，拿到的 `LessonWriter` 才能改檔案。`writeAnyway` 不查終端機，只給它的說明列的那幾件事用。網頁上課的狀態（`library.update`）與插圖不拿鎖，各只有一個程序會寫。
 - 讀自己的存檔用 `server/files/index.ts` 的 `readSaved`，格式在 `shared/schemas/`；檢查過仍用原本那份資料，不認得的欄位要留著。
 - agent 帳號上接的外掛在別的地方執行，檔案鎖管不到，要在啟動參數關掉（`server/teacher/agents/index.ts`）。換新版 agent 或加新的一家時，用 `npm run check-teachers` 跑真的，並請它列出手上所有工具名稱核對。
-- 播放器角落的選單或按鈕要避開底部作答面板時，用 `view.js` 的 `clearDock`，不要另外算位置。
+- 播放器角落的選單或按鈕要避開底部作答面板時，用 `view/index.ts` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
 
 誰能引用誰、每檔最多 300 行、每行最多 140 字元、`server`／`shared`／`player`／`bin` 不用 `any`，都由 `test/structure/` 擋。還沒改好的列在 `test/structure/known-problems.json`，只能變少。

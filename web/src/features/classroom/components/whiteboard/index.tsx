@@ -2,7 +2,7 @@ import type { BoardCommand, LearnerEvent, LessonView, TutorView, WebCheck } from
 import { DONT_KNOW, fileExt } from '@shared/rules.ts';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { createPlayer, type Player } from '@player/core.js';
+import { createPlayer, type Player } from '@player/core.ts';
 import type { AssetView } from '@/features/classroom/hooks/useLesson.ts';
 import type { Sent } from '@/features/classroom/hooks/useLessonActions.ts';
 import type { Import } from '@/features/classroom/hooks/useLessonMaterials.ts';

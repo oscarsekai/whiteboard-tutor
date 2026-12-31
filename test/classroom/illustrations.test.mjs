@@ -27,8 +27,8 @@ async function until(fn, timeout = 5000) {
   }
 }
 
-async function setup({ key = KEY, delay = 0, status = 200, keyFile } = {}) {
-  const fake = await fakeImageService({ delay, status });
+async function setup({ key = KEY, delay = 0, status = 200, hold, keyFile } = {}) {
+  const fake = await fakeImageService({ delay, status, hold });
   const h = makeHome();
   h.env.WHITEBOARD_TUTOR_IMAGE_ENDPOINT = fake.url;
   if (key) h.env.GEMINI_API_KEY = key;
@@ -44,13 +44,15 @@ async function setup({ key = KEY, delay = 0, status = 200, keyFile } = {}) {
 }
 
 test('T51 server 在背景呼叫生圖服務：帶 describe、畫風說明與 key；存 assets/<id>-t<第幾回合>.png、狀態 ready；turn 不等生圖', async () => {
-  const t = await setup({ delay: 2000 });
+  const { promise: hold, resolve: answer } = Promise.withResolvers();
+  const t = await setup({ hold });
   try {
-    const t0 = Date.now();
+    // 圖還扣著沒給，turn 要等圖的話不會結束
     const r = t.h.run(['turn', t.dir, '-'], { input: jsonl([opening(), say('看這張圖'), pic(), choices()]) });
     assert.equal(r.status, 0, r.stderr);
-    assert.ok(Date.now() - t0 < 1000, `turn 花了 ${Date.now() - t0}ms`);
     await until(() => t.fake.requests.length === 1);
+    assert.equal(assetsJson(t.dir)['overview-t1'].status, 'pending', 'turn 結束時圖還沒好');
+    answer();
     const st = openStream(t.s.url);
     await until(() => assetsJson(t.dir)['overview-t1']?.status === 'ready', 5000);
     assert.equal(t.fake.requests.length, 1, '只請求一次');
@@ -81,6 +83,7 @@ test('T51 server 在背景呼叫生圖服務：帶 describe、畫風說明與 ke
       !fs.readFileSync(path.join(t.dir, f), 'utf8').includes(KEY), `${f} 不含 key`,
     );
   } finally {
+    answer(); // 中途失敗時也要放行，不然 server 會一直等圖
     await t.close();
   }
 });

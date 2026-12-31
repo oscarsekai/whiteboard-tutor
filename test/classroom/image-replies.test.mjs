@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fakeImageService, PNG_BASE64 } from '../fake-image.mjs';
-import { choices, makeHome, newLesson, say, sendTurn, write } from '../helpers.mjs';
+import { choices, makeHome, newLesson, say, sendTurnInBackground, write } from '../helpers.mjs';
 import { until } from '../home-helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
 
@@ -14,13 +14,14 @@ const NO_PICTURE = '生圖服務的回應裡沒有圖';
 
 /** 這樣回應時，插圖最後的狀態。 */
 async function drawnWith(answer) {
-  const service = await fakeImageService(answer);
   const h = makeHome();
-  Object.assign(h.env, { WHITEBOARD_TUTOR_IMAGE_ENDPOINT: service.url, GEMINI_API_KEY: 'test-key' });
+  // 開課時整個測試程式會卡住，所以每一堂都先開好，再開始等 server
   const dir = newLesson(h, '插圖');
+  const service = await fakeImageService(answer);
+  Object.assign(h.env, { WHITEBOARD_TUTOR_IMAGE_ENDPOINT: service.url, GEMINI_API_KEY: 'test-key' });
   const server = await startServer(h, dir);
   try {
-    sendTurn(h, dir, [write('title', '<h1>貓</h1>', 'ds', '白板'), say('看圖'), picture, choices()]);
+    await sendTurnInBackground(h, dir, [write('title', '<h1>貓</h1>', 'ds', '白板'), say('看圖'), picture, choices()]);
     const file = path.join(dir, 'assets.json');
     const drawn = () => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8'))['cat-t1'] : undefined);
     return await until(() => ['ready', 'failed'].includes(drawn()?.status) && drawn(), '插圖有結果');

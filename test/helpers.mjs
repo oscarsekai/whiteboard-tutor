@@ -59,7 +59,11 @@ export function makeHome() {
     const r = spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env, input, cwd });
     return { status: r.status, stdout: r.stdout, stderr: r.stderr };
   };
-  const start = (args) => spawn(process.execPath, [bin, ...args], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const start = (args, { input } = {}) => {
+    const child = spawn(process.execPath, [bin, ...args], { env, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+    child.stdin?.end(input);
+    return child;
+  };
   return { home, env, run, start };
 }
 
@@ -127,14 +131,23 @@ export const write = (id, html, board = 'redis_arch', title) => ({ do: 'note', i
 export const question = (id, html = '<p>選哪一個？</p>', board = 'redis_arch', title) => ({ ...write(id, html, board, title), place: 'question' });
 export const say = (words) => ({ do: 'say', words });
 
-/** 送一回合並確定成功。 */
-export function sendTurn(h, dir, cmds, { final = false, part = false } = {}) {
-  const args = ['turn', dir, '-'];
-  if (final) args.push('--final');
-  if (part) args.push('--part');
-  const r = h.run(args, { input: jsonl(cmds) });
+const turnArgs = (dir, { final = false, part = false }) => ['turn', dir, '-', ...(final ? ['--final'] : []), ...(part ? ['--part'] : [])];
+
+/** 送一回合並確定成功。等的時候整個測試程式都卡住，同時測好幾堂課時用 sendTurnInBackground。 */
+export function sendTurn(h, dir, cmds, options = {}) {
+  const r = h.run(turnArgs(dir, options), { input: jsonl(cmds) });
   if (r.status !== 0) throw new Error(`turn 失敗：${r.stderr}`);
   return JSON.parse(r.stdout);
+}
+
+/** 同 sendTurn，等的時候不卡住別堂課：卡住時別堂課等東西的時限照樣在走，電腦一慢就會誤判成等不到。 */
+export async function sendTurnInBackground(h, dir, cmds, options = {}) {
+  const child = h.start(turnArgs(dir, options), { input: jsonl(cmds) });
+  let stderr = '';
+  child.stdout.resume();
+  child.stderr.on('data', (d) => (stderr += d));
+  const status = await new Promise((resolve) => child.on('close', resolve));
+  if (status !== 0) throw new Error(`turn 失敗：${stderr}`);
 }
 
 /**

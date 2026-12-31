@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { DONT_KNOW, materialFileProblem, materialUrlProblem, QUICK_REPLIES, TUTORS, TUTORS_EN, tutorIn, WRITE_DEFAULT } from '../shared/rules.ts';
-import { frameWords, lessonWords } from '../player/texts.js';
+import { frameWords, lessonWords } from '../player/texts.ts';
 import { skillDir, tempDir } from './helpers.mjs';
 
 const { en } = await import('../web/src/shared/text/en.ts');
@@ -37,7 +37,7 @@ test('英文版 T3 網頁、播放器與共用規則的英文，沒有一條有�
 
 /** 網頁與播放器的程式（含子資料夾）裡，直接寫在文字檔以外的中文。root 是專案資料夾。 */
 function strayChinese(root) {
-  const allowed = ['shared/text/zh.ts', 'shared/domain/serverText/index.ts', 'home/components/languageSwitch/index.tsx', 'player/texts.js', 'boards/terminal/texts.ts'];
+  const allowed = ['shared/text/zh.ts', 'shared/domain/serverText/index.ts', 'home/components/languageSwitch/index.tsx', 'player/texts.ts', 'boards/terminal/texts.ts'];
   const files = [path.join('web', 'src'), 'player'].flatMap((dir) => fs.readdirSync(path.join(root, dir), { recursive: true }).map((f) => path.join(dir, f)))
     .filter((f) => /\.(tsx?|js)$/.test(f) && !allowed.some((a) => f.endsWith(a)));
   const found = files.flatMap((file) => {
@@ -62,7 +62,7 @@ test('子資料夾裡直接寫的中文也找得到：播放器的一層、圖�
   };
   plant('player/view/a.ts', "// 註解可以寫中文\nexport const a = '放大';\n");
   plant('player/figures/plot/b.ts', "export const b = `座標`;\n");
-  plant('player/texts.js', "export const ok = '文字檔可以';\n");
+  plant('player/texts.ts', "export const ok = '文字檔可以';\n");
   plant('web/src/features/x/c.tsx', "export const C = () => <b>按鈕</b>;\n");
   const found = strayChinese(root).found.map((l) => l.split('：')[0]).sort();
   assert.deepEqual(found, ['player/figures/plot/b.ts', 'player/view/a.ts', 'web/src/features/x/c.tsx']);
