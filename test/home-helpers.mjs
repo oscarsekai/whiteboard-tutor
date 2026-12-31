@@ -47,12 +47,18 @@ export function launch(h, { env = {}, args = [], program = entry } = {}) {
   };
 }
 
-/** 不經過 fetch：要能自己填 Host、Origin。不重用連線：server 正忙時，閒置的連線可能在請求送到的同時被關掉（ECONNRESET）。 */
+/**
+ * 不經過 fetch：要能自己填 Host、Origin。每次都開新的連線：server 正忙時，閒置的連線可能在請求送到的同時被關掉（ECONNRESET）。
+ * 但標頭要跟瀏覽器一樣寫 keep-alive：寫 close 的話，server 拒絕太大的檔之後不等它送完就關線，這邊收不到原因（EPIPE）。
+ */
 export function raw(base, target, { method = 'GET', headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
     const req = http.request(
       new URL(target, base),
-      { method, agent: false, headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers } },
+      {
+        method, agent: false,
+        headers: { connection: 'keep-alive', ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
+      },
       (res) => {
         let text = '';
         res.setEncoding('utf8');
