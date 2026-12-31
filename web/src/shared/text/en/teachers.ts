@@ -1,4 +1,3 @@
-// 老師設定與換模型的字。
 import { common, count } from './common.ts';
 import type { Text } from '../zh/index.ts';
 
@@ -24,6 +23,7 @@ const checkProblem = {
   tool: 'It used a tool it isn’t allowed to use, so it was stopped.',
 };
 
+/** 老師設定與換模型的英文字。錯誤：無。副作用：無。 */
 export const teachers: Text['teachers'] = {
   changeModel: 'Change AI model', none: 'No AI is ready yet', deletedSource: 'Deleted source', testingNote: 'Checking the teacher…',
   slow: 'Checking if it can read the pictures in this lesson. This can take a few minutes. You can close this.',

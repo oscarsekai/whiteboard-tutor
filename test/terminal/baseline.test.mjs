@@ -1,4 +1,5 @@
 // 既有終端機流程的輸出與結束碼，跟存下的基準逐字比對。
+// 重存基準：WHITEBOARD_TUTOR_SAVE_BASELINE=1 node --test test/terminal/baseline.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

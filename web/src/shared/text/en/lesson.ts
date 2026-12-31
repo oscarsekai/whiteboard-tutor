@@ -1,4 +1,3 @@
-// 上課頁的字。
 import { common, count } from './common.ts';
 import type { Text } from '../zh/index.ts';
 
@@ -38,6 +37,7 @@ const send = {
   failed: 'That didn’t send. Please try again',
 };
 
+/** 上課頁的英文字。錯誤：無。副作用：無。 */
 export const lesson: Text['lesson'] = {
   problem: {
     not_found: 'Can’t find this lesson. It may have been deleted.',

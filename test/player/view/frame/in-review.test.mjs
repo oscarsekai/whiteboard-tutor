@@ -4,11 +4,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { makeHome, newLesson, choices, write, say, sendTurn, sleep, skillDir } from '../../../helpers.mjs';
+import { choices, makeHome, newLesson, say, sendTurn, skillDir, sleep, until, write } from '../../../helpers.mjs';
 import { browser, closeBrowser, liveSession, withoutRough } from '../../../browser.mjs';
-import { until } from '../../../fake-teacher.mjs';
-import { interactive, placeholder, widgetHtml, card, inside, num, usable, dragTo, said, settled, ask, chip,
-  STEPS } from '../../../interactive-helpers.mjs';
+import {
+  ask,
+  card,
+  chip,
+  dragTo,
+  inside,
+  interactive,
+  num,
+  placeholder,
+  said,
+  settled,
+  STEPS,
+  usable,
+  widgetHtml,
+} from '../../../interactive-helpers.mjs';
 
 after(closeBrowser);
 

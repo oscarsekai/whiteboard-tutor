@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { commands, newLesson, sendTurn, sleep, write } from '../helpers.mjs';
+import { commands, newLesson, sendTurn, sleep, until, write } from '../helpers.mjs';
 import { openUpdates, withHome } from '../home-helpers.mjs';
-import { plainTurn, until } from '../fake-teacher.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
 import { fakeImageService } from '../fake-image.mjs';
 
 const post = (home, id, event) => home.api('POST', `/api/lessons/${id}/events`, event);

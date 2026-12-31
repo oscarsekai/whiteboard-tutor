@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after } from 'node:test';
-import { choices, say, VALID_BLUEPRINT, write } from '../../helpers.mjs';
+import { choices, gate, say, VALID_BLUEPRINT, write } from '../../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { gate } from '../../fake-teacher.mjs';
-import { add, button, fill, form, gone, howBox, nameBox, prefs, save } from './tutor-helpers.mjs';
+import { add, fill, form, howBox, nameBox, prefs, save } from './tutor-helpers.mjs';
+import { button, gone } from '../locators.mjs';
 
 after(closeBrowser);
 

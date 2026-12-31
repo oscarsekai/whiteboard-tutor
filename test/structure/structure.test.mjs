@@ -1,4 +1,4 @@
-// 結構規則：每檔多長、誰能引用誰、課程資料夾只有課程庫能碰、不用 any。
+// 結構規則：每檔多長、放哪種檔、誰能引用誰、課程資料夾只有課程庫能碰、不用 any、兩邊的圖對得起來。
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

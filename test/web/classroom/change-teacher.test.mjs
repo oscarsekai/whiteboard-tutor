@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after } from 'node:test';
-import { VALID_BLUEPRINT } from '../../helpers.mjs';
+import { gate, until, VALID_BLUEPRINT } from '../../helpers.mjs';
 import { addModel } from '../../fake-model.mjs';
 import { attach, closeBrowser, contract, withHome, withModel } from '../../home-helpers.mjs';
-import { gate, sees, until } from '../../fake-teacher.mjs';
-import { levelSlider, modelButton, modelMenu, modelRow, openSettings, pickModel, sourceTab } from '../../model-menu.mjs';
+import { sees } from '../../fake-teacher.mjs';
+import { levelSlider, modelButton, modelMenu, modelRow, openSettings, pickModel, shows, sourceTab } from '../../model-menu.mjs';
 import { choice, resume, settings } from './change-teacher-helpers.mjs';
+import { teachers } from '../teachers/settings-helpers.mjs';
 
 after(closeBrowser);
 
@@ -19,8 +20,6 @@ const openSettingsFromMenu = async (page) => {
   await settings(page).waitFor();
   return settings(page);
 };
-const shows = (page, name) => modelButton(page).filter({ hasText: name }).waitFor();
-const teachers = async (home) => (await home.api('GET', '/api/teachers')).json;
 
 contract('T46 在課程頁換老師：只換這一堂，板書都還在，下一回合由新的寫', () => withHome({ agents: ['claude', 'codex'] }, async (home) => {
   const id = await home.start('光');

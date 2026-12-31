@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
-import { events, sendTurn } from '../helpers.mjs';
+import { events, sendTurn, until } from '../helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
 import { addModel } from '../fake-model.mjs';
-import { asked, plainTurn, until } from '../fake-teacher.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, withHome, withModel } from '../home-helpers.mjs';
-import { post, makeDefault, terminalLesson } from './saved-lesson-helpers.mjs';
+import { makeDefault, post, terminalLesson } from './saved-lesson-helpers.mjs';
 
 after(closeBrowser);
 

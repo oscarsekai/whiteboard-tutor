@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { claudeModels } from '../../server/teacher/sources/claude/models.ts';
-import { tempDir } from '../helpers.mjs';
+import { tempDir, until } from '../helpers.mjs';
 import { addModel } from '../fake-model.mjs';
-import { COMMAND_TEACHER, until } from '../fake-teacher.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
 import { contract, withHome, withModel } from '../home-helpers.mjs';
 
 const models = async (home, id) => (await home.api('GET', `/api/teachers/${id}/models`)).json.models;

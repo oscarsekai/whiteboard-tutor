@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { COMMAND_TEACHER, until } from '../fake-teacher.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
+import { until } from '../helpers.mjs';
 import { contract, fakeComputer, withHome } from '../home-helpers.mjs';
 import { reason, rejecting } from './teacher-helpers.mjs';
 

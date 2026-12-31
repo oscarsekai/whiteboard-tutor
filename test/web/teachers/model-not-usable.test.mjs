@@ -1,11 +1,11 @@
 // 模型沒通過檢查、沒存成時的選單：設計 T60。
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import { sleep } from '../../helpers.mjs';
+import { gate, sleep, until } from '../../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { gate, until } from '../../fake-teacher.mjs';
-import { levelSlider, modelButton, modelMenu, modelRow, openSettings, pickModel, sourceTab } from '../../model-menu.mjs';
-import { button, failing, gone, inClass, lessonModel, recordFailure, saved, savedAs, shows } from '../model-menu-helpers.mjs';
+import { levelSlider, modelButton, modelMenu, modelRow, openSettings, pickModel, shows, sourceTab } from '../../model-menu.mjs';
+import { button, gone } from '../locators.mjs';
+import { failing, inClass, lessonModel, recordFailure, saved, savedAs } from '../model-choice-helpers.mjs';
 
 after(closeBrowser);
 

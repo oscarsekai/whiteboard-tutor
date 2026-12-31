@@ -1,4 +1,3 @@
-// 老師設定與換模型的字。
 import { API_CHECK_PROBLEM, CHECK_NAMES, CHECK_PROBLEM, PLACE_PROBLEMS, PRESET_NAME } from '@shared/teacher-options.ts';
 import { common } from './common.ts';
 
@@ -12,6 +11,7 @@ const settings = {
   ...common,
 };
 
+/** 老師設定與換模型的中文字。錯誤：無。副作用：無。 */
 export const teachers = {
   changeModel: '換 AI 模型', none: '還沒有可以用的 AI', deletedSource: '已經刪掉的來源', testingNote: '檢查老師…',
   slow: '正在確認它看不看得懂課裡的圖片，最久要幾分鐘。可以先關掉這裡。', loadingModels: '正在看這台電腦上有哪些 AI…', unread: '讀不到老師來源。',

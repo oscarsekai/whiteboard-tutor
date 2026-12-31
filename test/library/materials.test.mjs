@@ -6,7 +6,8 @@ import { createCanvas } from '@napi-rs/canvas';
 import { addModel } from '../fake-model.mjs';
 import { contract, withHome, withModel } from '../home-helpers.mjs';
 import { encryptedPdf, pdf } from '../pdf.mjs';
-import { sees, until } from '../fake-teacher.mjs';
+import { sees } from '../fake-teacher.mjs';
+import { until } from '../helpers.mjs';
 
 const base64 = (data) => Buffer.from(data).toString('base64');
 const add = (home, name, data, more = {}) => home.api('POST', '/api/materials', { kind: 'file', name, data: base64(data), ...more });

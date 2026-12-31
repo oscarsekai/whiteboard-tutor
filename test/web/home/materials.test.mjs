@@ -5,10 +5,11 @@ import path from 'node:path';
 import { after } from 'node:test';
 import { addModel, fakeModel } from '../../fake-model.mjs';
 import { closeBrowser, contract, withHome, withModel } from '../../home-helpers.mjs';
-import { gate, sees, until } from '../../fake-teacher.mjs';
+import { gate, sleep, until } from '../../helpers.mjs';
+import { sees } from '../../fake-teacher.mjs';
 import { pickModel } from '../../model-menu.mjs';
-import { sleep } from '../../helpers.mjs';
-import { alert, attached, chip, choose, file, picture, start, useDefault } from '../materials-helpers.mjs';
+import { alert } from '../locators.mjs';
+import { attached, chip, choose, file, picture, start, useDefault } from '../materials-helpers.mjs';
 
 after(closeBrowser);
 const kept = (home) => (fs.existsSync(path.join(home.h.home, 'materials')) ? fs.readdirSync(path.join(home.h.home, 'materials')) : []);

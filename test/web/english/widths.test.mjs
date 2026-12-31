@@ -6,11 +6,11 @@ import { englishTeacher } from '../../english-helpers.mjs';
 import { rect } from '../../browser.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
 import { choices, question, say, write } from '../../helpers.mjs';
+import { button } from '../locators.mjs';
 
 after(closeBrowser);
 const WIDTHS = [390, 830, 1081, 1440];
 const shots = process.env.WHITEBOARD_TUTOR_SHOTS; // 給人看的截圖放哪；沒給就不拍
-const button = (page, name) => page.getByRole('button', { name, exact: true });
 
 /**
  * 量 selector 裡看得到的字與能按的東西，回傳有問題的地方：字超出自己的按鈕、超出會切掉它的外框或畫面左右；兩個能按的東西疊在一起。

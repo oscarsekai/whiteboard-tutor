@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { plan as planWith, sendTurn, VALID_BLUEPRINT } from '../helpers.mjs';
+import { plan as planWith, sendTurn, until, VALID_BLUEPRINT } from '../helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
 import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
-import { plainTurn, until } from '../fake-teacher.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

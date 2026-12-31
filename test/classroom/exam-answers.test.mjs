@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { choices, plan, question, sendTurn, say, write } from '../helpers.mjs';
+import { choices, plan, question, say, sendTurn, until, write } from '../helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
 import { attach, closeBrowser, withHome } from '../home-helpers.mjs';
-import { plainTurn, until } from '../fake-teacher.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
 import { letteredList, parseBoard } from '../../shared/board/board.ts';
 
 after(closeBrowser);

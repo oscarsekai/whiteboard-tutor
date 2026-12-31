@@ -16,7 +16,8 @@ interface Props {
   unreadable: number;
   loaded: boolean;
   onNew(): void;
-  /** 按下刪除時叫；byKeyboard 是用鍵盤按的。 */ onDelete(id: string, byKeyboard: boolean): void;
+  /** 按下刪除時叫；byKeyboard 是用鍵盤按的。 */
+  onDelete(id: string, byKeyboard: boolean): void;
 }
 
 /** 左邊的課程紀錄欄：開新課、找以前的課、依日期分組的課、改名、刪除；最下面換到最近刪除。 */

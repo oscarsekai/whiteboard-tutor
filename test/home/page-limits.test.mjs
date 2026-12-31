@@ -6,12 +6,11 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { browser, closeBrowser } from '../browser.mjs';
-import { choices, commands, jsonl, makeHome, newLesson, sendTurn, write } from '../helpers.mjs';
-import { until } from '../fake-teacher.mjs';
+import { choices, commands, jsonl, makeHome, newLesson, sendTurn, until, write } from '../helpers.mjs';
 import { closeBrowser as closeHomeBrowser, withHome } from '../home-helpers.mjs';
 import { card, diagram, dragTo, inside, interactive } from '../interactive-helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
-import { RTC_WAYS, outsideSite, attackHtml, TEXTS } from './page-limits-helpers.mjs';
+import { attackHtml, outsideSite, RTC_WAYS, TEXTS } from './page-limits-helpers.mjs';
 
 after(() => Promise.all([closeBrowser(), closeHomeBrowser()]));
 const WAYS = ['fetch', 'xhr', 'image', 'beacon', 'socket', 'eventsource', 'script', 'style', 'background', 'font', 'video', 'frame', 'form',

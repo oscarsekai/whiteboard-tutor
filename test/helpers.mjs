@@ -179,3 +179,20 @@ export function waitInBackground(h, args) {
 }
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** 等到條件成立並回傳它的值；逾時丟錯。 */
+export async function until(fn, what = '條件', timeout = 15_000) {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > deadline) throw new Error(`等不到：${what}`);
+    await new Promise((r) => setTimeout(r, 30));
+  }
+}
+/** 一道閘門：老師停在 wait()，測試呼叫 open() 才繼續。 */
+export function gate() {
+  let open;
+  const opened = new Promise((r) => (open = r));
+  return { open, wait: () => opened };
+}

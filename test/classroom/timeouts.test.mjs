@@ -1,10 +1,10 @@
 // 老師太久沒有輸出、寫太久：先顯示還在等，到上限自動停掉。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { choices, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { choices, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
 import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
-import { plainTurn, until } from '../fake-teacher.mjs';
-import { item, saved, again } from './recover-helpers.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
+import { again, item, saved } from './recover-helpers.mjs';
 
 after(closeBrowser);
 let home0; // 讓假老師看得到目前這個首頁被叫了幾次

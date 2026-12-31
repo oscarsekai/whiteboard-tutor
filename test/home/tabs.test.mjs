@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { closeBrowser, withHome } from '../home-helpers.mjs';
-import { until } from '../fake-teacher.mjs';
+import { until } from '../helpers.mjs';
 
 after(closeBrowser);
 

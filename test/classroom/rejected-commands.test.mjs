@@ -1,10 +1,10 @@
 // 老師寫錯的指令：只重寫那一條，不行就跳過，都不能用才算失敗。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { choices, commands, say, write } from '../helpers.mjs';
-import { asked, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { choices, commands, gate, say, until, write } from '../helpers.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, withHome } from '../home-helpers.mjs';
-import { item, saved, bad, again } from './recover-helpers.mjs';
+import { again, bad, item, saved } from './recover-helpers.mjs';
 
 after(closeBrowser);
 let home0; // 讓假老師看得到目前這個首頁被叫了幾次

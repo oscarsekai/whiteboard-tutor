@@ -5,9 +5,10 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { closeBrowser, contract, fakeComputer, withHome } from '../../home-helpers.mjs';
 import { fakeModel } from '../../fake-model.mjs';
-import { openSettings } from '../../model-menu.mjs';
-import { recordingTeacher, until } from '../../fake-teacher.mjs';
-import { item, shows, teachers } from './settings-helpers.mjs';
+import { openSettings, shows } from '../../model-menu.mjs';
+import { recordingTeacher } from '../../fake-teacher.mjs';
+import { until } from '../../helpers.mjs';
+import { item, teachers } from './settings-helpers.mjs';
 
 after(closeBrowser);
 

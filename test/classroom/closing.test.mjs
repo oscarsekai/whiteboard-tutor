@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { commands, events, write } from '../helpers.mjs';
-import { chromium } from 'playwright';
+import { commands, events, gate, until, write } from '../helpers.mjs';
 import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
-import { gate, until } from '../fake-teacher.mjs';
-import { item, post, resume, end, download, again } from './lesson-page-helpers.mjs';
+import { again, download, end, item, post, resume } from './lesson-page-helpers.mjs';
+import { chromium } from 'playwright';
 
 after(closeBrowser);
 let home0; // 讓假老師看得到目前這個首頁被叫了幾次

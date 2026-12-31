@@ -6,10 +6,10 @@ import { after } from 'node:test';
 import { chromium } from 'playwright';
 import { englishTeacher } from '../../english-helpers.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { gate, until } from '../../fake-teacher.mjs';
-import { choices, question, say, tempDir, write } from '../../helpers.mjs';
+import { choices, gate, question, say, tempDir, until, write } from '../../helpers.mjs';
 import { sideItems } from '../../browser.mjs';
-import { button, english, noChinese, shot } from './page-helpers.mjs';
+import { button } from '../locators.mjs';
+import { english, noChinese, shot } from './page-helpers.mjs';
 
 after(closeBrowser);
 

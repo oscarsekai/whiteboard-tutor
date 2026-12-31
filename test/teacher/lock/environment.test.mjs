@@ -2,9 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { tempDir } from '../../helpers.mjs';
+import { tempDir, until } from '../../helpers.mjs';
 import { contract, fakeComputer, inBoth, withHome } from '../../home-helpers.mjs';
-import { until } from '../../fake-teacher.mjs';
 import { snoop } from '../../snoop.mjs';
 import { elsewhere } from './lock-helpers.mjs';
 

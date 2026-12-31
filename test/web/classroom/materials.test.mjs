@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after } from 'node:test';
 import { addModel } from '../../fake-model.mjs';
-import { asked, gate, until } from '../../fake-teacher.mjs';
+import { asked } from '../../fake-teacher.mjs';
+import { gate, until } from '../../helpers.mjs';
 import { attach, closeBrowser, contract, withHome, withModel } from '../../home-helpers.mjs';
-import { alert, attached, choose, file, picture, start, useDefault } from '../materials-helpers.mjs';
+import { alert } from '../locators.mjs';
+import { attached, choose, file, picture, start, useDefault } from '../materials-helpers.mjs';
 
 after(closeBrowser);
 const topic = (page) => page.getByRole('textbox', { name: '想學什麼' });

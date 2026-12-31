@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { commands, VALID_BLUEPRINT } from '../helpers.mjs';
+import { commands, gate, until, VALID_BLUEPRINT } from '../helpers.mjs';
 import { addModel } from '../fake-model.mjs';
-import { asked, COMMAND_TEACHER, gate, plainTurn, sees, until } from '../fake-teacher.mjs';
+import { asked, COMMAND_TEACHER, plainTurn, sees } from '../fake-teacher.mjs';
 import { attach, contract, fakeComputer, withHome, withModel } from '../home-helpers.mjs';
 
 const change = (home, id, sourceId, more = {}) =>

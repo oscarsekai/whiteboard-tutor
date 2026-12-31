@@ -5,13 +5,13 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { assertQuestion, rect, sideItems } from '../../browser.mjs';
-import { choices, PLAN_PARTS, plan, question, say, write } from '../../helpers.mjs';
+import { choices, plan, PLAN_PARTS, question, say, until, write } from '../../helpers.mjs';
 import { closeBrowser, withHome } from '../../home-helpers.mjs';
-import { plainTurn, until } from '../../fake-teacher.mjs';
+import { plainTurn } from '../../fake-teacher.mjs';
+import { button } from '../locators.mjs';
 
 after(closeBrowser);
 
-const button = (page, name) => page.getByRole('button', { name, exact: true });
 const post = (home, id, event) => home.api('POST', `/api/lessons/${id}/events`, event);
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 /** 改這堂課存下的上課狀態。 */

@@ -1,8 +1,8 @@
 // 網頁上課時老師寫錯白板指令：請它重寫、跳過、補題目，課照上。首頁 server 的 HTTP，後面是假的 AI。
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { choices, commands, question, say, write } from '../helpers.mjs';
-import { asked, until } from '../fake-teacher.mjs';
+import { choices, commands, question, say, until, write } from '../helpers.mjs';
+import { asked } from '../fake-teacher.mjs';
 import { withHome } from '../home-helpers.mjs';
 import { STATIC_SVG } from '../interactive-helpers.mjs';
 

@@ -4,10 +4,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { closeBrowser as closeOther, liveSession, browser, rect } from '../browser.mjs';
-import { choices, commands, events, say, sleep, write } from '../helpers.mjs';
+import { browser, closeBrowser as closeOther, liveSession, rect } from '../browser.mjs';
+import { choices, commands, events, say, sleep, until, write } from '../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../home-helpers.mjs';
-import { until } from '../fake-teacher.mjs';
 import { ask, board, chip, dragTo, inside, interactive, usable, widgetHtml } from '../interactive-helpers.mjs';
 
 after(async () => {

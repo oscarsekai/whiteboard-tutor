@@ -5,6 +5,7 @@ import { lesson } from './lesson.ts';
 import { teachers } from './teachers.ts';
 import { tutors } from './tutors.ts';
 
+/** 網頁的全部中文字。錯誤：無。副作用：無。 */
 export const zh = {
   app: '白板家教',
   pageTitle: (title: string) => `${title}｜白板家教`,
@@ -46,4 +47,5 @@ export const zh = {
   tutors,
 };
 
+/** 一種語言要有的全部文字。錯誤：無。副作用：無。 */
 export type Text = typeof zh;

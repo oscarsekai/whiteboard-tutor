@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
-import { choices, plan, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { choices, gate, plan, say, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
 import { addModel } from '../fake-model.mjs';
 import { closeBrowser, withHome, withModel } from '../home-helpers.mjs';
-import { gate, plainTurn, until } from '../fake-teacher.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

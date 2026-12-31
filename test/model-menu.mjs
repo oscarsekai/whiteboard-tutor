@@ -1,6 +1,5 @@
 // 模型選單與老師設定的操作，首頁與上課頁共用。
 
-// ---- 模型選單：首頁與上課頁共用 ----
 const MODEL_LABEL = /^換(這堂課的)? AI 模型$/;
 /** 寫著現在用哪個模型的按鈕；它貼著的選單。 */
 export const modelButton = (page) => page.getByTitle(MODEL_LABEL);
@@ -23,3 +22,5 @@ export async function openSettings(page) {
   await dialog.waitFor();
   return dialog;
 }
+/** 等到按鈕上寫的是這個模型。 */
+export const shows = (page, name) => modelButton(page).filter({ hasText: name }).waitFor();

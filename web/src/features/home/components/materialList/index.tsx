@@ -4,7 +4,8 @@ import styles from './styles.module.css';
 
 export interface MaterialListProps {
   list: Attached[];
-  /** 正在確認老師看不看得懂圖。 */ testing: boolean;
+  /** 正在確認老師看不看得懂圖。 */
+  testing: boolean;
   disabled: boolean;
   onRemove(material: Attached): void;
 }

@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { chromium } from 'playwright';
-import { tempDir } from '../helpers.mjs';
+import { tempDir, until } from '../helpers.mjs';
 import { closeBrowser, enterWith, raw, startHome, TOKEN_KEY, withHome } from '../home-helpers.mjs';
-import { COMMAND_TEACHER, until } from '../fake-teacher.mjs';
+import { COMMAND_TEACHER } from '../fake-teacher.mjs';
 
 after(closeBrowser);
 

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { sendTurn } from '../helpers.mjs';
+import { sendTurn, until } from '../helpers.mjs';
 import { attach, closeBrowser, withHome } from '../home-helpers.mjs';
-import { plainTurn, until } from '../fake-teacher.mjs';
-import { post, homeFile, edit, terminalLesson } from './saved-lesson-helpers.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
+import { edit, homeFile, post, terminalLesson } from './saved-lesson-helpers.mjs';
 
 after(closeBrowser);
 

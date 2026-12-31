@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { ENGLISH_PLAN, ENGLISH_TITLES, englishPlan, englishTeacher, plan } from '../english-helpers.mjs';
-import { asked, until } from '../fake-teacher.mjs';
+import { asked } from '../fake-teacher.mjs';
+import { choices, question, say, until, write } from '../helpers.mjs';
 import { contract, enter, raw, withHome } from '../home-helpers.mjs';
-import { choices, question, say, write } from '../helpers.mjs';
 
 const HAN = /\p{Script=Han}/u;
 const prefs = async (home) => (await home.api('GET', '/api/preferences')).json;

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
-import { events, newLesson, sendTurn } from '../helpers.mjs';
+import { events, gate, newLesson, sendTurn, until } from '../helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
 import { contract, withHome } from '../home-helpers.mjs';
-import { digitsIn, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { digitsIn, plainTurn } from '../fake-teacher.mjs';
 
 const AGENTS = ['claude', 'codex'];
 const png = createCanvas(20, 20).toBuffer('image/png');

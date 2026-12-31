@@ -1,11 +1,11 @@
 // 自訂老師的試講：設計 T26–T29。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { sleep, say } from '../../helpers.mjs';
+import { gate, say, sleep, until } from '../../helpers.mjs';
 import { addModel } from '../../fake-model.mjs';
 import { closeBrowser, contract, withHome, withModel } from '../../home-helpers.mjs';
-import { gate, until } from '../../fake-teacher.mjs';
-import { alert, button, chosen, fill, form, gone, GRANNY, howBox, list, nameBox, openNew, prefs, save } from './tutor-helpers.mjs';
+import { alert, button, gone } from '../locators.mjs';
+import { chosen, fill, form, GRANNY, howBox, list, nameBox, openNew, prefs, save } from './tutor-helpers.mjs';
 
 after(closeBrowser);
 const trial = (page) => form(page).getByRole('button', { name: /試講/ });

@@ -7,6 +7,7 @@ import { teachers } from './teachers.ts';
 import { tutors } from './tutors.ts';
 import type { Text } from '../zh/index.ts';
 
+/** 網頁的全部英文字。錯誤：無。副作用：無。 */
 export const en: Text = {
   app: 'Whiteboard Tutor',
   pageTitle: (title) => `${title} | Whiteboard Tutor`,

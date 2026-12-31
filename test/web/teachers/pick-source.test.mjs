@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { gate } from '../../fake-teacher.mjs';
-import { openSettings } from '../../model-menu.mjs';
-import { item, shows, teachers } from './settings-helpers.mjs';
+import { gate } from '../../helpers.mjs';
+import { openSettings, shows } from '../../model-menu.mjs';
+import { item, teachers } from './settings-helpers.mjs';
 
 after(closeBrowser);
 

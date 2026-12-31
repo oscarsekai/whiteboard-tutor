@@ -9,8 +9,7 @@ import { closeBrowser as closeLiveBrowser, liveSession } from '../../browser.mjs
 import { englishTeacher } from '../../english-helpers.mjs';
 import { addModel } from '../../fake-model.mjs';
 import { closeBrowser, contract, withHome, withModel } from '../../home-helpers.mjs';
-import { until } from '../../fake-teacher.mjs';
-import { choices, events, question, say, write } from '../../helpers.mjs';
+import { choices, events, question, say, until, write } from '../../helpers.mjs';
 
 const { serverText } = await import('../../../web/src/shared/domain/serverText/index.ts');
 

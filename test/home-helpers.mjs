@@ -9,8 +9,8 @@ import { test } from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { chromium } from 'playwright';
 import { lockStatus } from '../server/teacher/lock/index.ts';
-import { makeHome, skillDir, tempDir } from './helpers.mjs';
-import { fakeTeacher, until } from './fake-teacher.mjs';
+import { makeHome, skillDir, tempDir, until } from './helpers.mjs';
+import { fakeTeacher } from './fake-teacher.mjs';
 import { fakeModel } from './fake-model.mjs';
 
 export const entry = path.join(skillDir, 'bin', 'home.cjs');

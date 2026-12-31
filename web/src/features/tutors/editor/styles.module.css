@@ -5,8 +5,7 @@
 .label { display: grid; gap: 6px; font-weight: 700; }
 .count, .over { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--graphite); }
 .over { color: var(--red); }
-.label input,
-.label textarea {
+.label input, .label textarea {
   width: 100%;
   box-sizing: border-box;
   min-height: 44px;

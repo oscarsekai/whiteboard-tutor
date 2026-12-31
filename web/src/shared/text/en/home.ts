@@ -1,7 +1,7 @@
-// 首頁的字。
 import { common, count, TUTOR_DELETED } from './common.ts';
 import type { Text } from '../zh/index.ts';
 
+/** 首頁的英文字。錯誤：無。副作用：無。 */
 export const home: Text['home'] = {
   openRecords: 'Open your lessons', closeRecords: 'Close your lessons',
   goalLabel: 'What do you want to do?', topic: 'What do you want to learn?',

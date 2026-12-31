@@ -7,23 +7,6 @@ import path from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { choices, skillDir, say, tempDir, VALID_BLUEPRINT, write } from './helpers.mjs';
 
-/** 等到條件成立並回傳它的值；逾時丟錯。 */
-export async function until(fn, what = '條件', timeout = 15_000) {
-  const deadline = Date.now() + timeout;
-  for (;;) {
-    const v = await fn();
-    if (v) return v;
-    if (Date.now() > deadline) throw new Error(`等不到：${what}`);
-    await new Promise((r) => setTimeout(r, 30));
-  }
-}
-/** 一道閘門：老師停在 wait()，測試呼叫 open() 才繼續。 */
-export function gate() {
-  let open;
-  const opened = new Promise((r) => (open = r));
-  return { open, wait: () => opened };
-}
-
 export const lines = (cmds) => cmds.map((c) => `${JSON.stringify(c)}\n`).join('');
 /** 一個普通的回合：一句話、一塊板書、選項。 */
 export const plainTurn = (n) => [say(`第 ${n} 回合開始`), write(`t${n}`, `<p>第 ${n} 塊板書</p>`, 'board', '白板'), choices()];

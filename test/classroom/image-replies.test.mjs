@@ -4,8 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fakeImageService, PNG_BASE64 } from '../fake-image.mjs';
-import { choices, makeHome, newLesson, say, sendTurnInBackground, write } from '../helpers.mjs';
-import { until } from '../fake-teacher.mjs';
+import { choices, makeHome, newLesson, say, sendTurnInBackground, until, write } from '../helpers.mjs';
 import { startServer } from '../server-helpers.mjs';
 
 const picture = { do: 'show', id: 'cat', board: 'ds', as: 'picture', describe: 'A cat', caption: '貓' };

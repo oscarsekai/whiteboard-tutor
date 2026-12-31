@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { choices, commands, events, jsonl, sendTurn, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { choices, commands, events, gate, jsonl, say, sendTurn, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
 import { postEvent } from '../server-helpers.mjs';
-import { asked, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
-import { servers, serve, item, post, terminalLesson, typeIn } from './terminal-helpers.mjs';
+import { item, post, serve, servers, terminalLesson, typeIn } from './terminal-helpers.mjs';
 
 after(closeBrowser);
 after(() => servers.forEach((s) => s.child.kill('SIGKILL'))); // 測試中途失敗時也不留下

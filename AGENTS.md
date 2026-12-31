@@ -45,7 +45,7 @@
   - `src/boards/`：終端機白板頁與複習包的入口，不用 React。
 - `SKILL.md`、`references/`：老師的規則。
 - `test/`：`npm test`。照受測的資料夾放，檔名說測什麼；最外層只放共用的工具。瀏覽器測試用 Playwright，生圖與老師一律用假的。
-  - 開首頁、送請求、開網頁用 `home-helpers.mjs`，假老師是 `fake-teacher.mjs`，假的模型服務是 `fake-model.mjs`，終端機的子命令用 `helpers.mjs`、白板頁用 `browser.mjs`。
+  - 開首頁、送請求、開網頁用 `home-helpers.mjs`，假老師是 `fake-teacher.mjs`，假的模型服務是 `fake-model.mjs`，終端機的子命令與等待用 `helpers.mjs`、白板頁用 `browser.mjs`。
   - 「執行一次」用記憶體裡的假 AI 測（`classroom/run-once.test.mjs`）。
 
 改 `player/`、`server/`、`shared/` 或 `web/` 後要重開 server，重新整理網頁會拿到新舊混在一起的程式。
@@ -85,7 +85,7 @@
 - 播放器角落的選單或按鈕要避開底部作答面板時，用 `view/index.ts` 的 `clearDock`，不要另外算位置。
 - README 的影片連到 jsDelivr，因為 GitHub 的檔案頁播不了；換影片後，那邊的快取要過一陣子才會更新。
 
-誰能引用誰、每檔最多 300 行、每行最多 140 字元、`server`／`shared`／`player`／`bin` 不用 `any`，還有這些文件提到的檔案要存在，都由 `test/structure/` 擋。
+誰能引用誰、每檔最多 300 行、每行最多 140 字元、`server`／`shared`／`player`／`bin` 只放 TypeScript（例外列在 `test/structure/rules.mjs`）而且不用 `any`，還有這些文件提到的檔案要存在，都由 `test/structure/` 擋。
 
 寫測試或改測試前先看 `docs/testing.md`。
 

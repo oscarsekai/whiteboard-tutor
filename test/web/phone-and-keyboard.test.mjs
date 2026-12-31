@@ -1,16 +1,15 @@
 // 手機寬度與只用鍵盤：T93、T94。首頁、紀錄欄與上課頁上方的按鈕另外在 home/start、home/records、classroom/web-check。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { choices, question, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { choices, gate, question, say, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../home-helpers.mjs';
-import { gate, until } from '../fake-teacher.mjs';
 import { modelButton, modelMenu, modelRow, openSettings } from '../model-menu.mjs';
+import { focused } from './locators.mjs';
 
 after(closeBrowser);
 
 const button = (page, name) => page.getByRole('button', { name });
 const PHONE = { width: 390, height: 844 };
-const focused = (locator) => locator.evaluate((e) => e === document.activeElement);
 
 /** scope 裡看得到的按鈕、連結、欄位，都要在畫面寬度內，而且按下去按到的是它自己。 */
 async function assertUsable(page, scope, where) {

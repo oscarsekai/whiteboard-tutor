@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { choices, commands, events, question, say } from '../helpers.mjs';
-import { asked, plainTurn, until } from '../fake-teacher.mjs';
+import { choices, commands, events, question, say, until } from '../helpers.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, withHome } from '../home-helpers.mjs';
 
 after(closeBrowser);

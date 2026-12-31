@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { choices, makeHome, newLesson, sendTurn, write } from '../helpers.mjs';
-import { plainTurn, until } from '../fake-teacher.mjs';
+import { choices, makeHome, newLesson, sendTurn, until, write } from '../helpers.mjs';
+import { plainTurn } from '../fake-teacher.mjs';
 import { withHome } from '../home-helpers.mjs';
 
 const lessonWith = (home, title) => {

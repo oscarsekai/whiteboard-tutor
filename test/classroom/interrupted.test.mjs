@@ -1,10 +1,10 @@
 // 教案不合格、老師當掉、只回說明文字：停下來說明原因，重試接著寫。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { choices, commands, PLAN_PARTS, say, VALID_BLUEPRINT, write } from '../helpers.mjs';
-import { asked, plainTurn, until } from '../fake-teacher.mjs';
+import { choices, commands, PLAN_PARTS, say, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, withHome } from '../home-helpers.mjs';
-import { item, saved, bad, again } from './recover-helpers.mjs';
+import { again, bad, item, saved } from './recover-helpers.mjs';
 
 after(closeBrowser);
 let home0; // 讓假老師看得到目前這個首頁被叫了幾次

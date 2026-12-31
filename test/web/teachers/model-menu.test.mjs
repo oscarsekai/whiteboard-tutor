@@ -1,11 +1,11 @@
 // 首頁的模型選單：設計 T9–T12、T14–T16。
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import { sleep } from '../../helpers.mjs';
+import { gate, sleep, until } from '../../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { gate, until } from '../../fake-teacher.mjs';
-import { levelSlider, modelButton, modelMenu, modelRow, openSettings, pickModel, sourceTab } from '../../model-menu.mjs';
-import { ALL, button, failing, focused, gone, lessonModel, recordFailure, saved, savedAs, shows } from '../model-menu-helpers.mjs';
+import { levelSlider, modelButton, modelMenu, modelRow, openSettings, pickModel, shows, sourceTab } from '../../model-menu.mjs';
+import { ALL, failing, lessonModel, recordFailure, saved, savedAs } from '../model-choice-helpers.mjs';
+import { button, focused, gone } from '../locators.mjs';
 
 after(closeBrowser);
 const search = (page) => modelMenu(page).getByRole('textbox', { name: '搜尋所有模型' });

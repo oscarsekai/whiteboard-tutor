@@ -25,5 +25,4 @@ const chineseOn = (page, skip = []) => page.evaluate((allowed) => {
   return found;
 }, skip);
 export const noChinese = async (page, where, skip) => assert.deepEqual(await chineseOn(page, skip), [], `${where} 沒有漢字`);
-export const button = (page, name) => page.getByRole('button', { name, exact: true });
 export const english = (home) => home.api('PUT', '/api/preferences', { language: 'en' });

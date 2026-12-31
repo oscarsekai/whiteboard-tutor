@@ -3,18 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { newLesson, sendTurn } from '../../helpers.mjs';
+import { gate, newLesson, sendTurn, until } from '../../helpers.mjs';
 import { startServer } from '../../server-helpers.mjs';
 import { closeBrowser, withHome } from '../../home-helpers.mjs';
-import { gate, plainTurn, until } from '../../fake-teacher.mjs';
+import { plainTurn } from '../../fake-teacher.mjs';
+import { button, focused } from '../locators.mjs';
 
 after(closeBrowser);
 
 const records = (page) => page.getByRole('complementary', { name: '課程紀錄' });
 const row = (page, title) => records(page).getByRole('listitem').filter({ hasText: title });
-const button = (page, name) => page.getByRole('button', { name, exact: true });
 const dialog = (page, name) => page.getByRole('dialog', { name });
-const focused = (locator) => locator.evaluate((e) => e === document.activeElement);
 const ids = async (home, query = '') => (await home.api('GET', `/api/lessons${query}`)).json.lessons.map((l) => l.id);
 /** 在終端機開一堂課，上完第一回合。 */
 const past = (home, title) => {

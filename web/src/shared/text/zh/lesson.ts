@@ -1,4 +1,3 @@
-// 上課頁的字。
 import { common } from './common.ts';
 
 const teacherStopped = {
@@ -33,6 +32,7 @@ const send = {
   check_failed: '檢查老師時沒有通過，還不知道它看不看得懂圖。請到老師設定測試，或換一個', unconfirmed: '還沒有送出', ...common, failed: '送出失敗，請再試一次',
 };
 
+/** 上課頁的中文字。錯誤：無。副作用：無。 */
 export const lesson = {
   problem: { not_found: '找不到這堂課，可能已經刪除了。', unsupported_format: '這堂課的格式不支援。', ...common }, problemDefault: '打不開這堂課，請重新整理再試一次。',
   queued: '排隊中…', queuedBehind: (titles: string[]) => `排隊中，老師正在寫：${titles.join('、')}`,

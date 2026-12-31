@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { addModel, fakeModel } from '../../fake-model.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { until } from '../../fake-teacher.mjs';
+import { until } from '../../helpers.mjs';
 import { choice, resume, settings } from './change-teacher-helpers.mjs';
 
 after(closeBrowser);

@@ -2,9 +2,8 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { choices, say, question, sleep, makeHome, newLesson, sendTurn } from '../../helpers.mjs';
-import { liveSession, closeBrowser, written, browser, boxes, inside } from '../../browser.mjs';
-import { until } from '../../fake-teacher.mjs';
+import { choices, makeHome, newLesson, question, say, sendTurn, sleep, until } from '../../helpers.mjs';
+import { boxes, browser, closeBrowser, inside, liveSession, written } from '../../browser.mjs';
 
 after(closeBrowser);
 
@@ -41,7 +40,6 @@ test('T65 在白板上拖曳平移不會選到任何文字（起點在空白處�
     await s.close();
   }
 });
-
 
 test('T66 焦點還有一部分在視窗內時不出現「跟我來」；拖到底、只剩一截才出現；點了焦點回來、按鈕消失', async () => {
   const s = await liveSession({ width: 1200, height: 900, query: '?cps=2' });

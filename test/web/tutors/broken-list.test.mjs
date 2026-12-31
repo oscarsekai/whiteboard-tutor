@@ -5,7 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { DEFAULT_TUTOR } from '../../../shared/rules.ts';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { add, alert, button, fill, list, prefs } from './tutor-helpers.mjs';
+import { add, fill, list, prefs } from './tutor-helpers.mjs';
+import { alert, button } from '../locators.mjs';
 
 after(closeBrowser);
 

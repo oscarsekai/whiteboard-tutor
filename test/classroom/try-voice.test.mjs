@@ -1,7 +1,7 @@
 // 試講自訂老師的口吻：T26、T28、T29。
 import assert from 'node:assert/strict';
-import { choices, question, sleep, say } from '../helpers.mjs';
-import { asked, gate, until } from '../fake-teacher.mjs';
+import { choices, gate, question, say, sleep, until } from '../helpers.mjs';
+import { asked } from '../fake-teacher.mjs';
 import { contract, withHome } from '../home-helpers.mjs';
 
 const GRANNY = { name: '阿嬤', how: '講話慢慢來，常常說「你看喔」。', color: '#f3c9c0' };

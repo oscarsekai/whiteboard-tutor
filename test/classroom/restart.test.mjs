@@ -1,10 +1,10 @@
 // 寫到一半 server 被強制關掉，再啟動接得回來。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { choices, commands, write } from '../helpers.mjs';
-import { asked, plainTurn, until } from '../fake-teacher.mjs';
+import { choices, commands, until, write } from '../helpers.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, withHome } from '../home-helpers.mjs';
-import { item, post, say, end, download, again } from './lesson-page-helpers.mjs';
+import { again, download, end, item, post, say } from './lesson-page-helpers.mjs';
 
 after(closeBrowser);
 let home0; // 讓假老師看得到目前這個首頁被叫了幾次

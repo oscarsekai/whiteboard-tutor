@@ -1,10 +1,10 @@
 // 排隊與等著回答：取消備課、寫的時候又發問、兩堂在寫時排隊。
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { choices, commands, write } from '../helpers.mjs';
-import { asked, gate, plainTurn, until } from '../fake-teacher.mjs';
+import { choices, commands, gate, until, write } from '../helpers.mjs';
+import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, freePort, withHome } from '../home-helpers.mjs';
-import { item, post, resume, say, end } from './lesson-page-helpers.mjs';
+import { end, item, post, resume, say } from './lesson-page-helpers.mjs';
 
 after(closeBrowser);
 const cancel = (page) => page.getByRole('button', { name: '取消這堂課' });

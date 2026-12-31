@@ -1,4 +1,3 @@
-// 自訂老師的字。
 import { TUTOR_LIMITS } from '@shared/rules.ts';
 import { common, TUTOR_DELETED } from './common.ts';
 
@@ -13,6 +12,7 @@ const saveTutor = {
   ...common,
 };
 
+/** 自訂老師的中文字。錯誤：無。副作用：無。 */
 export const tutors = {
   newTitle: '自訂老師', editTitle: (name: string) => `修改${name}`, someone: '老師', thisOne: '這位老師', broken: TUTORS_BROKEN,
   name: '名字',

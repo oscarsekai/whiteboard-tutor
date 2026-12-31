@@ -42,7 +42,8 @@ export async function fakeModel() {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const service = {
-    /** 給 {status, body} 就一律這樣拒絕。 */ refuse: null,
+    /** 給 {status, body} 就一律這樣拒絕。 */
+    refuse: null,
     requests,
     models,
     headers,

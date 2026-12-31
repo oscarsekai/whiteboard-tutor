@@ -4,9 +4,9 @@ import { after, test } from 'node:test';
 import { englishTeacher } from '../../english-helpers.mjs';
 import { closeBrowser, contract, raw, withHome } from '../../home-helpers.mjs';
 import { fakeModel } from '../../fake-model.mjs';
-import { until } from '../../fake-teacher.mjs';
-import { say } from '../../helpers.mjs';
-import { button, english, noChinese, shot } from './page-helpers.mjs';
+import { say, until } from '../../helpers.mjs';
+import { button } from '../locators.mjs';
+import { english, noChinese, shot } from './page-helpers.mjs';
 
 after(closeBrowser);
 

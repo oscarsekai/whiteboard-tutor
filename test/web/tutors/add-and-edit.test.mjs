@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { after, test } from 'node:test';
 import { closeBrowser, withHome } from '../../home-helpers.mjs';
-import { add, alert, button, chosen, fill, form, gone, GRANNY, howBox, list, nameBox, openNew, prefs, save } from './tutor-helpers.mjs';
+import { add, chosen, fill, form, GRANNY, howBox, list, nameBox, openNew, prefs, save } from './tutor-helpers.mjs';
+import { alert, button, gone } from '../locators.mjs';
 
 after(closeBrowser);
 const own = async (home) => (await prefs(home)).tutors.filter((t) => t.mine).map((t) => t.name);

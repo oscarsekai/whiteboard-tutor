@@ -1,7 +1,7 @@
-// 首頁的字。
 import { FOLLOW_UP } from '@shared/goals.ts';
 import { common, TUTOR_DELETED } from './common.ts';
 
+/** 首頁的中文字。錯誤：無。副作用：無。 */
 export const home = {
   openRecords: '打開課程紀錄', closeRecords: '收起課程紀錄',
   goalLabel: '這次要做什麼', topic: '想學什麼',

@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { attach, closeBrowser, contract, withHome } from '../../home-helpers.mjs';
-import { gate, sees, until } from '../../fake-teacher.mjs';
-import { modelButton, modelMenu, modelRow, pickModel } from '../../model-menu.mjs';
-import { ALL, button, failing, focused, gone, inClass, lessonModel, saved, savedAs, shows } from '../model-menu-helpers.mjs';
+import { gate, until } from '../../helpers.mjs';
+import { sees } from '../../fake-teacher.mjs';
+import { modelButton, modelMenu, modelRow, pickModel, shows } from '../../model-menu.mjs';
+import { ALL, failing, inClass, lessonModel, saved, savedAs } from '../model-choice-helpers.mjs';
+import { button, focused, gone } from '../locators.mjs';
 
 after(closeBrowser);
 

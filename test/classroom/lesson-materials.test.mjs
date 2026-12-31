@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
-import { commands, events, VALID_BLUEPRINT } from '../helpers.mjs';
+import { commands, events, gate, until, VALID_BLUEPRINT } from '../helpers.mjs';
 import { addModel } from '../fake-model.mjs';
-import { asked, COMMAND_TEACHER, gate, plainTurn, sees, until } from '../fake-teacher.mjs';
+import { asked, COMMAND_TEACHER, plainTurn, sees } from '../fake-teacher.mjs';
 import { contract, withHome, withModel } from '../home-helpers.mjs';
 
 const base64 = (data) => Buffer.from(data).toString('base64');

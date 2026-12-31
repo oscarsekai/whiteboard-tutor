@@ -1,13 +1,10 @@
 // 模型選單的測試共用的操作。
 import assert from 'node:assert/strict';
 import { modelButton } from '../model-menu.mjs';
-import { until } from '../fake-teacher.mjs';
+import { until } from '../helpers.mjs';
+import { button } from './locators.mjs';
 
 export const ALL = ['claude', 'codex', 'agy'];
-export const button = (scope, name) => scope.getByRole('button', { name, exact: true });
-export const shows = (page, name) => modelButton(page).filter({ hasText: name }).waitFor();
-export const focused = (locator) => locator.evaluate((e) => e === document.activeElement);
-export const gone = (locator) => locator.waitFor({ state: 'detached' });
 /** 首頁現在用的來源、模型、強度。 */
 export const saved = async (home) => {
   const { sources, defaultId } = (await home.api('GET', '/api/teachers')).json;
