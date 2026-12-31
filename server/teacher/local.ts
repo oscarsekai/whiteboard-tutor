@@ -2,11 +2,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnLocked, type LockedCommand } from './lock/index.ts';
+import type { LockedCommand } from './lock/index.ts';
 import { cleanDetail, failureFrom } from './failure.ts';
 import { changedSinceSaved, installProblem } from './folders.ts';
+import { startLocked, type LockedProcess } from './locked-process.ts';
 import { realPlace } from './place.ts';
-import { createRun, killGroup, killTree } from './processes.ts';
+import { createRun } from './processes.ts';
 import { findAgent, findOnPath } from './programs.ts';
 import { agentById, COMMAND } from './sources/index.ts';
 import type { Parsed } from './sources/source.ts';
@@ -105,16 +106,14 @@ export async function* runLocal(
   onLog?: (line: string) => void, extraFiles: { name: string; data: Buffer }[] = [],
 ): AsyncGenerator<TeacherEvent> {
   const run = createRun(root);
-  let stop: (() => Promise<void>) | undefined;
+  let running: LockedProcess | undefined;
   try {
     for (const f of extraFiles) fs.writeFileSync(path.join(run.dir, f.name), f.data);
     // 參數裡可能有 key；程式可能只印出其中一段，例如 `--key=值` 或 `Authorization: Bearer 值` 的值
     const secrets = (source.command?.args ?? []).flatMap((a) => [a, a.slice(a.indexOf('=') + 1), ...a.split(/[\s=:,;&@"']+/)]);
     const { locked, stdin, parse, hasLog } = prepare(root, source, call, run.dir);
-    const child = await spawnLocked(locked);
-    run.register(child);
-    // 留在背景的程式跟著這次呼叫一起結束，不會之後還在改開放的資料夾
-    child.once('exit', () => { if (child.pid) killGroup(child.pid); });
+    running = await startLocked(run, locked, signal);
+    const { child } = running;
     const out = channel<TeacherEvent>();
     let stderr = '';
     let plain = ''; // 事件紀錄以外的標準輸出，程式啟動失敗時的訊息常在這裡
@@ -139,39 +138,20 @@ export async function* runLocal(
       // 內建三家的標準錯誤也算動靜；自己填的指令只看標準輸出
       if (hasLog) out.push({ type: 'activity' });
     });
-    let startError: Error | null = null;
-    const ended = new Promise<number | null>((resolve) => {
-      child.once('error', (e) => {
-        startError = e;
-        out.close();
-        resolve(null);
-      });
-      child.once('close', (code) => {
-        if (buffer) readLine(buffer);
-        out.close();
-        resolve(code);
-      });
+    const ended = running.ended.then((end) => {
+      if (buffer && !end.error) readLine(buffer);
+      out.close();
+      return end;
     });
-    const kill = () => {
-      if (child.pid && child.exitCode === null && child.signalCode === null) killTree(child.pid);
-    };
-    stop = async () => {
-      signal.removeEventListener('abort', kill);
-      kill();
-      await ended;
-    };
-    signal.addEventListener('abort', kill, { once: true });
-    if (signal.aborted) kill();
-    child.stdin?.on('error', () => {}); // 程式沒讀完輸入就結束：原因看結束碼與錯誤訊息
     child.stdin?.end(stdin);
     for await (const e of out) {
       yield e;
       // 只有上網查是開放的。用了別的代表限制沒有擋住，不能讓它繼續
       if (e.type === 'forbidden_tool') throw new TeacherFailure('tool', e.name);
     }
-    const code = await ended;
+    const { code, error } = await ended;
     if (signal.aborted) return;
-    if (startError) throw new TeacherFailure('start', cleanDetail(String(startError), secrets));
+    if (error) throw new TeacherFailure('start', cleanDetail(String(error), secrets));
     if (reported) throw failureFrom(reported, secrets);
     if (code !== 0) {
       const failure = failureFrom(`${plain}${stderr}`.trim(), secrets);
@@ -179,7 +159,7 @@ export async function* runLocal(
       throw failure;
     }
   } finally {
-    await stop?.();
+    await running?.stop();
     run.remove();
   }
 }

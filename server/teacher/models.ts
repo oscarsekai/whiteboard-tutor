@@ -1,8 +1,8 @@
 // 各家 agent 現在能用哪些模型：在檔案鎖裡問它自己的程式，不送提示詞。
 import type { ModelOption } from '../../shared/lesson.ts';
 import { lockedCommand } from './local.ts';
-import { spawnLocked } from './lock/index.ts';
-import { createRun, killGroup, killTree } from './processes.ts';
+import { startLocked, type LockedProcess } from './locked-process.ts';
+import { createRun } from './processes.ts';
 import { agentById } from './sources/index.ts';
 import type { AskModels } from './sources/source.ts';
 import type { StoredSource } from './types.ts';
@@ -13,25 +13,11 @@ const KEEP_MS = 10 * 60_000;
 /** 執行一次，讀到看得懂的回答就停。中止、啟動不了、沒有回答時丟錯；都等程序真的結束才返回。 */
 async function ask(root: string, source: StoredSource, how: AskModels, signal: AbortSignal): Promise<ModelOption[]> {
   const run = createRun(root);
-  let stop = async () => {};
+  let running: LockedProcess | undefined;
   try {
     const { run: [command, ...first], ...where } = lockedCommand(root, source, run.dir);
-    const child = await spawnLocked({ ...where, command, args: [...first, ...how.args] });
-    run.register(child);
-    const kill = () => { if (child.pid && child.exitCode === null && child.signalCode === null) killTree(child.pid); };
-    const ended = new Promise<Error | null>((resolve) => {
-      child.once('error', resolve);
-      child.once('close', () => resolve(null));
-    });
-    child.once('exit', () => { if (child.pid) killGroup(child.pid); });
-    stop = async () => {
-      signal.removeEventListener('abort', kill);
-      kill();
-      await ended;
-    };
-    signal.addEventListener('abort', kill, { once: true });
-    if (signal.aborted) kill();
-    child.stdin?.on('error', () => {}); // 程式沒讀完輸入就結束：看它有沒有回答
+    running = await startLocked(run, { ...where, command, args: [...first, ...how.args] }, signal);
+    const { child, ended } = running;
     if (how.stdin) child.stdin?.write(how.stdin);
     else child.stdin?.end();
     child.stderr?.resume();
@@ -43,14 +29,14 @@ async function ask(root: string, source: StoredSource, how: AskModels, signal: A
         if (models) resolve(models);
       });
     });
-    const models = await Promise.race([answered, ended.then((error) => {
+    const models = await Promise.race([answered, ended.then(({ error }) => {
       if (error) throw error;
       return signal.aborted ? null : how.read(text);
     })]);
     if (!models?.length) throw new Error(signal.aborted ? '等太久' : '看不懂它的回答');
     return models;
   } finally {
-    await stop();
+    await running?.stop();
     run.remove();
   }
 }
