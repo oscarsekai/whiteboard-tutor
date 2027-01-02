@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hasEnded, latestTurn } from '../../shared/board/history.ts';
 import type { Language, LessonStatus, LessonSummary } from '../../shared/lesson.ts';
-import { lessonLanguage } from '../../shared/rules.ts';
+import { DEFAULT_TUTOR, lessonLanguage } from '../../shared/rules.ts';
 import { savedDeletion, type SavedHead } from '../../shared/schemas/lesson.ts';
 import type { BoardCommand, LessonEvent } from '../../shared/schemas/records.ts';
 import { readSaved } from '../files/index.ts';
@@ -18,8 +18,8 @@ const TERMINAL_PREPARING_MS = 10 * 60_000;
 /** 上課時間：相鄰事件的間隔加總，每段最多算這麼久。 */
 const GAP_MAX_MS = 5 * 60_000;
 
-/** 課程資料；id 是資料夾名稱。 */
-export type LessonHead = SavedHead & { id: string; language: Language };
+/** 課程資料；id 是資料夾名稱，舊課沒記老師時 tutor 是預設的老師。 */
+export type LessonHead = SavedHead & { id: string; language: Language; tutor: string };
 
 /** 一堂課目前的全部內容。 */
 export interface LessonFiles {
@@ -66,7 +66,8 @@ export function readLesson(dir: string): LessonFiles {
   const events = readEvents(dir);
   const commands = readCommands(dir);
   const files = {
-    dir, head: { ...saved, id: path.basename(dir), language: lessonLanguage(saved) }, home: home && caughtUp(home, events, commands),
+    dir, head: { ...saved, id: path.basename(dir), language: lessonLanguage(saved), tutor: saved.tutor ?? DEFAULT_TUTOR },
+    home: home && caughtUp(home, events, commands),
     events, commands, terminal: terminalServer(dir), blueprint: readBlueprint(dir),
   };
   const status = statusOf(files);

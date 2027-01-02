@@ -47,4 +47,4 @@ export function assertBuiltInTutor(tutor: unknown): asserts tutor is string {
 }
 
 /** 終端機那邊由誰講：自訂的、不存在的編號都由內建的講，課程的紀錄不改。 */
-export const builtInTutor = (tutor: string): string => (isBuiltInTutor(tutor) ? tutor : DEFAULT_TUTOR);
+export const builtInTutor = (tutor: string | undefined): string => (isBuiltInTutor(tutor) ? tutor : DEFAULT_TUTOR);

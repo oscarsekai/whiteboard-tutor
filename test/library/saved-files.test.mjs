@@ -45,6 +45,24 @@ test('T22 存檔少了用不到的欄位、多了不認得的欄位：一樣打�
   assert.ok(fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8').startsWith(event), '原本的事件一個字都沒變');
 }));
 
+test('T22 還不能選老師時開的課，存檔裡沒有老師：列得出來，由預設的老師接著上，終端機也打得開，存檔不補老師', () => withHome({}, async (home) => {
+  const { dir, id } = lessonWith(home, '沒有老師的課');
+  const file = path.join(dir, 'lesson.json');
+  edit(file, json(({ tutor: _tutor, ...rest }) => rest));
+  assert.deepEqual(await listed(home), { titles: ['沒有老師的課'], unreadable: 0 });
+  assert.equal((await home.lesson(id)).tutor, 'steady');
+  const { status, stderr } = home.h.run(['say', dir, '繼續']);
+  assert.deepEqual([status, stderr], [0, '']);
+  const server = await startServer(home.h, dir);
+  try {
+    assert.equal((await (await fetch(new URL('/lesson', server.url))).json()).head.tutor, 'steady');
+  } finally {
+    await server.stop();
+  }
+  assert.equal((await home.api('PATCH', `/api/lessons/${id}`, { title: '新的名字' })).status, 200);
+  assert.equal('tutor' in JSON.parse(fs.readFileSync(file, 'utf8')), false);
+}));
+
 test('T22 送出時收得下的指令，存下之後都讀得回來：標記的 with 寫成陣列', () => {
   const h = makeHome();
   const dir = newLesson(h);

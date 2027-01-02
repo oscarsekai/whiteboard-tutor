@@ -5,8 +5,9 @@ import { z } from 'zod';
 export const savedHead = z.looseObject({
   title: z.string(),
   mode: z.string(),
-  tutor: z.string(),
   createdAt: z.string().refine((t) => !Number.isNaN(Date.parse(t)), '不是時間'),
+  /** 老師編號；還不能選老師時開的課沒有，由預設的老師講。 */
+  tutor: z.string().optional(),
   /** 學習者開課時打的整段話。 */
   input: z.string().nullish(),
   /** 終端機開課時指定的一句話口吻。 */
