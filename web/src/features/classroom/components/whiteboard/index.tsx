@@ -163,8 +163,8 @@ export function Whiteboard(props: WhiteboardProps) {
         p.setTutor(id);
         void latest.current.onTutor(id).then((sent) => {
           if (picking === id) picking = null;
-          // 沒收到「存好了」也可能已經存了：照推送來的，不是照點之前的
-          p.setTutor(sent === 'ok' ? id : pending ?? latest.current.lesson.tutor);
+          // 沒收到「存好了」也可能已經存了：照推送來的，不是照點之前的。存好的不用再設，推送會更新
+          if (sent !== 'ok') p.setTutor(pending ?? latest.current.lesson.tutor);
           p.flashStatus(
             sent === 'ok' ? latest.current.t.nextTutor(findTutor(latest.current.tutors, id).name) : latest.current.t.send[sent],
             FLASH_MS,

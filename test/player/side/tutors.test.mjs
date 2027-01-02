@@ -187,6 +187,31 @@ test('連換兩位，先點的沒存成、後點的存成了：畫面留在後�
   }
 });
 
+test('打開時問的那一次回來得晚：不會把之後換好的老師蓋掉', async () => {
+  const s = await liveSession();
+  try {
+    const late = gate();
+    await s.page.route('**/lesson', async (r) => {
+      const response = await r.fetch();
+      await late.wait();
+      await r.fulfill({ response });
+    });
+    const asking = s.page.waitForRequest('**/lesson');
+    await s.page.reload();
+    await asking;
+    await pick(s.page, 'chef');
+    await settledOn(s, 'chef');
+    await waitFlash(s.page, `下一回合換${TUTORS.find((t) => t.id === 'chef').name}講`);
+    const answered = s.page.waitForResponse('**/lesson');
+    late.open();
+    await (await answered).finished();
+    await still(s.page);
+    await settledOn(s, 'chef');
+  } finally {
+    await s.close();
+  }
+});
+
 test('打開時讀不到現在是哪位老師：畫面說明，不安靜地顯示可能不對的那位', async () => {
   const s = await liveSession();
   try {

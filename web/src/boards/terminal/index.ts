@@ -55,13 +55,20 @@ const player = createPlayer({
 
 /** server 記的是哪一位；畫面上的可能是剛點、還沒存好的。 */
 let savedTutor = player.tutor();
+/** 收到過幾次新的；比這更早問的，回來晚了就不算。 */
+let heard = 0;
+const hear = (id: string): void => {
+  savedTutor = id;
+  heard += 1;
+};
 /** 正在換成哪一位；只有最後點的算。 */
 let picking: object | null = null;
 /** 問 server 現在是哪一位，記進 savedTutor；回傳有沒有問到。 */
 async function refreshTutor(): Promise<boolean> {
+  const before = heard;
   try {
     const { head } = await (await fetch('lesson', { cache: 'no-store' })).json();
-    savedTutor = head.tutor;
+    if (heard === before) hear(head.tutor);
     return true;
   } catch {
     return false;
@@ -71,11 +78,13 @@ async function refreshTutor(): Promise<boolean> {
 async function changeTutor(id: string): Promise<void> {
   if (ended || id === player.tutor()) return;
   const mine = {};
+  const before = heard;
   picking = mine;
   player.setTutor(id);
   const status = await post('tutor', asJson({ tutor: id }));
-  if (status === 200) savedTutor = id;
-  else {
+  if (status === 200) {
+    if (heard === before) hear(id); // 推送先到的話，推送的才是最新的
+  } else {
     if (status === 409) enterEnded();
     await refreshTutor();
   }
@@ -267,7 +276,7 @@ stream.addEventListener('student', (e) => {
 });
 stream.addEventListener('tutor', (e) => {
   const ev: { clientId?: string; tutor: string } = JSON.parse(e.data);
-  savedTutor = ev.tutor;
+  hear(ev.tutor);
   if (!picking) player.setTutor(ev.tutor);
 });
 stream.addEventListener('ended', () => enterEnded());

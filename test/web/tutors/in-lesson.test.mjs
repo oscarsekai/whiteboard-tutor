@@ -139,8 +139,8 @@ test('上課頁換老師存成了、回應卻沒收到：畫面留在實際存�
   await page.route(/\/api\/lessons\/[^/]+$/, async (r) => {
     if (r.request().method() !== 'PATCH') return r.continue();
     await r.fetch();
-    await until(async () => (await home.lesson(id)).tutor === 'detective', '存好了');
-    await page.waitForTimeout(500); // 讓推送先到
+    await home.api('PATCH', `/api/lessons/${id}`, { title: '改過的課名' });
+    await page.waitForFunction(() => document.title.includes('改過的課名')); // 推送先到了：那次的狀態也帶著新的老師
     return r.abort();
   });
   await pick('detective');
@@ -150,4 +150,22 @@ test('上課頁換老師存成了、回應卻沒收到：畫面留在實際存�
   await pick('steady');
   await until(async () => (await home.lesson(id)).tutor === 'steady', '換回來了');
   await shown('steady');
+}));
+
+test('上課頁換老師剛存好，別的分頁又換了一位：畫面是後來那位，不會跳回自己點的', () => withHome({}, async (home) => {
+  const id = await home.start('季風');
+  await home.whenStatus(id, 'ready');
+  const page = await home.page(`/lessons/${id}`);
+  await button(page, '繼續上課').click();
+  const shown = (tutor) => page.locator(`.wb-tutor-btn[data-tutor="${tutor}"]`).waitFor();
+  const hold = gate();
+  await page.route('**/api/preferences', async (r) => { await hold.wait(); await r.continue(); }); // 存好之後會重抓這個
+  await button(page, '換老師').click();
+  await page.locator('.wb-tutor-option[data-tutor="detective"]').click();
+  await until(async () => (await home.lesson(id)).tutor === 'detective', '存好了');
+  await home.api('PATCH', `/api/lessons/${id}`, { tutor: 'chef' });
+  await shown('chef');
+  hold.open();
+  await page.locator('.wb-status', { hasText: '下一回合換' }).waitFor();
+  await shown('chef');
 }));
