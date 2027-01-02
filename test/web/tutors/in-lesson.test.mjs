@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { after } from 'node:test';
+import { after, test } from 'node:test';
 import { choices, gate, say, VALID_BLUEPRINT, write } from '../../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
 import { add, fill, form, howBox, nameBox, prefs, save } from './tutor-helpers.mjs';
@@ -108,3 +108,20 @@ contract('設計 T21、T23、T24、T35 用自訂老師上課：備課畫面是�
     await face('文老師');
   });
 });
+
+test('上課頁換老師沒存成：說明原因，頭像換回這堂課記的那位；中英文都是', () => withHome({}, async (home) => {
+  const id = await home.start('季風');
+  await home.whenStatus(id, 'ready');
+  for (const [locale, resume, change, words] of [
+    ['zh-TW', '繼續上課', '換老師', '連不到白板家教'], ['en-US', 'Continue class', '換老師', 'Can’t reach Whiteboard Tutor'],
+  ]) {
+    const page = await home.page(`/lessons/${id}`, { locale });
+    await button(page, resume).click();
+    await page.route(/\/api\/lessons\/[^/]+$/, (r) => (r.request().method() === 'PATCH' ? r.abort() : r.continue()));
+    await button(page, change).click();
+    await page.locator('.wb-tutor-option[data-tutor="detective"]').click();
+    await page.locator('.wb-status', { hasText: words }).waitFor();
+    assert.equal(await page.locator('.wb-tutor-btn').getAttribute('data-tutor'), 'steady');
+    assert.equal((await home.lesson(id)).tutor, 'steady');
+  }
+}));

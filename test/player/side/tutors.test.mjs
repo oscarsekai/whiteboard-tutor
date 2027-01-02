@@ -3,7 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeHome, newLesson, events, choices, write, say, sleep, skillDir } from '../../helpers.mjs';
+import { makeHome, newLesson, events, choices, write, say, sleep, skillDir, gate, until } from '../../helpers.mjs';
 import { startServer, openStream, postEvent, request } from '../../server-helpers.mjs';
 import { liveSession, closeBrowser, assertUiTexts, uiTexts } from '../../browser.mjs';
 import { TUTORS, DEFAULT_TUTOR } from '../../../shared/rules.ts';
@@ -136,6 +136,64 @@ test('T104b 換老師送出失敗：頭像換回原本那位並提示；選單�
     const [a, b, d] = await Promise.all(['.wb-tutor-btn', '.wb-follow', '.wb-dock'].map((q) => s.page.locator(q).boundingBox()));
     assert.ok(b.y + b.height <= a.y, '跟我來在老師按鈕上方');
     assert.ok(a.x + a.width <= d.x, '老師按鈕不壓到底部面板');
+  } finally {
+    await s.close();
+  }
+});
+
+/** 等 server 記的是這一位，而且畫面上也是。 */
+async function settledOn(s, id) {
+  await until(() => lesson(s.dir).tutor === id, `課程記的是 ${id}`);
+  await s.page.waitForSelector(`.wb-tutor-btn[data-tutor="${id}"]`);
+}
+const pick = async (page, id) => {
+  await page.locator('.wb-tutor-btn').click();
+  await page.locator(`.wb-tutor-option[data-tutor="${id}"]`).click();
+};
+const waitFlash = (page, text) =>
+  page.waitForFunction((t) => document.querySelector('.wb-status').textContent === t, text, { polling: 20 });
+
+test('換老師存成了、回應卻沒收到：畫面照實際存的那位，說下一回合換誰', async () => {
+  const s = await liveSession();
+  try {
+    await s.page.route('**/tutor', async (r) => { await r.fetch(); await r.abort(); });
+    await pick(s.page, 'detective');
+    await waitFlash(s.page, `下一回合換${TUTORS.find((t) => t.id === 'detective').name}講`);
+    await settledOn(s, 'detective');
+  } finally {
+    await s.close();
+  }
+});
+
+test('連換兩位，先點的沒存成、後點的存成了：畫面留在後點的那位', async () => {
+  const s = await liveSession();
+  try {
+    const first = gate();
+    await s.page.route('**/tutor', async (r) => {
+      if (r.request().postDataJSON().tutor !== 'gossip') return r.continue();
+      await first.wait();
+      return r.abort();
+    });
+    await pick(s.page, 'gossip');
+    await pick(s.page, 'chef');
+    await settledOn(s, 'chef');
+    const failed = s.page.waitForEvent('requestfailed');
+    first.open();
+    await failed;
+    await sleep(300); // 讓失敗的那一次處理完
+    await settledOn(s, 'chef');
+  } finally {
+    await s.close();
+  }
+});
+
+test('打開時讀不到現在是哪位老師：畫面說明，不安靜地顯示可能不對的那位', async () => {
+  const s = await liveSession();
+  try {
+    await s.page.route('**/lesson', (r) => r.abort());
+    await s.page.reload();
+    await waitFlash(s.page, '讀不到現在是哪位老師，請重新整理再看一次');
+    assertUiTexts(await uiTexts(s.page));
   } finally {
     await s.close();
   }

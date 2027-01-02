@@ -7,11 +7,11 @@ import './sketch.css';
 // 講到這一層時，在這句講解的九成時間內畫完
 const LAYER_PART = 0.9;
 
-export const sketch: MakeFigure = ({ speed }) => ({
+export const sketch: MakeFigure = ({ speed, words }) => ({
   draw(it, silent) {
     const { el, cmd } = it;
     const maxMs = DRAW_CAP_MS / speed(); // 放上去時的速度；等手繪版時改速度不影響這個上限
-    const rough = putDiagram(it, cmd.svg);
+    const rough = putDiagram(it, cmd.svg, words.roughFailed);
     addCaption(it, cmd.caption);
     const drawn = { el, animate({ later }: { later: { layer?: unknown }[] }) {
       const shown = svgIn(it);

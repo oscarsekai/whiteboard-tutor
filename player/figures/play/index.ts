@@ -47,7 +47,7 @@ export const play: MakeFigure = (stage) => {
       onFail() {
         clear(it);
         el.replaceChildren();
-        void putDiagram(it, cmd.svg);
+        void putDiagram(it, cmd.svg, words.roughFailed);
         addCaption(it, words.widgetFailed(String(cmd.caption ?? '')));
       },
     });

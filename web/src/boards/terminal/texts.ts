@@ -6,6 +6,7 @@ export const STATUS = {
   closing: '老師正在收尾…',
   over: '已下課',
   failed: '送出失敗，請再試一次',
+  tutorUnread: '讀不到現在是哪位老師，請重新整理再看一次',
 };
 export const nextTutor = (name: string): string => `下一回合換${name}講`;
 

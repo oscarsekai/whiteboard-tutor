@@ -1,8 +1,11 @@
-/* 每一種圖共用的：外框、說明、還在做的膠囊。 */
+/* 每一種圖共用的：外框、說明、沒畫成的說明、還在做的膠囊。 */
 .wb-figure { margin: 0; }
 .wb-figure { width: 480px; }
 .wb-figure svg { display: block; max-width: 480px; height: auto; overflow: visible; margin: 0 auto; }
 .wb-figure figcaption { margin-top: 8px; font-size: 18px; color: var(--graphite); text-align: center; }
+/* 沒畫成的說明：插圖的、手繪版的（放在原圖下面） */
+.wb-illus-failed, .wb-figure-failed { font-family: var(--ui); font-size: 15px; color: var(--graphite); }
+.wb-figure-failed { margin-top: 8px; text-align: center; }
 .wb-drawing-badge {
   font-family: var(--ui); font-size: 15px; color: var(--ink-soft); background: #fff; border-radius: 20px; padding: 8px 16px;
   box-shadow: 0 4px 24px #0000001a; animation: wb-breathe 1.4s ease-in-out infinite;

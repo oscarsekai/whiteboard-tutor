@@ -32,11 +32,12 @@ export function putSvg(it: Item, markup: unknown): SVGSVGElement | null {
 /** 現在放著的 SVG。 */
 export const svgIn = (it: Item): SVGSVGElement | null => it.el.querySelector('svg');
 
-/** 放上結構圖，再換成手繪版；回傳換好的 Promise。沒有可用的 SVG 時 null。 */
-export function putDiagram(it: Item, markup: unknown): Promise<void> | null {
+/** 放上結構圖，再換成手繪版；回傳換好的 Promise。沒換成時留著原圖，在圖下面用 failed 說明。沒有可用的 SVG 時 null。 */
+export function putDiagram(it: Item, markup: unknown, failed: string): Promise<void> | null {
   const svg = putSvg(it, markup);
   return svg && roughen(svg, hash(`${it.cmd.id}:${it.cmd.turn}`)).then((out) => {
-    if (!out || !svg.isConnected) return;
+    if (!svg.isConnected) return;
+    if (!out) return it.el.append(h('div', { class: 'wb-figure-failed', text: failed }));
     out.style.width = svg.style.width;
     svg.replaceWith(out);
   });

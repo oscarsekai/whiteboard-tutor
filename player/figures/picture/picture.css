@@ -5,4 +5,3 @@
 }
 .wb-illus.is-failed { aspect-ratio: auto; border: 0; padding: 8px 0; }
 .wb-illus img { -webkit-user-drag: none; display: block; width: 100%; height: auto; border-radius: 10px; }
-.wb-illus-failed { font-family: var(--ui); font-size: 15px; color: var(--graphite); }
