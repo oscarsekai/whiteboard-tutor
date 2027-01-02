@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { makeHome, newLesson, events, choices, write, say, sleep, skillDir, gate, until } from '../../helpers.mjs';
 import { startServer, openStream, postEvent, request } from '../../server-helpers.mjs';
-import { liveSession, closeBrowser, assertUiTexts, uiTexts } from '../../browser.mjs';
+import { liveSession, closeBrowser, assertUiTexts, still, uiTexts } from '../../browser.mjs';
 import { TUTORS, DEFAULT_TUTOR } from '../../../shared/rules.ts';
 
 after(closeBrowser);
@@ -177,10 +177,10 @@ test('連換兩位，先點的沒存成、後點的存成了：畫面留在後�
     await pick(s.page, 'gossip');
     await pick(s.page, 'chef');
     await settledOn(s, 'chef');
-    const failed = s.page.waitForEvent('requestfailed');
+    const asked = s.page.waitForResponse('**/lesson'); // 失敗的那一次會再問一次現在是哪位
     first.open();
-    await failed;
-    await sleep(300); // 讓失敗的那一次處理完
+    await (await asked).finished();
+    await still(s.page);
     await settledOn(s, 'chef');
   } finally {
     await s.close();

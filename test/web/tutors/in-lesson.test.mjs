@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { choices, gate, say, VALID_BLUEPRINT, write } from '../../helpers.mjs';
+import { choices, gate, say, until, VALID_BLUEPRINT, write } from '../../helpers.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
 import { add, fill, form, howBox, nameBox, prefs, save } from './tutor-helpers.mjs';
 import { button, gone } from '../locators.mjs';
@@ -124,4 +124,30 @@ test('上課頁換老師沒存成：說明原因，頭像換回這堂課記的�
     assert.equal(await page.locator('.wb-tutor-btn').getAttribute('data-tutor'), 'steady');
     assert.equal((await home.lesson(id)).tutor, 'steady');
   }
+}));
+
+test('上課頁換老師存成了、回應卻沒收到：畫面留在實際存的那位，還能再換回原本那位', () => withHome({}, async (home) => {
+  const id = await home.start('季風');
+  await home.whenStatus(id, 'ready');
+  const page = await home.page(`/lessons/${id}`);
+  await button(page, '繼續上課').click();
+  const shown = (tutor) => page.locator(`.wb-tutor-btn[data-tutor="${tutor}"]`).waitFor();
+  const pick = async (tutor) => {
+    await button(page, '換老師').click();
+    await page.locator(`.wb-tutor-option[data-tutor="${tutor}"]`).click();
+  };
+  await page.route(/\/api\/lessons\/[^/]+$/, async (r) => {
+    if (r.request().method() !== 'PATCH') return r.continue();
+    await r.fetch();
+    await until(async () => (await home.lesson(id)).tutor === 'detective', '存好了');
+    await page.waitForTimeout(500); // 讓推送先到
+    return r.abort();
+  });
+  await pick('detective');
+  await page.locator('.wb-status', { hasText: '連不到白板家教' }).waitFor();
+  await shown('detective');
+  await page.unrouteAll();
+  await pick('steady');
+  await until(async () => (await home.lesson(id)).tutor === 'steady', '換回來了');
+  await shown('steady');
 }));

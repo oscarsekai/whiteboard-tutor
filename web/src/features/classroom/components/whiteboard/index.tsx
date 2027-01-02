@@ -155,15 +155,16 @@ export function Whiteboard(props: WhiteboardProps) {
       onEnd: () => void send('', { kind: 'end' }),
       onTutor(id) {
         const { tutors: all, lesson: now } = latest.current;
-        const before = p.tutor();
         // 這堂課記的老師讀不到（清單壞掉、刪掉了）時，畫面上的文老師只是代替的，點他要真的換過去
         const standIn = !all.some((t) => t.id === now.tutor);
-        if (id === picking || (id === before && !standIn)) return;
+        if (id === picking || (id === p.tutor() && !standIn)) return;
+        const pending = picking; // 前一次還沒存好
         picking = id;
         p.setTutor(id);
         void latest.current.onTutor(id).then((sent) => {
           if (picking === id) picking = null;
-          if (sent !== 'ok') p.setTutor(before);
+          // 沒收到「存好了」也可能已經存了：照推送來的，不是照點之前的
+          p.setTutor(sent === 'ok' ? id : pending ?? latest.current.lesson.tutor);
           p.flashStatus(
             sent === 'ok' ? latest.current.t.nextTutor(findTutor(latest.current.tutors, id).name) : latest.current.t.send[sent],
             FLASH_MS,

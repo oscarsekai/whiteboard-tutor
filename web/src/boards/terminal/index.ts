@@ -56,28 +56,28 @@ const player = createPlayer({
 /** server 記的是哪一位；畫面上的可能是剛點、還沒存好的。 */
 let savedTutor = player.tutor();
 /** 正在換成哪一位；只有最後點的算。 */
-let picking: { id: string } | null = null;
-/** 問 server 現在是哪一位；問不到時 null。 */
-async function readTutor(): Promise<string | null> {
+let picking: object | null = null;
+/** 問 server 現在是哪一位，記進 savedTutor；回傳有沒有問到。 */
+async function refreshTutor(): Promise<boolean> {
   try {
     const { head } = await (await fetch('lesson', { cache: 'no-store' })).json();
     savedTutor = head.tutor;
-    return savedTutor;
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 /** 換老師：頭像先換，不打斷正在播的、也不收起選項。沒收到「存好了」時再問一次 server，畫面照它記的那位。 */
 async function changeTutor(id: string): Promise<void> {
   if (ended || id === player.tutor()) return;
-  const mine = { id };
+  const mine = {};
   picking = mine;
   player.setTutor(id);
   const status = await post('tutor', asJson({ tutor: id }));
   if (status === 200) savedTutor = id;
   else {
     if (status === 409) enterEnded();
-    await readTutor();
+    await refreshTutor();
   }
   if (picking !== mine) return; // 又點了別位，由那一次決定
   picking = null;
@@ -86,10 +86,10 @@ async function changeTutor(id: string): Promise<void> {
 }
 /** 第一次載入與重連時對一次目前是哪位老師；正在換的時候由那一次決定。 */
 async function loadTutor(): Promise<void> {
-  const found = await readTutor();
+  const found = await refreshTutor();
   if (picking) return;
   player.setTutor(savedTutor);
-  if (found === null) player.flashStatus(STATUS.tutorUnread, 3000);
+  if (!found) player.flashStatus(STATUS.tutorUnread, 3000);
 }
 
 /** 學習者打斷：補完這一回合、收起選項，顯示等待提示。 */
