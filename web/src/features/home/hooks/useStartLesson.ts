@@ -1,4 +1,5 @@
 import type { LessonMode } from '@shared/goals.ts';
+import { isCheckCode } from '@shared/teacher-options.ts';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -63,11 +64,11 @@ export function useStartLesson({ tutor, sourceId, materials }: StartChoices, aft
       return navigate({ to: '/lessons/$id', params: { id } });
     },
   });
-  const code = errorCode(start.error);
+  const code = errorCode(start.error) ?? '';
   const canStart = (topic.trim() !== '' || materials.ids.length > 0) && !materials.blocked && !start.isPending;
   // 教材改過、老師換過之後，跟教材有關的原因就不成立了
-  const outdated =
-    MATERIAL_CODES.includes(code ?? '') && (start.variables?.materialIds.join() !== materials.ids.join() || askedSource !== sourceId);
+  const aboutMaterials = MATERIAL_CODES.includes(code) || isCheckCode(code);
+  const outdated = aboutMaterials && (start.variables?.materialIds.join() !== materials.ids.join() || askedSource !== sourceId);
   return {
     topic,
     setTopic,

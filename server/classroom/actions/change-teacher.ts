@@ -4,8 +4,9 @@ import type { Room } from './room.ts';
 import { sameTeacher } from './runs.ts';
 import { fail } from './state.ts';
 import { FlowProblem } from '../problem.ts';
-import { canTakeNow, type Occasion } from '../readable.ts';
+import { canTake, canTakeNow, type Occasion } from '../readable.ts';
 import type { HomeRecord, LessonFiles } from '../../library/index.ts';
+import { whyFailed } from '../../teacher/index.ts';
 import type { LessonTeacher, TeacherChoice } from '../../../shared/lesson.ts';
 
 const changeWhen = (f: LessonFiles): Occasion => (f.blueprint ? 'change' : 'change_unplanned');
@@ -26,13 +27,20 @@ export function changeTeacherAction({ teachers, state, slowCheck, lessonFor }: R
       return { f, home: f.home };
     }
 
+    /** 上次是沒登入、額度這類原因沒測成，這次又要看它懂不懂圖：可能處理好了，重測一次。 */
+    function retestable(chosen: LessonTeacher, f: LessonFiles, home: HomeRecord): boolean {
+      const record = teachers.checked(chosen);
+      return record !== null && whyFailed(record) !== null
+        && canTake(teachers.abilities(chosen), home.materials, changeWhen(f)).can === 'check_first';
+    }
+
     return slowCheck.during(id, {
       first: changeable,
       async wait({ f, home }, test) {
         const chosen = teachers.choose(choice);
         // 現在用的那個沒通過時，下一次叫它之前會再測，不用擋
         const failed = chosen && !sameTeacher(chosen, home.teacher) ? teachers.failure(chosen) : null;
-        if (failed) throw new FlowProblem(409, 'check_failed', `這個模型測過沒有通過：${failed}`);
+        if (chosen && failed && !retestable(chosen, f, home)) throw new FlowProblem(409, 'check_failed', `這個模型測過沒有通過：${failed}`);
         await test(await usable(), home.materials, changeWhen(f));
       },
       async then({ home: before }) {

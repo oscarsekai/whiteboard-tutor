@@ -1,4 +1,5 @@
 import type { LearnerEvent } from '@shared/lesson.ts';
+import { isCheckCode, type CheckCode } from '@shared/teacher-options.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { errorCode } from '@/api/client.ts';
@@ -16,6 +17,7 @@ const SEEN_RETRY_MS = 1000;
  * - too_long：這段話加上教材，老師收不下
  * - terminal：剛剛在終端機打開了
  * - check_failed：老師沒通過檢查
+ * - agent_login、api_login 等：測看圖時才知道老師沒登入、額度用完、型號不能用、連不上
  * - unconfirmed：老師讀不到一些教材，學習者沒有要繼續
  * - no_entry：通行證失效
  * - network：連不到
@@ -31,6 +33,7 @@ export type Sent =
   | 'terminal'
   | 'tutor_deleted'
   | 'check_failed'
+  | CheckCode
   | 'unconfirmed'
   | 'no_entry'
   | 'network'
@@ -50,7 +53,10 @@ const NOT_SENT: Record<string, Sent> = {
   network: 'network',
   broken_file: 'broken_file',
 };
-const notSent = (e: unknown): Sent => NOT_SENT[errorCode(e) ?? ''] ?? 'failed';
+const notSent = (e: unknown): Sent => {
+  const code = errorCode(e) ?? '';
+  return isCheckCode(code) ? code : NOT_SENT[code] ?? 'failed';
+};
 
 /**
  * 學習者在這堂課做的事。

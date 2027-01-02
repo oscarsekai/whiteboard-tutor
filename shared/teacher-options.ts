@@ -6,6 +6,24 @@ export const CHECK_NAMES = {
   start: '啟動得了、連得上', lock: '檔案鎖有效', tools: '讀檔工具關掉了', format: '寫得出白板的格式', vision: '看得懂圖',
 } satisfies Record<CheckItemId, string>;
 
+/** 問題不在這裡、學習者自己能處理的原因：說出來就清楚了，不必再附程式的訊息。 */
+const OUTSIDE_REASONS = ['login', 'quota', 'model', 'network'] as const;
+export type OutsideReason = (typeof OUTSIDE_REASONS)[number];
+/** 是不是上面列的原因；不是時 null。錯誤：無。副作用：無。 */
+export const outsideReason = (code: unknown): OutsideReason | null => OUTSIDE_REASONS.find((r) => r === code) ?? null;
+/** 看圖測試沒測成的錯誤碼：模型 API 的說法不同，所以分開。 */
+export type CheckCode = `${'agent' | 'api'}_${OutsideReason}`;
+/** 是不是看圖測試沒測成的錯誤碼。錯誤：無。副作用：無。 */
+export const isCheckCode = (code: string): code is CheckCode => /^(agent|api)_/.test(code) && outsideReason(code.split('_')[1]) !== null;
+
+/** 兩種來源各自的說法，攤成照錯誤碼查的一份；more 是每一條後面都要接的話。錯誤：無。副作用：無。 */
+export const byCheckCode = (
+  { agent, api }: Record<'agent' | 'api', Record<OutsideReason, string>>, more = '',
+): Record<CheckCode, string> => ({
+  agent_login: agent.login + more, agent_quota: agent.quota + more, agent_model: agent.model + more, agent_network: agent.network + more,
+  api_login: api.login + more, api_quota: api.quota + more, api_model: api.model + more, api_network: api.network + more,
+});
+
 /** 測試或試講時 AI 沒辦法完成的原因，照代碼對固定文字。 */
 export const CHECK_PROBLEM = {
   login: '還沒登入，或登入過期了。請在終端機登入後再測一次。',

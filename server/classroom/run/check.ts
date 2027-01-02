@@ -1,9 +1,7 @@
 // 每次叫 AI 之前確認它測過，而且之後沒有變；途中更新過的程式要重測。
-import { TeacherFailure, type Teachers } from '../../teacher/index.ts';
+import { firstFailed, TeacherFailure, type Teachers } from '../../teacher/index.ts';
 import type { LessonTeacher } from '../../../shared/lesson.ts';
-
-/** 這些原因已經說清楚了，直接拿來用。 */
-const SELF_EXPLAINED = ['login', 'quota', 'model', 'network'] as const;
+import { outsideReason } from '../../../shared/teacher-options.ts';
 
 export interface CheckBefore {
   ai: Pick<Teachers, 'checked' | 'check' | 'failure'>;
@@ -30,8 +28,7 @@ export async function ensureChecked({ ai, teacher, signal, started, alive }: Che
     }
   }
   if (signal.aborted || !record || record.ok) return true;
-  // 啟動失敗通常有更具體的原因（沒登入、額度用完）
-  const bad = record.items.find((i) => !i.ok && i.id !== 'vision');
-  const code = SELF_EXPLAINED.find((c) => c === bad?.code);
+  const bad = firstFailed(record);
+  const code = outsideReason(bad?.code);
   throw code ? new TeacherFailure(code, bad?.detail) : new TeacherFailure('check_failed', ai.failure(teacher) ?? '');
 }

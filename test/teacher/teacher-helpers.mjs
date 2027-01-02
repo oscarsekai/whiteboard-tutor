@@ -37,17 +37,19 @@ export const answerCheck = (call) =>
       : '看不到\n',
   );
 
-/** 假的模型服務：一律拒絕，而且把收到的 key 寫在錯誤訊息裡。seen 是收到的請求。 */
+/** 假的模型服務：一律拒絕，而且把收到的 key 寫在錯誤訊息裡。seen 是收到的請求；refuse 換成別的拒絕方式。 */
 export async function rejecting() {
   const seen = [];
+  let [status, why] = [401, 'invalid key'];
   const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', (d) => (body += d));
     req.on('end', () => {
       seen.push({ url: req.url, headers: JSON.stringify(req.headers), body });
-      res.writeHead(401, { 'content-type': 'application/json' });
+      res.writeHead(status, { 'content-type': 'application/json' });
       const keys = ['authorization', 'x-api-key', 'x-goog-api-key'].map((name) => req.headers[name] ?? '');
-      res.end(JSON.stringify({ error: { message: `invalid key ${keys.join(' ')}`, type: 'authentication_error' } }));
+      const error = { message: `${why} ${keys.join(' ')}`, ...(status === 401 ? { type: 'authentication_error' } : {}) };
+      res.end(JSON.stringify({ error }));
     });
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -55,7 +57,7 @@ export async function rejecting() {
     server.closeAllConnections();
     server.close(r);
   });
-  return { seen, url: `http://127.0.0.1:${server.address().port}/v1`, close };
+  return { seen, refuse: (...as) => { [status, why] = as; }, url: `http://127.0.0.1:${server.address().port}/v1`, close };
 }
 
 /** 新增一個自己填的指令；回傳 API 的回應。 */

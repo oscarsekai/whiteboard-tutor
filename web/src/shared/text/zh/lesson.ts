@@ -1,10 +1,9 @@
-import { common } from './common.ts';
+import { byCheckCode } from '@shared/teacher-options.ts';
+import { common, notChecked, teacherTrouble } from './common.ts';
+import { teachers } from './teachers.ts';
 
 const teacherStopped = {
-  login: '老師用的程式還沒登入，或登入過期了。請在終端機登入後再試一次。',
-  quota: '老師用的帳號額度用完了。',
-  model: '老師用的模型現在不能用。',
-  network: '老師連不到網路。',
+  ...teacherTrouble.agent,
   start: '老師用的程式啟動不了。',
   lock: '檔案鎖用不了，所以不能讓老師在這台電腦上執行。',
   check_failed: '檢查老師時沒有通過。',
@@ -29,7 +28,8 @@ const send = {
   over_limit: '教材超過上限，請先移除幾份',
   too_long: '這段話加上教材，超過這位老師能收的長度，請寫短一點或換老師',
   terminal: '這堂課正在終端機上課，請到那邊繼續',
-  check_failed: '檢查老師時沒有通過，還不知道它看不看得懂圖。請到老師設定測試，或換一個', unconfirmed: '還沒有送出', ...common, failed: '送出失敗，請再試一次',
+  check_failed: '檢查老師時沒有通過，還不知道它看不看得懂圖。請到老師設定測試，或換一個', unconfirmed: '還沒有送出',
+  ...notChecked, ...common, failed: '送出失敗，請再試一次',
 };
 
 /** 上課頁的中文字。錯誤：無。副作用：無。 */
@@ -65,8 +65,7 @@ export const lesson = {
     agent: teacherStopped,
     api: {
       ...teacherStopped,
-      login: 'API key 不對，或沒有權限。請到老師設定重新填。',
-      network: '連不到這個模型服務，請確認網址，以及服務有沒有在跑。',
+      ...teacherTrouble.api,
     },
   },
   stoppedDefault: '老師寫到一半出錯了。',
@@ -77,6 +76,8 @@ export const lesson = {
     too_long: '這堂課的教材與教案超過這位老師能收的長度，不能換。',
     teacher_unavailable: '這位老師現在不能用，請選別的。',
     check_failed: '它測試沒通過，沒有換。請到老師設定按「測試」，看是哪一步沒過。',
+    // 測過沒通過的在選單裡按不下去，要先到老師設定重測
+    ...byCheckCode(teachers.checkProblem, '處理好之後，請到老師設定按「測試」再換。'),
     changed_elsewhere: '這堂課剛才在別的分頁換過老師了，這次沒有換。還是要換的話再按一次。',
     bad_status: '老師正在備課或收尾，等它寫完再換。',
     terminal: '這堂課正在終端機上課，不能從這裡換。',
@@ -88,6 +89,7 @@ export const lesson = {
   importProblem: {
     teacher_unavailable: '這堂課的老師現在不能用，請先換一個',
     check_failed: '檢查老師時沒有通過，還不知道它看不看得懂圖',
+    ...notChecked,
     confirm: '老師讀不到之前的教材，你還沒決定要不要繼續',
     bad_status: '現在不能匯入教材',
     terminal: '這堂課正在終端機上課，請到那邊匯入',

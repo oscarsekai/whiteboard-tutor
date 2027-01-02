@@ -1,5 +1,5 @@
 import { FOLLOW_UP } from '@shared/goals.ts';
-import { common, TUTOR_DELETED } from './common.ts';
+import { common, notChecked, TUTOR_DELETED } from './common.ts';
 
 /** 首頁的中文字。錯誤：無。副作用：無。 */
 export const home = {
@@ -61,6 +61,7 @@ export const home = {
     too_long: '教材超過現在的老師能收的長度。換短一點的，或換一個 AI。',
     teacher_unavailable: '現在的老師不能用，還不知道它看不看得懂附上的圖。換一個 AI 再開始。',
     check_failed: '檢查老師時沒有通過，還不知道它看不看得懂附上的圖。到老師設定測試，看是哪一步沒過。',
+    ...notChecked,
     no_teacher: '這台電腦上還沒有可以用的老師。先在老師設定選一個或填一個，再按一次。',
     ...common,
   },

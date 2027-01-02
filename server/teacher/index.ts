@@ -3,6 +3,7 @@ import type { LessonTeacher, ModelOption, SourceTrouble, SourceView, TeacherChoi
 import type { CheckRecord, SourceInput } from '../../shared/schemas/teacher-sources.ts';
 import { ownModel } from '../../shared/teacher-options.ts';
 import { runnerFor } from './check.ts';
+import { seesImages } from './check-result.ts';
 import { openChecking } from './checking.ts';
 import { fingerprint } from './fingerprint.ts';
 import { openHeld } from './held.ts';
@@ -16,6 +17,7 @@ import { traitsOf } from './traits.ts';
 import { openVoices } from './try-voice.ts';
 import { TeacherFailure, type StoredSource, type TeacherEvent, type TeacherOptions } from './types.ts';
 
+export { firstFailed, seesImages, whyFailed } from './check-result.ts';
 export { SourceProblem } from './source-problem.ts';
 export { TeacherFailure, type TeacherEvent, type FailureCode } from './types.ts';
 export { type Job, type LessonForTeacher, type LessonEvent, type MaterialForTeacher } from './prompt.ts';
@@ -165,13 +167,12 @@ export function openTeachers(root: string, options: TeacherOptions) {
       const model = c.model ?? s.model;
       return { sourceId: s.id, model: s.kind === 'api' ? model || s.model : model, effort: c.effort ?? s.effort };
     },
-    /** images 是 null 代表還不知道：沒測過，或上次沒登入這類原因沒測成。 */
+    /** images 是 null 代表還不知道，見 seesImages。 */
     abilities(t: LessonTeacher): Abilities {
       const s = find(t);
       if (!s) return { canSearch: false, canOpenUrls: false, images: false, maxChars: 0 };
-      const record = checkOf(s);
       const { canSearch, canOpenUrls, images, maxChars } = traitsOf(s);
-      return { canSearch, canOpenUrls, images: !images ? false : record?.ok ? record.images : null, maxChars };
+      return { canSearch, canOpenUrls, images: images && seesImages(checkOf(s)), maxChars };
     },
     /** 已經測過、設定也沒變的結果。 */
     checked(t: LessonTeacher): CheckRecord | null {

@@ -89,14 +89,13 @@ contract('T47d 教材文字放不下：不能換並說明原因，就算確認�
   assert.equal((await home.lesson(id)).teacher.sourceId, 'claude');
 }));
 
-contract('T47e 有圖片教材、新來源沒登入：說檢查沒通過，不說它讀不到圖片；重測通過後就能換', () => withHome({ agents: ['claude', 'codex'] }, async (home) => {
+contract('T47e 有圖片教材、新來源沒登入：說是沒登入，不說它讀不到圖片；登入之後再換一次就重測', () => withHome({ agents: ['claude', 'codex'] }, async (home) => {
   sees(home, ['claude']);
   const id = await home.start('光', { materialIds: [attach(home, { kind: 'images', name: '圖.png' })] });
   await home.whenStatus(id, 'ready');
   home.teacher.handlers.check = (call) => { call.stderr('Not logged in'); call.exit(1); };
-  for (let n = 0; n < 2; n++) assert.equal((await change(home, id, 'codex')).json.error.code, 'check_failed');
-  sees(home, ['codex']);
-  assert.equal((await home.api('POST', '/api/teachers/codex/test', {})).json.check.ok, true, '登入之後在老師設定重測');
+  for (let n = 0; n < 2; n++) assert.equal((await change(home, id, 'codex')).json.error.code, 'agent_login');
+  sees(home, ['codex']); // 登入之後再換一次就重測
   const res = await change(home, id, 'codex');
   assert.equal(res.status, 200, res.text);
   assert.equal(res.json.teacher.images, true);

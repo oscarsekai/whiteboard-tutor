@@ -2,18 +2,16 @@
 import type { LessonTeacher } from '../../shared/lesson.ts';
 import type { CheckRecord } from '../../shared/schemas/teacher-sources.ts';
 import { TUTOR_LIMITS } from '../../shared/rules.ts';
-import { checkProblem } from '../../shared/teacher-options.ts';
+import { checkProblem, outsideReason } from '../../shared/teacher-options.ts';
 import type { Runner } from './check.ts';
 import { voicePrompt, type Voice } from './prompt.ts';
 import { failureText } from './saved-sources.ts';
 import { SourceProblem } from './source-problem.ts';
 import { TeacherFailure, type StoredSource } from './types.ts';
 
-/** 原因已經說清楚的，不再附程式最後的訊息。 */
-const SELF_EXPLAINED = ['login', 'quota', 'model', 'network'];
-/** 試講到一半失敗的原因，給學習者看的。 */
+/** 試講到一半失敗的原因，給學習者看的；已經說清楚的，不再附程式最後的訊息。 */
 const whyFailed = (s: StoredSource, { code, detail }: TeacherFailure): string =>
-  [checkProblem(s.kind, code), SELF_EXPLAINED.includes(code) ? '' : detail].filter(Boolean).join('\n');
+  [checkProblem(s.kind, code), outsideReason(code) ? '' : detail].filter(Boolean).join('\n');
 
 interface Needs {
   run: Runner;

@@ -1,11 +1,10 @@
-import { common, count } from './common.ts';
+import { byCheckCode } from '@shared/teacher-options.ts';
+import { common, count, notChecked, teacherTrouble } from './common.ts';
+import { teachers } from './teachers.ts';
 import type { Text } from '../zh/index.ts';
 
 const teacherStopped = {
-  login: 'The program your teacher runs on isn’t signed in, or the sign-in expired. Sign in from the terminal, then try again.',
-  quota: 'The account your teacher uses is out of quota.',
-  model: 'The model your teacher uses isn’t available right now.',
-  network: 'Your teacher can’t reach the internet.',
+  ...teacherTrouble.agent,
   start: 'The program your teacher runs on won’t start.',
   lock: 'The file lock doesn’t work, so your teacher can’t run on this computer.',
   check_failed: 'Your teacher didn’t pass the check.',
@@ -33,6 +32,7 @@ const send = {
   check_failed:
     'Your teacher didn’t pass the check, so we don’t know if it can read pictures. Test it in teacher settings, or pick another AI',
   unconfirmed: 'Not sent yet',
+  ...notChecked,
   ...common,
   failed: 'That didn’t send. Please try again',
 };
@@ -92,8 +92,7 @@ export const lesson: Text['lesson'] = {
     agent: teacherStopped,
     api: {
       ...teacherStopped,
-      login: 'The API key is wrong or has no access. Enter it again in teacher settings.',
-      network: 'Can’t reach this model service. Check the address, and that the service is running.',
+      ...teacherTrouble.api,
     },
   },
   stoppedDefault: 'Something went wrong while your teacher was writing.',
@@ -109,6 +108,7 @@ export const lesson: Text['lesson'] = {
     too_long: 'The materials and lesson plan are more than this teacher can take.',
     teacher_unavailable: 'This teacher isn’t available. Pick another AI.',
     check_failed: 'It didn’t pass the test, so nothing changed. Press “Test” in teacher settings to see which step failed.',
+    ...byCheckCode(teachers.checkProblem, ' After that, press “Test” in teacher settings, then switch.'),
     changed_elsewhere: 'The AI was just changed in another tab, so nothing changed here. Press again if you still want this one.',
     bad_status: 'Your teacher is preparing or wrapping up. Change the AI after that.',
     terminal: 'This lesson is open in the terminal, so you can’t change it here.',
@@ -119,6 +119,7 @@ export const lesson: Text['lesson'] = {
   importProblem: {
     teacher_unavailable: 'this lesson’s teacher isn’t available; change the AI first',
     check_failed: 'your teacher didn’t pass the check, so we don’t know if it can read pictures',
+    ...notChecked,
     confirm: 'your teacher can’t read earlier materials, and you haven’t decided to go on',
     bad_status: 'you can’t attach materials right now',
     terminal: 'this lesson is open in the terminal; attach it there',

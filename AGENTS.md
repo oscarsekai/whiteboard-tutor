@@ -17,7 +17,7 @@
     - `sources/`：九種老師來源，一種一個資料夾，`index.ts` 是對照表；agent 與指令要寫哪些東西看 `source.ts`，模型 API 看 `common/api-adapter.ts`。只宣告，不能自己啟動程式或碰檔案鎖；SDK 只能在檔名含 `adapter` 的檔用。
     - `traits.ts` 查一個來源能做什麼；`programs.ts` 找程式、`folders.ts` 檢查位置、`local.ts` 在鎖裡執行（啟動與停掉程序在 `locked-process.ts`）、`api-adapter.ts` 呼叫模型 API、`lock/` 是檔案鎖。
     - `saved-sources.ts` 是設定檔，`draft.ts` 檢查學習者填的，`fingerprint.ts` 是設定摘要：算法與欄位順序不能改，改了每個人測過的 AI 都要重測。
-    - `check.ts` 測一個來源，`prompt.ts` 組送給 AI 的文字。
+    - `check.ts` 測一個來源，`check-result.ts` 看懂測試的結果，`prompt.ts` 組送給 AI 的文字。
   - `server/page/`：用 Vite 把首頁、終端機白板頁、複習包一次打包好（`bundle.ts`），決定成品放哪裡、留幾版（`build.ts`），組成網頁（`page.ts`）；字型、內容安全限制也在這裡。播放器本身在 `player/`。
   - `server/review/`：單檔複習包。
   - `server/http/`：首頁與終端機共用的來源檢查、推送的傳送方式、送檔案。

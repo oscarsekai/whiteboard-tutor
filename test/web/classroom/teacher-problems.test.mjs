@@ -1,9 +1,14 @@
 // 沒有老師可用、老師出錯時的畫面：T19、T30。
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { after, test } from 'node:test';
+import { createCanvas } from '@napi-rs/canvas';
 import { addModel, fakeModel } from '../../fake-model.mjs';
 import { closeBrowser, contract, withHome } from '../../home-helpers.mjs';
 import { until } from '../../helpers.mjs';
+import { sees } from '../../fake-teacher.mjs';
+import { modelMenu, pickModel } from '../../model-menu.mjs';
 import { choice, resume, settings } from './change-teacher-helpers.mjs';
 
 after(closeBrowser);
@@ -85,3 +90,39 @@ test('T30b 模型 API 出錯：說 API key 不對而不是去終端機登入；�
     await service.close();
   }
 });
+
+contract('看圖測試因為沒登入、額度用完而失敗：首頁開課、上課中附圖、換 AI 都說原因與怎麼做；英文畫面也是；處理好之後再附一次就收下', () =>
+  withHome({ agents: ['claude', 'codex'] }, async (home) => {
+    const png = { name: '圖.png', mimeType: 'image/png', buffer: createCanvas(20, 20).toBuffer('image/png') };
+    const fails = (why) => { home.teacher.handlers.check = (call) => { call.stderr(why); call.exit(1); }; };
+    const id = await home.start('光');
+    await home.whenStatus(id, 'ready');
+    // 程式更新了，之前測過的不算
+    fs.appendFileSync(path.join(home.teacher.dir, 'claude.mjs'), '\n// 新版\n');
+
+    for (const [locale, why, words] of [
+      ['zh-TW', 'Not logged in', /還沒登入，或登入過期了。請在終端機登入後再試一次/],
+      ['en-US', 'usage limit reached', /The account your teacher uses is out of quota/],
+    ]) {
+      fails(why);
+      const page = await home.page('/', { locale });
+      await page.locator('input[type=file]').setInputFiles(png);
+      await page.locator('button[type=submit]:enabled').click();
+      await page.getByRole('alert').filter({ hasText: words }).waitFor();
+    }
+
+    fails('Not logged in');
+    const page = await home.page(`/lessons/${id}`);
+    await resume(page);
+    await choice(page).waitFor();
+    await page.locator('input[type=file]').setInputFiles(png);
+    await page.getByRole('alert').filter({ hasText: /「圖\.png」沒有匯入：.*請在終端機登入後再試一次。$/ }).waitFor();
+    sees(home, ['claude', 'codex']);
+    await page.locator('input[type=file]').setInputFiles(png);
+    await until(async () => (await home.lesson(id)).materials.length === 1, '登入之後收下');
+    await home.whenStatus(id, 'ready');
+
+    fails('Not logged in');
+    await pickModel(page, 'Codex', 'Code One');
+    await modelMenu(page).getByRole('alert').filter({ hasText: /還沒登入，或登入過期了。.*請到老師設定按「測試」再換/ }).waitFor();
+  }));

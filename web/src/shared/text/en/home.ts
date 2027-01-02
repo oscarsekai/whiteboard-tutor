@@ -1,4 +1,4 @@
-import { common, count, TUTOR_DELETED } from './common.ts';
+import { common, count, notChecked, TUTOR_DELETED } from './common.ts';
 import type { Text } from '../zh/index.ts';
 
 /** 首頁的英文字。錯誤：無。副作用：無。 */
@@ -104,6 +104,7 @@ export const home: Text['home'] = {
     check_failed:
       'Your teacher didn’t pass the check, so we don’t know if it can read the ' +
       'pictures. Test it in teacher settings to see which step failed.',
+    ...notChecked,
     no_teacher: 'There is no teacher ready on this computer yet. Pick or add one in teacher settings, then press again.',
     ...common,
   },
