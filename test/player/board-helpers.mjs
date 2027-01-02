@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { sleep, write } from '../helpers.mjs';
-import { browser, rect } from '../browser.mjs';
+import { browser, rect, withoutRough } from '../browser.mjs';
 
 export const intro = (id = 'a', html = '<p>資料都放在記憶體</p>') => write(id, html, 'redis_arch', 'Redis 架構');
 export const recap = (id, html, board = 'redis_arch') => ({ do: 'note', id, board, place: 'recap', html });
@@ -25,10 +25,11 @@ export const assertNoSideScroll = async (page) =>
   '沒有左右捲動');
 
 /** 下課、匯出複習包，用檔案直接開；fn(page) 做檢查。 */
-export async function openReview(s, fn, { width = 1440, height = 900 } = {}) {
+export async function openReview(s, fn, { width = 1440, height = 900, noRough = false } = {}) {
   const r = s.h.run(['export', s.dir]);
   assert.equal(r.status, 0, r.stderr);
   const context = await (await browser()).newContext({ locale: 'zh-TW', viewport: { width, height } });
+  if (noRough) await withoutRough(context);
   try {
     const page = await context.newPage();
     await page.goto(`${pathToFileURL(r.stdout.trim()).href}?cps=1000&wcps=1000`);

@@ -24,6 +24,21 @@ interface Unit {
 export const topLayers = (svg: Element): SVGGElement[] =>
   [...svg.querySelectorAll<SVGGElement>('g[data-layer]')].filter((g) => !g.parentElement?.closest('[data-layer]'));
 
+/** 藏起來的群組原本在 style 寫的透明度。 */
+const hidden = new WeakMap<SVGElement, string>();
+/** 先藏起來，之後用 show 放出來。 */
+export function hide(el: SVGElement): void {
+  if (!hidden.has(el)) hidden.set(el, el.style.opacity);
+  el.style.opacity = '0';
+}
+/** 放出來，回到老師寫的透明度；沒藏過的不動。 */
+export function show(el: SVGElement): void {
+  const own = hidden.get(el);
+  if (own === undefined) return;
+  hidden.delete(el);
+  el.style.opacity = own;
+}
+
 /** 一條 path 拆成一筆一筆（每個大寫 M 起一筆）；手繪風每條線會描兩次，起點終點相近的相鄰兩筆算同一拍、一起畫。 */
 function pathBeats(d: string): string[][] {
   if (/m/.test(d)) return [[d]];
@@ -168,7 +183,7 @@ export function drawByPen(el: HTMLElement, parts: Part[], { speed, maxMs }: { sp
   const groups = parts.map(({ root, skip = new Set() }) => ({ root, units: drawUnits(root, skip) }));
   const list = groups.flatMap(({ root, units }) => units.map((unit) => ({ unit, root })));
   const natural = list.reduce((sum, { unit }) => sum + unit.ms, 0);
-  for (const g of groups) if (g.units.length) g.root.style.opacity = '0';
+  for (const g of groups) if (g.units.length) hide(g.root);
   const pen = makePen();
   pen.style.visibility = 'hidden';
   el.append(pen);
@@ -177,18 +192,18 @@ export function drawByPen(el: HTMLElement, parts: Part[], { speed, maxMs }: { sp
   return ticker(Math.min(natural / speed, maxMs), (p) => {
     const now = p * natural;
     while (i < list.length && (p >= 1 || before + list[i].unit.ms <= now)) {
-      list[i].root.style.opacity = '';
+      show(list[i].root);
       before += list[i].unit.ms;
       list[i++].unit.done();
     }
     if (p >= 1) {
-      for (const g of groups) g.root.style.opacity = '';
+      for (const g of groups) show(g.root);
       pen.remove();
       return;
     }
     if (i >= list.length) return;
     const { unit, root } = list[i];
-    root.style.opacity = '';
+    show(root);
     const tip = unit.at((now - before) / unit.ms);
     pen.style.visibility = tip ? 'visible' : 'hidden';
     const at: Point | null = tip && shapePoint(el, tip.shape, tip.x, tip.y);

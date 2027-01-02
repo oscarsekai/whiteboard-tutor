@@ -1,5 +1,5 @@
 // 結構圖：手繪風，用筆照順序畫；配了講解時講到哪一層畫到哪一層。
-import { DRAW_CAP_MS, drawByPen, topLayers } from '../../ink/strokes.ts';
+import { DRAW_CAP_MS, drawByPen, hide, show, topLayers } from '../../ink/strokes.ts';
 import type { MakeFigure } from '../figure.ts';
 import { addCaption, fadeIn, putDiagram, svgIn } from '../tools.ts';
 import './sketch.css';
@@ -20,7 +20,7 @@ export const sketch: MakeFigure = ({ speed }) => ({
       const waiting = new Set(later.map((step) => step.layer));
       const layers = topLayers(shown);
       const now = layers.filter((g) => !waiting.has(g.dataset.layer));
-      for (const g of layers) if (!now.includes(g)) g.style.opacity = '0';
+      for (const g of layers) if (!now.includes(g)) hide(g);
       const parts = [{ root: shown, skip: new Set(layers) }, ...now.map((root) => ({ root }))];
       return [drawByPen(el, parts, { speed: speed(), maxMs })];
     } };
@@ -34,10 +34,10 @@ export const sketch: MakeFigure = ({ speed }) => ({
     const shown = svgIn(it);
     const root = shown && topLayers(shown).find((g) => g.dataset.layer === layer);
     if (!root) return null;
-    root.style.opacity = '';
+    show(root);
     return { el: it.el, animate: ({ ms }) =>
       [drawByPen(it.el, [{ root }], { speed: speed(), maxMs: ms === null ? DRAW_CAP_MS / speed() : ms * LAYER_PART })] };
   },
-  /** 重新整理時整張圖本來就是完整的；不動，老師寫在群組上的透明度才會留著。 */
+  /** 重新整理時整張圖本來就是完整的。 */
   finish() {},
 });
