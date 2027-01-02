@@ -205,8 +205,7 @@ test('設計 T57 首頁課程紀錄欄：1440 寬約 380px、輸入框沒被蓋�
   assert.ok(await inputUncovered(), '900：輸入框沒被蓋住');
   assert.ok(await noSideScroll(page));
   await page.setViewportSize({ width: 860, height: 900 });
-  await page.waitForTimeout(400);
-  if (!await records.isVisible()) await button(page, '打開課程紀錄').click();
+  await button(page, '打開課程紀錄').click(); // 窄螢幕一定先收起；等按鈕出現，不猜收起要多久
   await until(async () => Math.abs(await width() - 290) <= 2, '860：290px');
   assert.ok(await noSideScroll(page));
 }));
