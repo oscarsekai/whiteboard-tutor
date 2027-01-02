@@ -2,7 +2,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { choices, say, events, sleep } from '../../helpers.mjs';
-import { liveSession, closeBrowser, status, transcript, uiTexts, assertUiTexts } from '../../browser.mjs';
+import { liveSession, closeBrowser, ownClock, status, transcript, uiTexts, assertUiTexts } from '../../browser.mjs';
 import { startServer } from '../../server-helpers.mjs';
 
 after(closeBrowser);
@@ -87,9 +87,11 @@ test('T38 重新整理：面板依狀況顯示、設定保留、不重複；斷�
 test('T38 斷線期間顯示連線中斷；重連後不重套已收的指令，斷線期間的回合接在後面播', async () => {
   const s = await liveSession({ query: '?cps=1.5' });
   try {
+    // 講稿停著等：server 關掉再開要多久看電腦忙不忙，不能跟講稿賽跑
+    const clock = await ownClock(s.page);
     // 講稿和書寫並行：a、b 各放在講稿後面，出現時間跟以前一樣（a 跟「五六七八九十」一起、b 等它停留完）
     s.turn([say('一二三四'), say('五六七八九十'), w('a', '<p>甲</p>', 'redis_arch', 'R'), say('七'), w('b', '<p>乙</p>'), choices()]);
-    await s.page.waitForSelector('[data-id="a"]');
+    await clock.until(() => document.querySelector('[data-id="a"]'), null, '甲出現');
     // 先把鏡頭拖開，重連後鏡頭要停在拖過的位置（沒有被重設）
     await s.page.waitForTimeout(1100);
     await s.page.mouse.move(600, 300);
@@ -108,6 +110,7 @@ test('T38 斷線期間顯示連線中斷；重連後不重套已收的指令，�
     assert.equal(await s.page.locator('[data-id="c"]').count(), 0, '斷線期間的回合排在後面');
     assert.equal(await transcript(s.page), '五六七八九十');
     assert.equal(await camera(), before, '重連沒有重設鏡頭');
+    await clock.resume();
     await s.page.waitForSelector('[data-id="b"]', { timeout: 8000 });
     await s.page.waitForSelector('[data-id="c"]', { timeout: 5000 });
     assert.equal(await s.page.locator('[data-id="a"]').count(), 1);

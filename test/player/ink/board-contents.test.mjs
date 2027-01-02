@@ -3,7 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseBoard } from '../../../shared/board/board.ts';
 import { choices, write, say } from '../../helpers.mjs';
-import { liveSession, closeBrowser, written } from '../../browser.mjs';
+import { liveSession, closeBrowser, ownClock, written } from '../../browser.mjs';
 
 after(closeBrowser);
 const item = (id) => `.wb-item[data-id="${id}"]`;
@@ -136,32 +136,30 @@ test('T25 結構圖圖層依序出現、內層跟外層一起；caption；繞過
   // 原圖的圖層（手繪化載入失敗時顯示的就是它）；手繪化後的圖層順序在 T57 測
   const s = await liveSession({ query: '?cps=1000', noRough: true });
   try {
+    const clock = await ownClock(s.page);
     s.turn([
       { do: 'note', id: 'w', html: '<p>架構</p>', board: 'redis_arch', place: 'body', title: 'Redis 架構' },
       { do: 'show', id: 'd', as: 'sketch', svg: DIAGRAM, caption: 'Redis 管線', board: 'redis_arch' },
       choices(),
     ]);
-    await s.page.waitForSelector(`${item('d')} svg`);
-    // 每 20ms 取樣各層透明度，記下第一次超過 0.5 的時間
-    const firsts = await s.page.evaluate(async () => {
-      const ids = { frame: 'svg', l1: '#l1', l2: '#l2', l2in: '#l2in', l3: '#l3' };
-      const root = document.querySelector('.wb-item[data-id="d"]');
-      const t0 = performance.now();
-      const seen = {};
-      const opacity = (el) => {
-        let o = 1;
-        for (let n = el; n && n !== root; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
-        return o;
-      };
-      while (performance.now() - t0 < 2500 && Object.keys(seen).length < 5) {
-        for (const [k, sel] of Object.entries(ids)) {
-          const el = root.querySelector(sel);
-          if (!(k in seen) && el && opacity(el) > 0.5) seen[k] = performance.now() - t0;
-        }
-        await new Promise((r) => setTimeout(r, 20));
-      }
-      return seen;
-    });
+    await clock.until((sel) => document.querySelector(sel), `${item('d')} svg`, '圖出現');
+    // 每走 20ms 取樣各層透明度，記下第一次超過 0.5 的時間。時間由測試推進：電腦卡住時，真正的 20ms 裡可能已經畫完兩層
+    const firsts = {};
+    for (let t = 0; t < 2500 && Object.keys(firsts).length < 5; t += 20) {
+      const visible = await s.page.evaluate(() => {
+        const ids = { frame: 'svg', l1: '#l1', l2: '#l2', l2in: '#l2in', l3: '#l3' };
+        const root = document.querySelector('.wb-item[data-id="d"]');
+        const opacity = (el) => {
+          let o = 1;
+          for (let n = el; n && n !== root; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+          return o;
+        };
+        return Object.keys(ids).filter((k) => root.querySelector(ids[k]) && opacity(root.querySelector(ids[k])) > 0.5);
+      });
+      for (const k of visible) firsts[k] ??= t;
+      await clock.advance(20);
+    }
+    await clock.resume();
     assert.ok(firsts.frame < firsts.l1 && firsts.l1 < firsts.l2 && firsts.l2 < firsts.l3, JSON.stringify(firsts));
     assert.ok(Math.abs(firsts.l2in - firsts.l2) < 60, JSON.stringify(firsts));
     assert.equal(await s.page.locator(`${item('d')} figcaption`).innerText(), 'Redis 管線');

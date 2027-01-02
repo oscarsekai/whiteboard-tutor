@@ -76,6 +76,47 @@ export async function liveSession({
 export const status = (page) => page.locator('.wb-status').innerText();
 export const transcript = (page) => page.locator('.wb-transcript').innerText();
 
+/**
+ * 播放器的時間由測試推進，電腦忙不忙都走一樣多：講稿、書寫、逐筆畫圖都停著，推多少走多少。
+ * 網路、鏡頭的移動動畫、斷線重連照真正的時間。advance(毫秒) 往前走；until(條件) 每次走 20 毫秒，走到成立；resume() 之後照真正的時間走。
+ */
+export async function ownClock(page) {
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const advance = (ms) => page.clock.runFor(ms);
+  return {
+    advance,
+    async until(fn, arg, what = '條件') {
+      const deadline = Date.now() + 20_000;
+      while (!await page.evaluate(fn, arg)) {
+        if (Date.now() > deadline) throw new Error(`等不到：${what}`);
+        await advance(20);
+      }
+    },
+    resume: () => page.clock.resume(),
+  };
+}
+
+/**
+ * 等鏡頭與底部面板停下來：沒有正在跑的移動動畫，而且連續 10 格畫面都沒變。
+ * 一格一格數，不用固定秒數：電腦忙的時候，動畫與重新排版會跟著畫面一起變慢。
+ */
+export const still = (page) => page.evaluate(() => new Promise((resolve) => {
+  const world = document.querySelector('.wb-world');
+  const where = () => JSON.stringify([getComputedStyle(world).transform,
+    ...['.wb-viewport', '.wb-dock'].map((sel) => document.querySelector(sel)?.getBoundingClientRect())]);
+  const moving = () => document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running');
+  let [last, same] = ['', 0];
+  const look = () => {
+    const now = where();
+    same = now === last && !moving() ? same + 1 : 0;
+    last = now;
+    if (same >= 10) resolve();
+    else requestAnimationFrame(look);
+  };
+  look();
+}));
+
 /** 量一段時間內某個條件第一次成立的時間（毫秒）。 */
 export async function timeUntil(page, fn, arg, timeout = 8000) {
   const t0 = Date.now();

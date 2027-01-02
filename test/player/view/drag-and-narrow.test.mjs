@@ -3,7 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { choices, makeHome, newLesson, question, say, sendTurn, sleep, until } from '../../helpers.mjs';
-import { boxes, browser, closeBrowser, inside, liveSession, written } from '../../browser.mjs';
+import { boxes, browser, closeBrowser, inside, liveSession, still, written } from '../../browser.mjs';
 
 after(closeBrowser);
 
@@ -107,7 +107,7 @@ for (const [width, height] of [[1440, 900], [720, 900]]) {
     const s = await liveSession({ width, height, query: '?cps=10', noRough: true });
     try {
       const check = async (label) => {
-        await sleep(1150);
+        await still(s.page);
         const g = await titleGap(s.page);
         assert.ok(g.title >= g.bar, `${label}：標題上緣 ${g.title} 要在控制列下緣 ${g.bar} 之下`);
       };
@@ -118,19 +118,18 @@ for (const [width, height] of [[1440, 900], [720, 900]]) {
         diagram('pyramid'),
         say('最右邊是今天的重點'),
         w('path', '<ol><li>什麼是設計系統</li><li>三層結構</li><li>誰來維護</li></ol>', 'ds', undefined, 'recap'),
-        // 考題一出來鏡頭就往下捲，這段講稿要留夠時間量重點
-        say('先考你一題，看看剛才講的三層你記得多少，再想想誰最需要它，不用急著回答'),
-        question('check', '<h3>先看團隊最痛的問題：</h3><p>導入設計系統最主要想解決哪一件事？</p><p>A. 跨專案 UI 不一致<br>B. 後端資料庫太慢<br>C. 缺少自動部署</p>', 'ds'),
-        // 選項出現時面板變高、要往下捲才看得到考題（F7 允許標題捲上去），所以先接一段講稿，量完考題才出選項
-        say('想一想再選，選完我們看下一步'),
-        choices(['A. 跨專案 UI 不一致，重複造輪子難維護', 'B. 後端資料庫查詢太慢', 'C. 伺服器容器缺少自動部署'], 'quiz'),
-      ]);
+      ], { part: true });
       await written(s.page, '.wb-item[data-id="intro"]', 8000);
       await check('main 板書');
       await s.page.waitForSelector('.wb-item[data-id="pyramid"] svg', { timeout: 8000 });
       await check('visual 圖');
       await written(s.page, '.wb-item[data-id="path"]', 8000);
       await check('notes 重點');
+      // 考題一出來鏡頭就往下捲：量完重點才送，電腦再忙也不會量到捲動之後的
+      s.turn([
+        say('先考你一題，看看剛才講的三層你記得多少，再想想誰最需要它，不用急著回答'),
+        question('check', '<h3>先看團隊最痛的問題：</h3><p>導入設計系統最主要想解決哪一件事？</p><p>A. 跨專案 UI 不一致<br>B. 後端資料庫太慢<br>C. 缺少自動部署</p>', 'ds'),
+      ], { part: true });
       await written(s.page, '.wb-item[data-id="check"]', 8000);
       // 考題排在圖下面，要往下捲才放得進畫面，這時標題可以捲上去；捲得比需要的多就不對
       let q;
@@ -138,8 +137,13 @@ for (const [width, height] of [[1440, 900], [720, 900]]) {
         '考題上下完整', 3000);
       const g = await titleGap(s.page);
       assert.ok(g.title >= g.bar || q.el.bottom + g.bar - g.title > q.view.bottom - 16, `放得下標題時標題要露出：${JSON.stringify({ g, q })}`);
+      // 選項出現時面板變高、要往下捲才看得到考題（F7 允許標題捲上去），所以量完考題才送選項
+      s.turn([
+        say('想一想再選，選完我們看下一步'),
+        choices(['A. 跨專案 UI 不一致，重複造輪子難維護', 'B. 後端資料庫查詢太慢', 'C. 伺服器容器缺少自動部署'], 'quiz'),
+      ]);
       await s.page.waitForSelector('.wb-choice', { timeout: 8000 });
-      await sleep(1200);
+      await still(s.page);
       const camera = () => s.page.evaluate(() => document.querySelector('.wb-world').style.transform);
       const before = await camera();
       s.turn([
@@ -151,7 +155,7 @@ for (const [width, height] of [[1440, 900], [720, 900]]) {
         document.querySelector('.wb-item[data-id="path"]').textContent.includes('✓')
         && !document.querySelector('.wb-item[data-id="path"] .wb-unrev'), null, { timeout: 8000 });
       // 改寫已存在的 notes 不動鏡頭：標題維持選項出現時的位置
-      await sleep(1150);
+      await still(s.page);
       assert.equal(await camera(), before, '第 2 回合改寫 notes 的 path：鏡頭不動');
     } finally {
       await s.close();
