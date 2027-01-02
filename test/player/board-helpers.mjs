@@ -1,8 +1,8 @@
 // 側欄、題目、寬度、六種指令的測試共用：固定的內容、開側欄、打開複習包。
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { sleep, write } from '../helpers.mjs';
-import { browser, rect, withoutRough } from '../browser.mjs';
+import { write } from '../helpers.mjs';
+import { browser, rect, still, withoutRough } from '../browser.mjs';
 
 export const intro = (id = 'a', html = '<p>資料都放在記憶體</p>') => write(id, html, 'redis_arch', 'Redis 架構');
 export const recap = (id, html, board = 'redis_arch') => ({ do: 'note', id, board, place: 'recap', html });
@@ -17,7 +17,7 @@ export const stage = (page) => rect(page, '.wb-viewport');
 /** 等選項出現、鏡頭停下來。 */
 export const settled = async (page) => {
   await page.waitForSelector('.wb-choice');
-  await sleep(1250);
+  await still(page);
 };
 /** 頁面沒有左右捲動。 */
 export const assertNoSideScroll = async (page) =>

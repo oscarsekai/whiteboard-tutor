@@ -56,7 +56,7 @@ export const MODEL_LISTS = {
  * - say(文字)、print(原樣輸出)、commands(指令陣列)、event(事件紀錄)、stderr(文字)、exit(結束碼)
  * - linger()：server 不在了也不結束
  * - inside(async 函式, 參數)：在鎖裡執行，函式收到 snoop 與參數、不能用外面的變數，回傳結果
- * calls 是到目前為止的每一次呼叫；closed 是那個程序結束時完成的 Promise。
+ * calls 是到目前為止的每一次呼叫；closed 是那個程序結束時完成的 Promise；done 是 handler 做完了。
  */
 export async function fakeTeacher(handlers = {}, agents = ['claude']) {
   const calls = [];
@@ -119,6 +119,7 @@ export async function fakeTeacher(handlers = {}, agents = ['claude']) {
       try {
         await (handlers[call.step] ?? defaults[call.step])(call);
       } finally {
+        call.done = true;
         res.end();
       }
     });

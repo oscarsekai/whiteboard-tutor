@@ -1,8 +1,8 @@
 // 白板在各種寬度怎麼排：開關側欄、三欄縮小、兩欄、一欄。設計 T3 的各條。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { choices, question, sleep, write } from '../../helpers.mjs';
-import { closeBrowser, liveSession, rect } from '../../browser.mjs';
+import { choices, question, sleep, until, write } from '../../helpers.mjs';
+import { closeBrowser, liveSession, rect, still } from '../../browser.mjs';
 import { intro, recap, sketch, openSide, closeSide, stage, settled, assertNoSideScroll, openReview } from '../board-helpers.mjs';
 
 after(closeBrowser);
@@ -154,11 +154,14 @@ test('T3f 三欄放不下：今日重點移到標題下面；再窄就今日重�
     s.turn([write('b', '<p>第二回合的板書</p>'), sketch('d2'), choices()]);
     await page.waitForSelector('[data-id="d2"]');
     await settled(page);
+    const camera = () => page.evaluate(() => document.querySelector('.wb-world').style.transform);
+    const before = await camera();
     await page.mouse.move(700, 300);
     await page.mouse.wheel(150, -200);
+    await until(async () => await camera() !== before, '捲動的那一下移開了鏡頭'); // 還沒移就改寬度的話，會移在排好之後
     for (const width of [1200, 1000, 870, 850, 760, 700, 641, 640, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await sleep(250);
+      await still(page);
       const at = await assertUncut(page, ['a', 'd', 'q', 'b', 'd2', 'r'], `${width}`);
       const order = width >= 870 ? ['r', 'a', 'q', 'b'] : ['r', 'a', 'd', 'q', 'b', 'd2'];
       for (let i = 1; i < order.length; i++) assert.ok(at[order[i]].top >= at[order[i - 1]].bottom,
@@ -167,7 +170,7 @@ test('T3f 三欄放不下：今日重點移到標題下面；再窄就今日重�
       await assertNoSideScroll(page);
     }
     await page.setViewportSize({ width: 1500, height: 900 });
-    await sleep(250);
+    await still(page);
     const at = await assertUncut(page, ['a', 'd', 'q', 'b', 'd2', 'r'], '拉寬');
     assert.ok(at.d.left >= at.a.right && at.r.left >= at.d.right, '又是三欄');
   } finally {

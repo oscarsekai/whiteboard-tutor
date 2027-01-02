@@ -128,10 +128,19 @@ export async function startHome({ teacher: handlers, agents, hosts = {}, times, 
       return res.json.id;
     },
     lesson: async (id) => (await api('GET', `/api/lessons/${id}`)).json.lesson,
-    whenStatus: (id, status, timeout) => until(async () => {
-      const l = await home.lesson(id);
-      return l.status === status && l;
-    }, `課程狀態 ${status}`, timeout),
+    /** 等課程變成這個狀態。等不到時說出停在哪裡：現在的狀態，老師叫過哪幾次、還在跑的是哪一次、等的時候電腦停頓過多久。 */
+    async whenStatus(id, status, timeout) {
+      let [lesson, last, stall] = [null, Date.now(), 0];
+      return until(async () => {
+        lesson = await home.lesson(id);
+        [last, stall] = [Date.now(), Math.max(stall, Date.now() - last)];
+        return lesson.status === status && lesson;
+      }, `課程狀態 ${status}`, timeout).catch((e) => {
+        const calls = teacher.calls.map((c) => `${c.step}${c.done ? '' : '（還在跑）'}`).join('、') || '沒有';
+        const now = JSON.stringify({ status: lesson?.status, error: lesson?.error });
+        throw new Error(`${e.message}；現在 ${now}；叫過老師：${calls}；兩次查詢最多隔 ${stall} 毫秒`, { cause: e });
+      });
+    },
     async page(target = '/', { fast = true, width = 1400, height = 900, locale = 'zh-TW' } = {}) {
       browserPromise ??= chromium.launch();
       const context = await (
