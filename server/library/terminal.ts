@@ -53,6 +53,12 @@ export function terminalServer(dir: string): TerminalServer | null {
   return pidAlive(pid) && isWhiteboardServer(pid, startedAt) ? { pid, port } : null;
 }
 
+/** 登記的是 pid 以外、還在跑的白板 server；還在準備網頁的也算。 */
+export function servedByOther(dir: string, pid: number): boolean {
+  const info = registeredServer(dir);
+  return info !== null && info.pid !== pid && pidAlive(info.pid) && isWhiteboardServer(info.pid, info.startedAt);
+}
+
 /** 別的程序已經在開這堂課的白板 server 時丟 LessonError。 */
 export function mustNotBeServed(dir: string): void {
   const existing = registeredServer(dir);

@@ -13,7 +13,7 @@ import { newHome, writeHome, type HomeRecord } from './home-record.ts';
 import { deletedAtOf, hasReview, readLesson, stampOf, summarize, type LessonFiles } from './lesson.ts';
 import { FILES } from './names.ts';
 import { writerFor, type LessonWriter } from './store.ts';
-import type { TerminalServer } from './terminal.ts';
+import { servedByOther, type TerminalServer } from './terminal.ts';
 import { openTutors } from './tutors.ts';
 import { asLessonError } from './writes.ts';
 
@@ -124,15 +124,16 @@ export function openLibrary(root: string) {
     /**
      * 網頁寫入：拿到寫入鎖之後再查一次終端機是不是正在上課，是的話丟 InTerminal，什麼都不寫。
      * act 收到的 now 是在鎖裡讀的整堂課；檢查和寫入一次做完，兩個分頁同時送只有一個會成功。
-     * takingOver：接手時給，是要停掉的那個白板 server；還是它就照做，等鎖時換成另一個的話一樣丟 InTerminal。
+     * takingOver：接手時給，是要停掉的那個白板 server。還是它、或它已經關了就照做；等鎖時換成另一個（還在準備網頁也算）一樣丟 InTerminal。
      */
     async write<T>(id: string, act: (w: LessonWriter, now: LessonFiles) => T, takingOver?: TerminalServer | null): Promise<T> {
       const dir = dirOf(id);
       try {
         return await withLock(dir, () => {
           const now = readLesson(dir);
-          const mine = takingOver && (!now.terminal || now.terminal.pid === takingOver.pid);
-          if (!mine && inTerminal(now.status)) throw new InTerminal(now.status);
+          if (takingOver) {
+            if (servedByOther(dir, takingOver.pid)) throw new InTerminal('terminal');
+          } else if (inTerminal(now.status)) throw new InTerminal(now.status);
           return act(writerFor(dir), now);
         });
       } catch (e) {

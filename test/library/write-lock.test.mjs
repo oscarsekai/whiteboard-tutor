@@ -19,8 +19,9 @@ function fakeWhiteboard() {
   children.push(child);
   return child.pid;
 }
-const markTerminal = (dir, pid) =>
-  fs.writeFileSync(path.join(dir, 'server.json'), JSON.stringify({ port: 1, pid, startedAt: new Date().toISOString() }));
+/** 登記成這堂課的白板 server；port 是 null 代表還在準備網頁。 */
+const markTerminal = (dir, pid, port = 1) =>
+  fs.writeFileSync(path.join(dir, 'server.json'), JSON.stringify({ port, pid, startedAt: new Date().toISOString() }));
 
 /** 占住寫入鎖，送出 send，等它也在等鎖時做 change，再放開鎖。回傳 send 的結果。 */
 async function whileWaiting(dir, send, change) {
@@ -71,14 +72,16 @@ test('T50 接手等鎖時：還是原本那個白板 server 就接手；它關�
   assert.equal((await whileWaiting(same.dir, takeOver(same.id), () => {})).status, 200);
   assert.equal((await home.lesson(same.id)).takenOver, true);
 
-  const again = terminalLesson(home, '又開了一個');
   const [old, next] = [fakeWhiteboard(), fakeWhiteboard()];
-  markTerminal(again.dir, old);
-  const res = await whileWaiting(again.dir, takeOver(again.id), () => markTerminal(again.dir, next));
-  assert.deepEqual([res.status, res.json.error], [409, IN_TERMINAL]);
-  const lesson = await home.lesson(again.id);
-  assert.deepEqual([lesson.status, lesson.takenOver], ['terminal', false]);
-  process.kill(next, 0); // 沒有被停掉
+  for (const [title, port, status] of [['又開了一個', 1, 'terminal'], ['又開了一個，還在準備網頁', null, 'ready']]) {
+    const again = terminalLesson(home, title);
+    markTerminal(again.dir, old);
+    const res = await whileWaiting(again.dir, takeOver(again.id), () => markTerminal(again.dir, next, port));
+    assert.deepEqual([res.status, res.json.error], [409, IN_TERMINAL], title);
+    const lesson = await home.lesson(again.id);
+    assert.deepEqual([lesson.status, lesson.takenOver], [status, false], title);
+    process.kill(next, 0); // 沒有被停掉
+  }
 
   const closed = terminalLesson(home, '自己關了');
   markTerminal(closed.dir, old);

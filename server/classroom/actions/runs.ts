@@ -133,10 +133,11 @@ export function openRuns({ library, teachers, times, queue, push, state, lessonF
         await execute(id);
       } catch (e) {
         // 拿到寫入鎖才發現終端機在上課：什麼都沒寫，停下來就好
-        if (e instanceof InTerminal) return settle(id, 'stopped');
-        process.stderr.write(`上課流程出錯（${id}）：${(e instanceof Error && e.stack) || e}\n`);
+        const opened = e instanceof InTerminal;
+        if (!opened) process.stderr.write(`上課流程出錯（${id}）：${(e instanceof Error && e.stack) || e}\n`);
         try {
-          settle(id, 'crashed', '程式出錯，請重試');
+          if (opened) settle(id, 'stopped');
+          else settle(id, 'crashed', '程式出錯，請重試');
         } catch (err) {
           // 狀態檔壞了、資料夾不能寫：存不進去就先記在這裡，不能停在「正在寫」，也不能讓整個首頁停掉
           unsaved.add(id);
