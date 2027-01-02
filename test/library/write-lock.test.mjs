@@ -122,6 +122,29 @@ test('T50 老師等鎖要存教案、存指令時課在終端機打開了：什�
   }
 }));
 
+test('T50 老師寫的時候課在終端機打開了，停下來的原因又存不進狀態檔：首頁還在，都好了之後可以重試', () => withHome({}, async (home) => {
+  const hold = gate();
+  home.teacher.handlers.turn = async (call) => {
+    await hold.wait();
+    await home.teacher.defaults.turn(call);
+  };
+  const id = await home.start('季風');
+  const dir = home.lessonDir(id);
+  await until(() => home.teacher.of('turn').length > 0, '開始寫了');
+  markTerminal(dir, fakeWhiteboard());
+  const blocked = path.join(dir, `home.json.tmp-${home.run.child.pid}`); // 存檔會先寫這個檔，換成資料夾就寫不進去
+  fs.mkdirSync(blocked);
+  hold.open();
+  await until(() => home.run.output().includes('記不下停下來的原因'), '說出存不進去');
+  assert.doesNotMatch(home.run.output(), /上課流程出錯/);
+  assert.equal((await home.lesson(id)).status, 'terminal');
+  fs.rmdirSync(blocked);
+  fs.rmSync(path.join(dir, 'server.json'));
+  delete home.teacher.handlers.turn;
+  assert.equal((await home.api('POST', `/api/lessons/${id}/events`, { kind: 'retry' })).status, 200);
+  await home.whenStatus(id, 'ready');
+}));
+
 test('T50 等鎖時課被網頁接手了：終端機寫入被拒絕、課沒有被改', () => withHome({}, async (home) => {
   const { dir, id } = terminalLesson(home, '終端機寫入');
   // 從網頁換 AI 模型：先有網頁上課的狀態檔
