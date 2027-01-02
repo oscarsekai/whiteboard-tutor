@@ -8,6 +8,7 @@ import type { Times } from '../settings.ts';
 import type { State } from './state.ts';
 import { newTurn } from './state.ts';
 import { isQuestion } from '../../library/catch-up.ts';
+import { InTerminal } from '../../library/errors.ts';
 import type { HomeRecord, Library } from '../../library/index.ts';
 import { readEvents } from '../../library/store.ts';
 import type { Teachers } from '../../teacher/index.ts';
@@ -45,14 +46,14 @@ export function openRuns({ library, teachers, times, queue, push, state, lessonF
         const { home: { materials, newUrls, webSources }, lesson } = now();
         return { lesson, materials, newUrls, webSources };
       },
-      planned: ({ text, sources }, signal) => library.writeAnyway(id, (w) => {
+      planned: ({ text, sources }, signal) => library.write(id, (w) => {
         if (signal.aborted) return;
         w.blueprint(text);
         save(id, { verified: sources.length ? 'verified' : 'none', webSources: sources });
       }),
       async revised(urls, plan, signal) {
         if (plan) {
-          await library.writeAnyway(id, (w) => { if (!signal.aborted) w.blueprint(plan.text); });
+          await library.write(id, (w) => { if (!signal.aborted) w.blueprint(plan.text); });
           if (signal.aborted) return;
           const verified = library.read(id).home?.verified;
           if (verified === 'verified' || verified === 'partial') {
@@ -70,7 +71,7 @@ export function openRuns({ library, teachers, times, queue, push, state, lessonF
         save(id, { turn });
         return { lesson, turn };
       },
-      write: (act) => library.writeAnyway(id, act),
+      write: (act) => library.write(id, act),
       began: () => { save(id, { phase: 'writing' }); },
       wrote(command, index, canSearch) {
         if (!canSearch && library.read(id).home?.verified === 'verified') save(id, { verified: 'partial' });
@@ -131,6 +132,8 @@ export function openRuns({ library, teachers, times, queue, push, state, lessonF
       try {
         await execute(id);
       } catch (e) {
+        // 拿到寫入鎖才發現終端機在上課：什麼都沒寫，停下來就好
+        if (e instanceof InTerminal) return settle(id, 'stopped');
         process.stderr.write(`上課流程出錯（${id}）：${(e instanceof Error && e.stack) || e}\n`);
         try {
           settle(id, 'crashed', '程式出錯，請重試');

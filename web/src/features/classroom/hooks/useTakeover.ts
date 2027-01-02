@@ -14,9 +14,12 @@ import { lookup } from '@/shared/text/index.ts';
 export function useTakeover(id: string) {
   const { lesson: t } = useText();
   const { mutate, isPending, error } = useMutation({ mutationFn: () => createTakeover(id) });
+  const code = errorCode(error);
+  // 錯誤碼跟改名、刪除的一樣，但接手時是等鎖的那一下又開了一個，說法不同
+  const why = code === 'terminal' ? t.takeoverReopened : lookup(t.takeoverProblem, code);
   return {
     taking: isPending,
-    problem: error ? (lookup(t.takeoverProblem, errorCode(error)) ?? t.takeoverProblemDefault) : null,
+    problem: error ? why ?? t.takeoverProblemDefault : null,
     take: () => {
       if (!isPending) mutate();
     },

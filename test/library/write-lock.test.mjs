@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { events, newLesson, sendTurn, sleep, tempDir } from '../helpers.mjs';
+import { events, gate, newLesson, sendTurn, sleep, tempDir, until } from '../helpers.mjs';
 import { plainTurn } from '../fake-teacher.mjs';
 import { withHome } from '../home-helpers.mjs';
 
@@ -41,21 +41,81 @@ const terminalLesson = (home, title) => {
 };
 const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8');
 
-test('T50 等鎖時課在終端機打開了：換講話的老師照樣成功，發問與結束被拒絕、課沒有被改', () => withHome({}, async (home) => {
-  const pid = fakeWhiteboard();
-  const tutor = terminalLesson(home, '換老師');
-  const change = () => home.api('PATCH', `/api/lessons/${tutor.id}`, { tutor: 'fixer' });
-  const changed = await whileWaiting(tutor.dir, change, () => markTerminal(tutor.dir, pid));
-  assert.equal(changed.status, 200);
-  assert.equal(JSON.parse(read(tutor.dir, 'lesson.json')).tutor, 'fixer');
-  assert.equal(events(tutor.dir).at(-1).name, 'tutor_changed');
+const IN_TERMINAL = { code: 'terminal', message: '這堂課正在終端機上課' };
+const LESSON_FILES = ['events.jsonl', 'commands.jsonl', 'lesson.json', 'blueprint.md'];
+const allOf = (dir) => LESSON_FILES.map((f) => read(dir, f));
 
-  for (const event of [{ kind: 'ask', type: 'chat', text: '為什麼？' }, { kind: 'answer', turn: 1, optionIndex: 0 }, { kind: 'end' }]) {
-    const { dir, id } = terminalLesson(home, `網頁寫入 ${event.kind}`);
-    const before = ['events.jsonl', 'commands.jsonl', 'lesson.json'].map((f) => read(dir, f));
-    const res = await whileWaiting(dir, () => home.api('POST', `/api/lessons/${id}/events`, event), () => markTerminal(dir, pid));
-    assert.deepEqual([res.status, res.json.error], [409, { code: 'terminal', message: '這堂課正在終端機上課' }], event.kind);
-    assert.deepEqual(['events.jsonl', 'commands.jsonl', 'lesson.json'].map((f) => read(dir, f)), before);
+test('T50 等鎖時課在終端機打開了：換講話的老師、改課名、發問、作答、結束都被拒絕，課沒有被改', () => withHome({}, async (home) => {
+  const pid = fakeWhiteboard();
+  const patch = (body) => (id) => home.api('PATCH', `/api/lessons/${id}`, body);
+  const event = (body) => (id) => home.api('POST', `/api/lessons/${id}/events`, body);
+  for (const [name, send] of [
+    ['換老師', patch({ tutor: 'fixer' })],
+    ['改課名', patch({ title: '新的名字' })],
+    ['發問', event({ kind: 'ask', type: 'chat', text: '為什麼？' })],
+    ['作答', event({ kind: 'answer', turn: 1, optionIndex: 0 })],
+    ['結束', event({ kind: 'end' })],
+  ]) {
+    const { dir, id } = terminalLesson(home, `網頁寫入 ${name}`);
+    const before = allOf(dir);
+    const res = await whileWaiting(dir, () => send(id), () => markTerminal(dir, pid));
+    assert.deepEqual([res.status, res.json.error], [409, IN_TERMINAL], name);
+    assert.deepEqual(allOf(dir), before, name);
+  }
+}));
+
+test('T50 接手等鎖時：還是原本那個白板 server 就接手；它關了、終端機又開了一個新的就拒絕，新的照常上課', () => withHome({}, async (home) => {
+  const takeOver = (id) => () => home.api('POST', `/api/lessons/${id}/takeover`, {});
+  const same = terminalLesson(home, '同一個');
+  markTerminal(same.dir, fakeWhiteboard());
+  assert.equal((await whileWaiting(same.dir, takeOver(same.id), () => {})).status, 200);
+  assert.equal((await home.lesson(same.id)).takenOver, true);
+
+  const again = terminalLesson(home, '又開了一個');
+  const [old, next] = [fakeWhiteboard(), fakeWhiteboard()];
+  markTerminal(again.dir, old);
+  const res = await whileWaiting(again.dir, takeOver(again.id), () => markTerminal(again.dir, next));
+  assert.deepEqual([res.status, res.json.error], [409, IN_TERMINAL]);
+  const lesson = await home.lesson(again.id);
+  assert.deepEqual([lesson.status, lesson.takenOver], ['terminal', false]);
+  process.kill(next, 0); // 沒有被停掉
+
+  const closed = terminalLesson(home, '自己關了');
+  markTerminal(closed.dir, old);
+  const close = () => fs.rmSync(path.join(closed.dir, 'server.json'));
+  assert.equal((await whileWaiting(closed.dir, takeOver(closed.id), close)).status, 200);
+  assert.equal((await home.lesson(closed.id)).status, 'ready');
+}));
+
+test('T50 老師等鎖要存教案、存指令時課在終端機打開了：什麼都不寫，老師停下來；終端機關掉後可以重試', () => withHome({}, async (home) => {
+  const pid = fakeWhiteboard();
+  for (const step of ['plan', 'turn']) {
+    const hold = gate();
+    home.teacher.handlers[step] = async (call) => {
+      await hold.wait();
+      await home.teacher.defaults[step](call);
+    };
+    const id = await home.start('季風');
+    const dir = home.lessonDir(id);
+    await until(() => home.teacher.of(step).length > 0, `${step} 開始了`);
+    const files = () => ['commands.jsonl', 'blueprint.md'].map((f) => fs.existsSync(path.join(dir, f)) && read(dir, f));
+    const before = files();
+    const lock = path.join(dir, '.lock');
+    fs.writeFileSync(lock, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }), { flag: 'wx' });
+    hold.open();
+    await home.teacher.of(step).at(-1).closed; // 寫完了，正在等鎖
+    markTerminal(dir, pid);
+    fs.rmSync(lock);
+    await until(() => !['preparing', 'writing'].includes(JSON.parse(read(dir, 'home.json')).phase), '老師停下來');
+    assert.deepEqual(files(), before, step);
+    assert.equal((await home.lesson(id)).status, 'terminal');
+    fs.rmSync(path.join(dir, 'server.json'));
+    const stopped = await home.lesson(id);
+    assert.deepEqual([stopped.status, stopped.error.code], ['not_ready', 'stopped'], step);
+    delete home.teacher.handlers[step];
+    assert.equal((await home.api('POST', `/api/lessons/${id}/events`, { kind: 'retry' })).status, 200);
+    await home.whenStatus(id, 'ready');
+    home.teacher.calls.length = 0;
   }
 }));
 

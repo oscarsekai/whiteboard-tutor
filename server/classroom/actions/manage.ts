@@ -11,7 +11,7 @@ import type { Language } from '../../../shared/lesson.ts';
 import { webWriting } from '../../../shared/status.ts';
 import { lessonTitle } from '../../../shared/title.ts';
 
-export function manageActions({ library, reviews, teachers, queue, push, state, runs }: Room, { adopt, blockTerminal }: Checks) {
+export function manageActions({ library, reviews, teachers, queue, push, state, runs }: Room, { adopt, blockTerminal, write }: Checks) {
   const { save, settle } = state;
   /** 停掉正在寫的或拿出佇列，狀態變成停掉之後的樣子。沒在寫時不做事。 */
   async function stop(id: string): Promise<void> {
@@ -46,7 +46,7 @@ export function manageActions({ library, reviews, teachers, queue, push, state, 
         const f = library.read(id);
         if (f.status !== 'terminal') throw new FlowProblem(409, 'not_terminal', '這堂課沒有在終端機上課');
         // 先擋住終端機的寫入再停：等它收尾的時候不會又多寫一回合
-        await library.writeAnyway(id, () => save(id, { takenOver: true }));
+        await write(id, () => save(id, { takenOver: true }), f.terminal);
         try {
           await stopServer(f.dir);
         } catch (e) {
@@ -68,7 +68,7 @@ export function manageActions({ library, reviews, teachers, queue, push, state, 
     async rename(id: string, title: string): Promise<void> {
       blockTerminal(library.read(id));
       if (!title.trim()) throw new FlowProblem(400, 'empty_title', '課名不能是空白');
-      await library.writeAnyway(id, (w) => w.head({ title: lessonTitle(title) }));
+      await write(id, (w) => w.head({ title: lessonTitle(title) }));
       push.changed(id);
     },
     /** 換這堂課講話的老師，下一回合生效。 */
@@ -76,7 +76,7 @@ export function manageActions({ library, reviews, teachers, queue, push, state, 
       library.tutors.mustExist(tutor);
       const f = library.read(id);
       blockTerminal(f);
-      await library.writeAnyway(id, (w) => saveTutor(f.dir, w, tutor));
+      await write(id, (w) => saveTutor(f.dir, w, tutor));
       push.changed(id);
     },
     /** 試講一句：上課頁用那堂課的 AI 與語言，首頁用預設的 AI 與指定的語言。不寫進課程，也不占同時在寫的名額。 */

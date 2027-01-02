@@ -38,8 +38,8 @@ export function openChecks({ library, uploads, teachers, push, state, lessonFor 
   return {
     blockTerminal,
     /** 網頁寫入：拿到鎖之後才發現終端機在上課的，說法跟 blockTerminal 一樣。 */
-    write: <T>(id: string, act: (w: LessonWriter, now: LessonFiles) => T): Promise<T> =>
-      library.write(id, act).catch((e) => { throw e instanceof InTerminal ? terminalProblem(id, e) : e; }),
+    write: <T>(id: string, act: (w: LessonWriter, now: LessonFiles) => T, takingOver?: LessonFiles['terminal']): Promise<T> =>
+      library.write(id, act, takingOver).catch((e) => { throw e instanceof InTerminal ? terminalProblem(id, e) : e; }),
     /** 從網頁動一堂在終端機上過的課：收下在那邊匯入的教材；沒有老師的用預設的。要在 inOrder 裡呼叫，同一份教材才不會收兩次。 */
     async adopt(id: string): Promise<LessonFiles> {
       const f = library.read(id);

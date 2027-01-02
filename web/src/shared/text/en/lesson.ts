@@ -151,6 +151,7 @@ export const lesson: Text['lesson'] = {
   takingText: 'Closing the other board. If a picture is still being drawn, this can take up to a minute and a half.',
   taking: 'Taking over…',
   takeoverYes: 'Take over',
+  takeoverReopened: 'The terminal just opened this lesson again, so nothing changed. Press again to take over.',
   takeoverProblem: {
     not_terminal: 'This lesson isn’t open in the terminal any more. Reload the page.',
     still_running: 'The board in the terminal won’t stop. Close it there, then try again.',

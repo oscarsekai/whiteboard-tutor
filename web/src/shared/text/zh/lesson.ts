@@ -108,6 +108,7 @@ export const lesson = {
   takingText: '正在關掉那邊的白板。有插圖還在畫時要等它，最久一分半鐘。',
   taking: '正在接手…',
   takeoverYes: '確定接手',
+  takeoverReopened: '終端機那邊剛剛重新打開了這堂課，所以還沒接手。要接手的話再按一次。',
   takeoverProblem: {
     not_terminal: '這堂課已經不在終端機上課了，請重新整理。',
     still_running: '終端機那邊的白板停不下來，請到終端機關掉它再試一次。',
