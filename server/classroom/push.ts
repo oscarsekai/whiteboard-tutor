@@ -36,9 +36,20 @@ export function openPush({ library, teachers, live, opening }: PushOptions) {
     return (await troubleWith(teachers, teacher))?.code ?? null;
   }
   const view = async (id: string): Promise<LessonView> => snapshot(id, await teacherProblem(id));
-  /** 課程狀態變了：推給開著的頁面。 */
+  /** 還沒推出去的指令。自己的老師寫的存檔時就推了，會剩下的是終端機那邊寫的。 */
+  function sendNew(id: string, commands: BoardCommand[]): void {
+    const sent = pushed.get(id);
+    if (!sent) return;
+    commands.slice(sent.total).forEach((command, i) => tell(id, { type: 'command', index: sent.total + i + 1, command }));
+    sent.total = Math.max(sent.total, commands.length);
+  }
+  /** 課程狀態變了：推給開著的頁面。狀態是現在讀的，可能比每秒看一次的還新，所以先補上它依據的指令（後讀，只會更多）。 */
   const changed = (id: string): void => {
-    if (listeners.get(id)?.size) void view(id).then((lesson) => tell(id, { type: 'state', lesson }), () => {});
+    if (!listeners.get(id)?.size) return;
+    void view(id).then((lesson) => ({ lesson, commands: library.read(id).commands })).then(({ lesson, commands }) => {
+      sendNew(id, commands);
+      tell(id, { type: 'state', lesson });
+    }, () => {});
   };
   /** 這堂課不在了：告訴開著的頁面，之後不再推給它們。移回來再打開的頁面是新的，不跟舊的混在一起。 */
   const dismiss = (id: string): void => {
@@ -79,8 +90,7 @@ export function openPush({ library, teachers, live, opening }: PushOptions) {
       const mark = markOf(f);
       if (mark === sent.mark) continue;
       sent.mark = mark;
-      f.commands.slice(sent.total).forEach((command, i) => tell(id, { type: 'command', index: sent.total + i + 1, command }));
-      sent.total = f.commands.length;
+      sendNew(id, f.commands);
       resumePictures(f);
       for (const [key, entry] of pictures(id).known()) tell(id, { type: 'asset', key, entry });
       changed(id);

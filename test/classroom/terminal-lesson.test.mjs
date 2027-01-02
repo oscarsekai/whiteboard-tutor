@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { choices, commands, events, gate, jsonl, say, sendTurn, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
+import { choices, commands, events, gate, jsonl, say, sendTurn, sleep, until, VALID_BLUEPRINT, write } from '../helpers.mjs';
 import { postEvent } from '../server-helpers.mjs';
 import { asked, plainTurn } from '../fake-teacher.mjs';
 import { closeBrowser, openUpdates, withHome } from '../home-helpers.mjs';
@@ -17,6 +17,12 @@ const crash = async (server) => {
   server.child.kill('SIGKILL');
   await server.exited;
 };
+/** 推送的每一次狀態，它說的那幾條指令都已經先到了。 */
+const assertInOrder = (updates) => updates.forEach((u, i) => {
+  if (u.type !== 'state') return;
+  const got = updates.slice(0, i).filter((x) => x.type === 'command').length;
+  assert.ok(got >= u.lesson.total, `狀態說有 ${u.lesson.total} 條，才收到 ${got} 條`);
+});
 
 test('T58 終端機開的課在首頁看得到，沒有查證標示；可以直接回答，由預設的老師接著上', () => withHome({}, async (home) => {
   const { dir, id } = terminalLesson(home);
@@ -104,9 +110,8 @@ test('T68 終端機的白板 server 當掉：不再標示，可以從網頁接�
     const l = await listed(home, id);
     assert.deepEqual([l.status, l.terminalUrl], ['ready', null]);
     await until(() => stream.updates.findLast((u) => u.type === 'state').lesson.status === 'ready', '開著的頁面自己換回來');
-    // 狀態可能比新指令早到最多一秒
+    assertInOrder(stream.updates);
     const got = () => stream.updates.filter((u) => u.type === 'command').map((u) => u.index);
-    await until(() => got().includes(5), '終端機新寫的推過來');
     assert.deepEqual(got(), [1, 2, 3, 4, 5], '終端機新寫的也收到，不重複');
     stream.close();
 
@@ -125,6 +130,22 @@ test('T68 終端機的白板 server 當掉：不再標示，可以從網頁接�
     typeIn(home, dir, '寫完之後');
   });
 });
+
+test('T68 終端機剛寫完、網頁還沒看到，狀態就因為別的事推出來：先推新的指令再推狀態，只推一次', () => withHome({}, async (home) => {
+  const { dir, id } = terminalLesson(home);
+  const stream = openUpdates(home, id);
+  await until(() => stream.updates.some((u) => u.type === 'state'), '接上了');
+  for (let n = 2; n <= 5; n++) {
+    const turn = plainTurn(n).map((c, i) => ({ ...c, turn: n, n: i, closing: false }));
+    fs.appendFileSync(path.join(dir, 'commands.jsonl'), jsonl(turn));
+    assert.equal((await home.api('PATCH', `/api/lessons/${id}`, { title: `第 ${n} 回合` })).status, 200);
+    await until(() => stream.updates.some((u) => u.lesson?.title === `第 ${n} 回合`), '推了狀態');
+  }
+  assertInOrder(stream.updates);
+  await sleep(1200); // 每秒看一次檔案的那一次也過了
+  assert.deepEqual(stream.updates.filter((u) => u.type === 'command').map((u) => u.index), commands(dir).map((_, i) => i + 1));
+  stream.close();
+}));
 
 test('T68b 網頁開的課改在終端機上：當掉後從網頁接續，終端機回答過的問題不再回答', () => withHome({}, async (home) => {
   const id = await home.start('季風');
