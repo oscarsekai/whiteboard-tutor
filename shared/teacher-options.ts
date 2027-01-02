@@ -8,6 +8,7 @@ export const CHECK_NAMES = {
 
 /** 問題不在這裡、學習者自己能處理的原因：說出來就清楚了，不必再附程式的訊息。 */
 const OUTSIDE_REASONS = ['login', 'quota', 'model', 'network'] as const;
+/** 沒登入、額度用完、型號不能用、連不上。錯誤：無。副作用：無。 */
 export type OutsideReason = (typeof OUTSIDE_REASONS)[number];
 /** 是不是上面列的原因；不是時 null。錯誤：無。副作用：無。 */
 export const outsideReason = (code: unknown): OutsideReason | null => OUTSIDE_REASONS.find((r) => r === code) ?? null;

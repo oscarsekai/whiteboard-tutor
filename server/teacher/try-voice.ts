@@ -10,7 +10,7 @@ import { SourceProblem } from './source-problem.ts';
 import { TeacherFailure, type StoredSource } from './types.ts';
 
 /** 試講到一半失敗的原因，給學習者看的；已經說清楚的，不再附程式最後的訊息。 */
-const whyFailed = (s: StoredSource, { code, detail }: TeacherFailure): string =>
+const failedText = (s: StoredSource, { code, detail }: TeacherFailure): string =>
   [checkProblem(s.kind, code), outsideReason(code) ? '' : detail].filter(Boolean).join('\n');
 
 interface Needs {
@@ -57,7 +57,7 @@ export function openVoices({ run, find, unavailable, checkOf, check, closing, vo
       return said;
     } catch (e) {
       if (!s || !(e instanceof TeacherFailure)) throw e;
-      throw stop.aborted ? stopped() : new SourceProblem('failed', whyFailed(s, e));
+      throw stop.aborted ? stopped() : new SourceProblem('failed', failedText(s, e));
     } finally {
       if (trying === mine) trying = null;
     }
